@@ -104,3 +104,116 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# =======================================================
+# Visual Studio (IDE) - Caches, User Settings e Profiling
+# =======================================================
+.vs/
+*.suo
+*.user
+*.userprefs
+*.usertasks
+*.sln.docstates
+*.opendb
+*.VC.db
+*.VC.opendb
+
+# Arquivos de Build e Depuração gerados pelo VS
+*.pidb
+*.pdb
+*.mdb
+*.idb
+*.ilk
+*.aps
+*.intermediate.manifest
+
+# Visual Studio Diagnostic Tools / Profiler / Code Analysis
+*.vsp
+*.vspx
+*.vsdiagnostics_helper
+*.vsdiagnostics
+*.vsps
+*.psess
+.vshistory/
+$tf/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+
+# =======================================================
+# 1. Softwares de 3D e Arte (Backups e Caches)
+# =======================================================
+# Blender (arquivos temporários e backups)
+*.blend1
+*.blend2
+*.blend3
+*.blend@
+*.blend.meta
+*.blend1.meta
+
+# Substance Painter / Designer (autosaves e caches)
+*.autosave
+*.spp.bak
+
+# Photoshop / Imagens
+*.psd.bak
+*.aseprite.bak
+
+# =======================================================
+# 2. Documentação e Notas (Obsidian / Notion / Markdown)
+# =======================================================
+# Configurações pessoais e workspaces de editores de Markdown
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/graph.json
+.obsidian/cache/
+
+# =======================================================
+# 3. Profiling, Performance e Testes do Unity
+# =======================================================
+# Capturas de Profiler e relatórios de métricas pesados
+*.data
+*.prof
+*.profile
+*.pdata
+UnityProfiler.log
+/PerformanceReports/
+/TestResults/
+
+# =======================================================
+# 4. Builds Locais e Pacotes Compilados
+# =======================================================
+# Evita envio acidental de executáveis gerados na máquina de cada um
+/Builds/
+/Bin/
+/bin/
+/obj/
+*.apk
+*.aab
+*.exe
+*.zip
+*.tar.gz
+
+# =======================================================
+# 5. Git e Criptografia / Chaves
+# =======================================================
+# Arquivos de conflito não resolvidos e chaves de assinatura
+*.orig
+*.rej
+*.keystore
+*.jks
+*.userkeystore
