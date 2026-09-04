@@ -30,6 +30,14 @@ public class LobbySpawnManager : MonoBehaviour
             return;
 
         NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+
+        if (NetworkManager.Singleton.IsServer)
+        {
+            foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
+            {
+                PositionPlayer(clientId);
+            }
+        }
     }
 
     private void OnDestroy()

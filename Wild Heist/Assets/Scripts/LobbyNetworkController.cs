@@ -29,6 +29,8 @@ public class LobbyNetworkController : NetworkBehaviour
     }
 
     public event Action OnPlayerListChanged;
+    public event Action<ulong> OnPlayerJoinedLobby;
+    public event Action<ulong> OnPlayerLeftLobby;
 
     private void Awake()
     {
@@ -121,6 +123,18 @@ public class LobbyNetworkController : NetworkBehaviour
 
     private void HandlePlayerListChanged(NetworkListEvent<ulong> changeEvent)
     {
+        switch (changeEvent.Type)
+        {
+            case NetworkListEvent<ulong>.EventType.Add:
+                OnPlayerJoinedLobby?.Invoke(changeEvent.Value);
+                break;
+
+            case NetworkListEvent<ulong>.EventType.Remove:
+            case NetworkListEvent<ulong>.EventType.RemoveAt:
+                OnPlayerLeftLobby?.Invoke(changeEvent.Value);
+                break;
+        }
+
         OnPlayerListChanged?.Invoke();
     }
 

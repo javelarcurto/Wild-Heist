@@ -94,7 +94,11 @@ public class PlayerController : NetworkBehaviour
     private void HandleRotation()
     {
         if (mainCameraTransform == null)
-            return;
+        {
+            SetupCinemachineCamera();
+            if (mainCameraTransform == null)
+                return;
+        }
 
         float cameraYaw = mainCameraTransform.eulerAngles.y;
         transform.rotation = Quaternion.Euler(0f, cameraYaw, 0f);

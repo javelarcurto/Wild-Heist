@@ -8,6 +8,7 @@ using Unity.Services.Core;
 using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
 using Unity.Services.Multiplayer.Components;
+using UnityEngine.SceneManagement;
 
 public class MultiplayerUIController : MonoBehaviour
 {
@@ -18,15 +19,12 @@ public class MultiplayerUIController : MonoBehaviour
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject hostPanel;
     [SerializeField] private GameObject clientPanel;
-    [SerializeField] private GameObject sessionPanel;
 
     [Header("Main Menu Buttons")]
     [SerializeField] private Button mainMenuCreateButton;
     [SerializeField] private Button mainMenuJoinButton;
 
     [Header("Host Panel UI Elements")]
-    [SerializeField] private TextMeshProUGUI sessionCodeText;
-    [SerializeField] private Button copyCodeButton;
     [SerializeField] private Button hostCreateButton;
     [SerializeField] private Button hostBackButton;
 
@@ -39,15 +37,13 @@ public class MultiplayerUIController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hostStatusText;
     [SerializeField] private TextMeshProUGUI clientStatusText;
 
-    [Header("Session Panel Controller")]
-    [SerializeField] private SessionPanelController sessionPanelController;
-
     [Header("Multiplayer Connectors")]
     [SerializeField] private SessionConnector createSessionConnector;
     [SerializeField] private SessionConnector joinSessionConnector;
     [SerializeField] private SessionConnectorBehaviour sessionConnectorBehaviour;
 
     private string currentSessionCode = string.Empty;
+    public string CurrentSessionCode => currentSessionCode;
 
     private void Awake()
     {
@@ -57,6 +53,7 @@ public class MultiplayerUIController : MonoBehaviour
             return;
         }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
         InitializeUI();
     }
 
@@ -78,16 +75,6 @@ public class MultiplayerUIController : MonoBehaviour
     private void InitializeUI()
     {
         ShowMainMenuPanel();
-
-        if (sessionCodeText != null)
-            sessionCodeText.text = string.Empty;
-
-        if (copyCodeButton != null)
-        {
-            copyCodeButton.gameObject.SetActive(false);
-            copyCodeButton.onClick.RemoveAllListeners();
-            copyCodeButton.onClick.AddListener(OnCopyCodeButtonClicked);
-        }
 
         if (mainMenuCreateButton != null)
         {
@@ -131,7 +118,6 @@ public class MultiplayerUIController : MonoBehaviour
         if (mainMenuPanel != null) mainMenuPanel.SetActive(true);
         if (hostPanel != null) hostPanel.SetActive(false);
         if (clientPanel != null) clientPanel.SetActive(false);
-        if (sessionPanel != null) sessionPanel.SetActive(false);
     }
 
     public void HideAllPanels()
@@ -139,7 +125,6 @@ public class MultiplayerUIController : MonoBehaviour
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (hostPanel != null) hostPanel.SetActive(false);
         if (clientPanel != null) clientPanel.SetActive(false);
-        if (sessionPanel != null) sessionPanel.SetActive(false);
     }
 
     public void OnMainMenuCreateMatchClicked()
@@ -147,7 +132,6 @@ public class MultiplayerUIController : MonoBehaviour
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (hostPanel != null) hostPanel.SetActive(true);
         if (clientPanel != null) clientPanel.SetActive(false);
-        if (sessionPanel != null) sessionPanel.SetActive(false);
     }
 
     public void OnMainMenuJoinMatchClicked()
@@ -155,9 +139,8 @@ public class MultiplayerUIController : MonoBehaviour
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (hostPanel != null) hostPanel.SetActive(false);
         if (clientPanel != null) clientPanel.SetActive(true);
-        if (sessionPanel != null) sessionPanel.SetActive(false);
     }
-    
+
     #endregion
     #region Event Subscriptions
 
@@ -221,9 +204,6 @@ public class MultiplayerUIController : MonoBehaviour
         if (!string.IsNullOrEmpty(currentSessionCode))
         {
             Debug.Log($"Sessão já existente encontrada! Código: {currentSessionCode}");
-            if (sessionPanelController != null)
-                sessionPanelController.ShowSessionPanel(currentSessionCode);
-
             return;
         }
 
@@ -258,30 +238,14 @@ public class MultiplayerUIController : MonoBehaviour
         currentSessionCode = session.Code;
         Debug.Log($"Sessão criada! ID da sessão: {session.Id} | Código para entrar: {session.Code}");
 
-        if (sessionCodeText != null) sessionCodeText.text = session.Code;
-        if (copyCodeButton != null) copyCodeButton.gameObject.SetActive(true);
         if (hostPanel != null) hostPanel.SetActive(false);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-
-        if (sessionPanelController != null) sessionPanelController.ShowSessionPanel(session.Code);
-        else if (sessionPanel != null) sessionPanel.SetActive(true);
 
         SetButtonsInteractable(true);
     }
 
     private void OnCreateFailedExecution(string errorMessage)
     {
-        if (!string.IsNullOrEmpty(errorMessage) && errorMessage.Contains("already registered"))
-        {
-            if (!string.IsNullOrEmpty(currentSessionCode))
-            {
-                if (sessionPanelController != null)
-                    sessionPanelController.ShowSessionPanel(currentSessionCode);
-
-                return;
-            }
-        }
-
         SetButtonsInteractable(true);
     }
 
@@ -296,6 +260,8 @@ public class MultiplayerUIController : MonoBehaviour
         string sanitizedCode = joinCodeInput.text.Trim().ToUpper();
         if (string.IsNullOrEmpty(sanitizedCode) || sanitizedCode.Length < 3)
             return;
+
+        currentSessionCode = sanitizedCode;
 
         SetButtonsInteractable(false);
 
@@ -367,28 +333,10 @@ public class MultiplayerUIController : MonoBehaviour
 
         Debug.Log("Cliente NGO local conectado com sucesso via Relay e Unity Transport!");
 
+        HideAllPanels();
+
         if (NetworkManager.Singleton.IsHost)
-        {
-            if (hostPanel != null) hostPanel.SetActive(false);
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-
-            if (sessionPanelController != null)
-                sessionPanelController.ShowSessionPanel(currentSessionCode);
-
-            else if (sessionPanel != null)
-                sessionPanel.SetActive(true);
-        }
-        else
-        {
-            if (clientPanel != null) clientPanel.SetActive(false);
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
-
-            if (sessionPanelController != null)
-                sessionPanelController.ShowSessionPanel(currentSessionCode);
-
-            else if (sessionPanel != null)
-                sessionPanel.SetActive(true);
-        }
+            NetworkManager.Singleton.SceneManager.LoadScene("Lobby",LoadSceneMode.Single);
     }
 
     private void OnNGOClientDisconnected(ulong clientId)
@@ -401,15 +349,6 @@ public class MultiplayerUIController : MonoBehaviour
 
     #endregion
     #region Utilities
-
-    public void OnCopyCodeButtonClicked()
-    {
-        if (!string.IsNullOrEmpty(currentSessionCode))
-        {
-            GUIUtility.systemCopyBuffer = currentSessionCode;
-            Debug.Log($"Código {currentSessionCode} copiado para a área de transferência!");
-        }
-    }
 
     private async Task<bool> EnsureAuthenticatedAsync()
     {

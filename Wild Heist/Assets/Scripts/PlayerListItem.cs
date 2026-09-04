@@ -22,4 +22,13 @@ public class PlayerListItem : MonoBehaviour
             playerIDText.text = $"ID: {displayId}";
         }
     }
+
+    public void SetupMessage(string message)
+    {
+        if (playerNameText != null)
+            playerNameText.text = message;
+
+        if (playerIDText != null)
+            playerIDText.gameObject.SetActive(false);
+    }
 }
