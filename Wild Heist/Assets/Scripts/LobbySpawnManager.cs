@@ -1,17 +1,37 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 
 public class LobbySpawnManager : MonoBehaviour
 {
-    #region Singleton & Lifecycle
+    #region Data
+
+    [Serializable]
+    public struct CharacterPrefabEntry
+    {
+        public int characterId;
+        public string characterName;
+        public GameObject prefab;
+    }
+
+    #endregion
+    #region Singleton & Settings
+
     public static LobbySpawnManager Instance { get; private set; }
 
+    [Header("Character Prefabs")]
+    [SerializeField] private CharacterPrefabEntry[] characterPrefabs;
+    [SerializeField] private GameObject fallbackPlayerPrefab;
+
+    [Header("Spawn Points")]
     [SerializeField] private Transform[] spawnPoints;
 
     private readonly Dictionary<ulong, int> clientSpawnIndices = new Dictionary<ulong, int>();
+    private readonly HashSet<ulong> spawnedClients = new HashSet<ulong>();
     private int nextSpawnIndex = 0;
 
     private void Awake()
@@ -26,76 +46,70 @@ public class LobbySpawnManager : MonoBehaviour
 
     private void Start()
     {
-        if (NetworkManager.Singleton == null)
-            return;
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
+            CheckAndSpawnReadyPlayers();
+    }
 
-        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
-
-        if (NetworkManager.Singleton.IsServer)
+    private void OnEnable()
+    {
+        if (LobbyNetworkController.Instance != null)
         {
-            foreach (ulong clientId in NetworkManager.Singleton.ConnectedClientsIds)
-            {
-                PositionPlayer(clientId);
-            }
+            LobbyNetworkController.Instance.OnPlayerDataListChanged -= CheckAndSpawnReadyPlayers;
+            LobbyNetworkController.Instance.OnPlayerDataListChanged += CheckAndSpawnReadyPlayers;
         }
+    }
+
+    private void OnDisable()
+    {
+        if (LobbyNetworkController.Instance != null)
+            LobbyNetworkController.Instance.OnPlayerDataListChanged -= CheckAndSpawnReadyPlayers;
     }
 
     private void OnDestroy()
     {
-        if (NetworkManager.Singleton != null)
-            NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
-    }
-    
-    #endregion
-    #region Network Events
-
-    private void OnClientConnected(ulong clientId)
-    {
-        Debug.Log($"Player conectado! ClientID: {clientId}");
-        if (NetworkManager.Singleton == null)
-            return;
-
-        if (!NetworkManager.Singleton.IsServer)
-            return;
-
-        StartCoroutine(WaitAndPositionPlayerCoroutine(clientId));
+        if (Instance == this)
+            Instance = null;
     }
 
     #endregion
     #region Player Spawning
 
-    public void PositionPlayer(ulong clientId)
+    public void CheckAndSpawnReadyPlayers()
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || LobbyNetworkController.Instance == null)
+            return;
+
+        foreach (var player in LobbyNetworkController.Instance.Players)
+        {
+            if (player.IsReady && player.HasEnteredHideout && !spawnedClients.Contains(player.ClientId))
+                SpawnPlayerCharacter(player.ClientId, player.CharacterId, player.PlayerName.ToString());
+        }
+    }
+
+    public void SpawnPlayerCharacter(ulong clientId, int characterId, string playerName)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             return;
 
-        StartCoroutine(WaitAndPositionPlayerCoroutine(clientId));
+        StartCoroutine(SpawnPlayerCoroutine(clientId, characterId, playerName));
     }
 
-    private IEnumerator WaitAndPositionPlayerCoroutine(ulong clientId)
+    private IEnumerator SpawnPlayerCoroutine(ulong clientId, int characterId, string playerName)
     {
-        float timeout = 5f;
-        float elapsed = 0f;
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client))
+            yield break;
 
-        NetworkClient client = null;
-        while (elapsed < timeout)
+        if (client.PlayerObject != null && client.PlayerObject.IsSpawned)
         {
-            if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out client))
-            {
-                if (client != null && client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                    break;
-            }
-
-            elapsed += Time.deltaTime;
+            client.PlayerObject.Despawn(true);
             yield return null;
         }
 
-        if (client == null || client.PlayerObject == null)
-            yield break;
-
-        NetworkObject playerObject = client.PlayerObject;
         if (spawnPoints == null || spawnPoints.Length == 0)
+        {
+            Debug.LogWarning("[LobbySpawnManager] No spawn points assigned!");
             yield break;
+        }
 
         if (!clientSpawnIndices.TryGetValue(clientId, out int spawnIndex))
         {
@@ -105,34 +119,50 @@ public class LobbySpawnManager : MonoBehaviour
         }
 
         Transform spawnPoint = spawnPoints[spawnIndex];
-
         if (spawnPoint == null)
             yield break;
 
-        ApplySpawnTransform(playerObject, spawnPoint);
+        GameObject prefabToSpawn = GetPrefabForCharacter(characterId);
+        if (prefabToSpawn == null)
+            yield break;
 
-        yield return null;
-        if (playerObject != null)
-            ApplySpawnTransform(playerObject, spawnPoint);
+        GameObject playerInstance = Instantiate(prefabToSpawn, spawnPoint.position, spawnPoint.rotation);
+        NetworkObject netObj = playerInstance.GetComponent<NetworkObject>();
 
-        Debug.Log($"Player spawnado! {spawnPoint.name} (Índice: {spawnIndex}, Pos: {spawnPoint.position})");
+        if (netObj == null)
+        {
+            Destroy(playerInstance);
+            yield break;
+        }
+
+        netObj.SpawnAsPlayerObject(clientId, true);
+        spawnedClients.Add(clientId);
+
+        if (playerInstance.TryGetComponent<PlayerController>(out var playerController))
+        {
+            playerController.SetPlayerNameServer(playerName);
+            playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
+        }
     }
 
-    private void ApplySpawnTransform(NetworkObject playerObject, Transform spawnPoint)
+    private GameObject GetPrefabForCharacter(int characterId)
     {
-        if (playerObject.TryGetComponent<PlayerController>(out var playerController))
-            playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
-
-        if (playerObject.TryGetComponent<NetworkTransform>(out var netTransform))
+        if (characterPrefabs != null)
         {
-            if (netTransform.CanCommitToTransform)
-                netTransform.Teleport(spawnPoint.position, spawnPoint.rotation, playerObject.transform.localScale);
-
-            else
-                playerObject.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
+            for (int i = 0; i < characterPrefabs.Length; i++)
+            {
+                if (characterPrefabs[i].characterId == characterId && characterPrefabs[i].prefab != null)
+                    return characterPrefabs[i].prefab;
+            }
         }
-        else
-            playerObject.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
+
+        if (fallbackPlayerPrefab != null)
+            return fallbackPlayerPrefab;
+
+        if (characterPrefabs != null && characterPrefabs.Length > 0 && characterPrefabs[0].prefab != null)
+            return characterPrefabs[0].prefab;
+
+        return null;
     }
 
     #endregion
