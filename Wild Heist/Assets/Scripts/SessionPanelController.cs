@@ -17,7 +17,7 @@ public class SessionPanelController : MonoBehaviour
     [SerializeField] private Transform playerListContainer;
     [SerializeField] private GameObject playerListItemPrefab;
 
-    private readonly HashSet<ulong> processedJoinedClients = new HashSet<ulong>();
+    private readonly HashSet<ulong> processedEnteredClients = new HashSet<ulong>();
     private string currentSessionCode = string.Empty;
 
     private void Awake()
@@ -30,26 +30,67 @@ public class SessionPanelController : MonoBehaviour
 
         Instance = this;
         SetupSessionCodeClick();
+
+        if (sessionPanel != null)
+            sessionPanel.SetActive(false);
+    }
+
+    private void Start()
+    {
+        StartCoroutine(WaitForSessionInitialization());
     }
 
     private void OnEnable() => SubscribeNetworkEvents();
     private void OnDisable() => UnsubscribeNetworkEvents();
 
-    private void Start()
+    private void OnDestroy()
     {
-        UpdateSessionCodeDisplay();
+        if (Instance == this)
+            Instance = null;
     }
 
-    private void Update()
+    #endregion
+    #region Network
+
+    private IEnumerator WaitForSessionInitialization()
     {
-        if (string.IsNullOrEmpty(currentSessionCode) && MultiplayerUIController.Instance != null && !string.IsNullOrEmpty(MultiplayerUIController.Instance.CurrentSessionCode))
-            UpdateSessionCodeDisplay();
+        while (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsConnectedClient || LobbyNetworkController.Instance == null)
+        {
+            yield return null;
+        }
+
+        SubscribeNetworkEvents();
+
+        ulong localClientId = NetworkManager.Singleton.LocalClientId;
+        if (LobbyNetworkController.Instance.GetPlayerData(localClientId, out NetworkPlayerData myData))
+        {
+            if (myData.HasEnteredHideout)
+            {
+                string code = MultiplayerUIController.Instance != null ? MultiplayerUIController.Instance.CurrentSessionCode : currentSessionCode;
+                ShowSessionPanel(code);
+            }
+        }
     }
 
-    private void UpdateSessionCodeDisplay()
+    private void SubscribeNetworkEvents()
     {
-        string code = MultiplayerUIController.Instance != null ? MultiplayerUIController.Instance.CurrentSessionCode : currentSessionCode;
-        ShowSessionPanel(code);
+        if (LobbyNetworkController.Instance != null)
+        {
+            LobbyNetworkController.Instance.OnPlayerEnteredHideout -= HandlePlayerEnteredHideout;
+            LobbyNetworkController.Instance.OnPlayerEnteredHideout += HandlePlayerEnteredHideout;
+
+            LobbyNetworkController.Instance.OnPlayerLeftHideout -= HandlePlayerLeftHideout;
+            LobbyNetworkController.Instance.OnPlayerLeftHideout += HandlePlayerLeftHideout;
+        }
+    }
+
+    private void UnsubscribeNetworkEvents()
+    {
+        if (LobbyNetworkController.Instance != null)
+        {
+            LobbyNetworkController.Instance.OnPlayerEnteredHideout -= HandlePlayerEnteredHideout;
+            LobbyNetworkController.Instance.OnPlayerLeftHideout -= HandlePlayerLeftHideout;
+        }
     }
 
     #endregion
@@ -75,71 +116,38 @@ public class SessionPanelController : MonoBehaviour
     }
 
     #endregion
-    #region Network Events
-
-    private void SubscribeNetworkEvents()
-    {
-        if (LobbyNetworkController.Instance != null)
-        {
-            LobbyNetworkController.Instance.OnPlayerJoinedLobby += OnPlayerJoined;
-            LobbyNetworkController.Instance.OnPlayerLeftLobby += OnPlayerLeft;
-        }
-    }
-
-    private void UnsubscribeNetworkEvents()
-    {
-        if (LobbyNetworkController.Instance != null)
-        {
-            LobbyNetworkController.Instance.OnPlayerJoinedLobby -= OnPlayerJoined;
-            LobbyNetworkController.Instance.OnPlayerLeftLobby -= OnPlayerLeft;
-        }
-    }
+    #region Event Feed
 
     private void InitializeFeed()
     {
         if (LobbyNetworkController.Instance == null)
             return;
 
-        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
-
-        foreach (ulong clientId in LobbyNetworkController.Instance.PlayerIds)
+        foreach (var player in LobbyNetworkController.Instance.Players)
         {
-            if (!processedJoinedClients.Contains(clientId))
-            {
-                if (clientId == localClientId)
-                    OnPlayerJoined(clientId);
-                else
-                    processedJoinedClients.Add(clientId);
-            }
+            if (player.HasEnteredHideout && !processedEnteredClients.Contains(player.ClientId))
+                HandlePlayerEnteredHideout(player.ClientId, player.PlayerName.ToString());
         }
     }
 
-    private void OnPlayerJoined(ulong clientId)
+    private void HandlePlayerEnteredHideout(ulong clientId, string playerName)
     {
-        if (processedJoinedClients.Contains(clientId))
+        if (processedEnteredClients.Contains(clientId))
             return;
 
-        processedJoinedClients.Add(clientId);
-        string name = GetPlayerDisplayName(clientId);
-        AddFeedEntry($"{name} entered the hideout.");
+        processedEnteredClients.Add(clientId);
+        string displayName = !string.IsNullOrEmpty(playerName) ? playerName : $"Player {clientId + 1}";
+        AddFeedEntry($"{displayName} entered the hideout.");
     }
 
-    private void OnPlayerLeft(ulong clientId)
+    private void HandlePlayerLeftHideout(ulong clientId, string playerName)
     {
-        if (!processedJoinedClients.Contains(clientId))
+        if (!processedEnteredClients.Contains(clientId))
             return;
 
-        processedJoinedClients.Remove(clientId);
-        string name = GetPlayerDisplayName(clientId);
-        AddFeedEntry($"{name} left the hideout.");
-    }
-
-    #endregion
-    #region Event Feed
-    
-    private string GetPlayerDisplayName(ulong clientId)
-    {
-        return $"Player {clientId + 1}";
+        processedEnteredClients.Remove(clientId);
+        string displayName = !string.IsNullOrEmpty(playerName) ? playerName : $"Player {clientId + 1}";
+        AddFeedEntry($"{displayName} left the hideout.");
     }
 
     private void AddFeedEntry(string message)
@@ -147,7 +155,7 @@ public class SessionPanelController : MonoBehaviour
         if (playerListContainer == null)
             return;
 
-        GameObject itemObj = null;
+        GameObject itemObj;
 
         if (playerListItemPrefab != null)
             itemObj = Instantiate(playerListItemPrefab, playerListContainer);
@@ -163,7 +171,6 @@ public class SessionPanelController : MonoBehaviour
         PlayerListItem itemComp = itemObj.GetComponent<PlayerListItem>();
         if (itemComp != null)
             itemComp.SetupMessage(message);
-
         else
         {
             TextMeshProUGUI tmp = itemObj.GetComponent<TextMeshProUGUI>();
@@ -182,13 +189,15 @@ public class SessionPanelController : MonoBehaviour
             Destroy(entry);
     }
 
+    #endregion
+    #region Session Code Copy
+
     private void SetupSessionCodeClick()
     {
         if (sessionCodeText == null)
             return;
 
         EventTrigger trigger = sessionCodeText.GetComponent<EventTrigger>();
-
         if (trigger == null)
             trigger = sessionCodeText.gameObject.AddComponent<EventTrigger>();
 
@@ -200,7 +209,6 @@ public class SessionPanelController : MonoBehaviour
         };
 
         clickEntry.callback.AddListener((eventData) => CopySessionCode());
-
         trigger.triggers.Add(clickEntry);
     }
 
@@ -210,7 +218,7 @@ public class SessionPanelController : MonoBehaviour
             return;
 
         GUIUtility.systemCopyBuffer = currentSessionCode;
-        Debug.Log($"Código da sessão {currentSessionCode} copiado para a área de transferência!");
+        Debug.Log($"Session code '{currentSessionCode}' copied to clipboard!");
     }
 
     #endregion

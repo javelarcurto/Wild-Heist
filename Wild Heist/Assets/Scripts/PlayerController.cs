@@ -1,5 +1,6 @@
 using TMPro;
 using Unity.Cinemachine;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -11,7 +12,7 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Settings")]
     [SerializeField] private float speed = 40f;
-    [SerializeField] private float nameVisibilityRange = 5f;
+    [SerializeField] private float nameVisibilityRange = 8f;
 
     [Header("Target References")]
     [SerializeField] private Transform cameraTarget;
@@ -25,8 +26,12 @@ public class PlayerController : NetworkBehaviour
     private Vector2 lookInput;
     private Transform mainCameraTransform;
     public Vector2 LookInput => lookInput;
-    private readonly NetworkVariable<bool> isLobbyStarted = new NetworkVariable<bool>(false,
-        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<FixedString64Bytes> networkPlayerName = new NetworkVariable<FixedString64Bytes>(
+        default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<bool> isLobbyStarted = new NetworkVariable<bool>(
+        false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     #endregion
     #region Network Initialization
@@ -48,7 +53,11 @@ public class PlayerController : NetworkBehaviour
         if (playerNameText == null && playerNameCanvas != null)
             playerNameText = playerNameCanvas.GetComponentInChildren<TextMeshProUGUI>(true);
 
-        SetPlayerName($"Player {OwnerClientId}");
+        networkPlayerName.OnValueChanged += HandlePlayerNameChanged;
+        if (!networkPlayerName.Value.IsEmpty)
+            SetPlayerNameUI(networkPlayerName.Value.ToString());
+        else
+            SetPlayerNameUI($"Player {OwnerClientId + 1}");
 
         if (IsOwner && playerNameCanvas != null)
             playerNameCanvas.gameObject.SetActive(false);
@@ -68,12 +77,8 @@ public class PlayerController : NetworkBehaviour
         }
 
         isLobbyStarted.OnValueChanged += OnLobbyStartedChanged;
-
         if (isLobbyStarted.Value)
             OnLobbyStartedChanged(false, true);
-
-        if (IsServer && LobbySpawnManager.Instance != null)
-            LobbySpawnManager.Instance.PositionPlayer(OwnerClientId);
     }
 
     #endregion
@@ -148,7 +153,21 @@ public class PlayerController : NetworkBehaviour
     #endregion
     #region Player Name
 
-    public void SetPlayerName(string name)
+    public void SetPlayerNameServer(string name)
+    {
+        if (IsServer)
+        {
+            networkPlayerName.Value = new FixedString64Bytes(name);
+            SetPlayerNameUI(name);
+        }
+    }
+
+    private void HandlePlayerNameChanged(FixedString64Bytes prev, FixedString64Bytes current)
+    {
+        SetPlayerNameUI(current.ToString());
+    }
+
+    private void SetPlayerNameUI(string name)
     {
         if (playerNameText != null)
             playerNameText.text = name;
@@ -212,7 +231,6 @@ public class PlayerController : NetworkBehaviour
         {
             if (netTransform.CanCommitToTransform)
                 netTransform.Teleport(position, rotation, transform.localScale);
-            
             else
                 transform.SetPositionAndRotation(position, rotation);
         }
@@ -232,6 +250,7 @@ public class PlayerController : NetworkBehaviour
             inputActions = null;
         }
 
+        networkPlayerName.OnValueChanged -= HandlePlayerNameChanged;
         isLobbyStarted.OnValueChanged -= OnLobbyStartedChanged;
         base.OnNetworkDespawn();
     }

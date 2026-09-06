@@ -218,14 +218,10 @@ public class MultiplayerUIController : MonoBehaviour
 
         if (createSessionConnector != null)
             createSessionConnector.Execute();
-
         else if (sessionConnectorBehaviour != null)
             sessionConnectorBehaviour.Execute();
-
         else
-        {
             SetButtonsInteractable(true);
-        }
     }
 
     private void OnCreateExecutionStarted(string sessionType)
@@ -236,12 +232,10 @@ public class MultiplayerUIController : MonoBehaviour
     private void OnCreateSuccessfulExecution(ISession session)
     {
         currentSessionCode = session.Code;
-        Debug.Log($"Sessão criada! ID da sessão: {session.Id} | Código para entrar: {session.Code}");
-
-        if (hostPanel != null) hostPanel.SetActive(false);
-        if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
+        Debug.Log($"Sessão criada! ID: {session.Id} | Código: {session.Code}");
 
         SetButtonsInteractable(true);
+        TransitionToLobby();
     }
 
     private void OnCreateFailedExecution(string errorMessage)
@@ -308,8 +302,8 @@ public class MultiplayerUIController : MonoBehaviour
     private void OnJoinSuccessfulExecution(ISession session)
     {
         currentSessionCode = session.Code;
-
-        Debug.Log($"Entrou na sessão via UGS! ID da sessão: {session.Id} | Código: {session.Code}");
+        Debug.Log($"Entrou na sessão! ID: {session.Id} | Código: {session.Code}");
+        SetButtonsInteractable(true);
     }
 
     private void OnJoinFailedExecution(string errorMessage)
@@ -332,17 +326,19 @@ public class MultiplayerUIController : MonoBehaviour
             return;
 
         Debug.Log("Cliente NGO local conectado com sucesso via Relay e Unity Transport!");
+    }
 
+    public void TransitionToLobby()
+    {
         HideAllPanels();
 
-        if (NetworkManager.Singleton.IsHost)
-            NetworkManager.Singleton.SceneManager.LoadScene("Lobby",LoadSceneMode.Single);
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost)
+            SceneLoaderManager.Instance.LoadNetworkScene("Lobby");
     }
 
     private void OnNGOClientDisconnected(ulong clientId)
     {
         Debug.LogWarning($"Cliente desconectado: {clientId}. Retornando ao menu principal.");
-
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == clientId)
             ShowMainMenuPanel();
     }
