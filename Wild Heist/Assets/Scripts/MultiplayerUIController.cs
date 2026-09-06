@@ -333,7 +333,7 @@ public class MultiplayerUIController : MonoBehaviour
         HideAllPanels();
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost)
-            NetworkManager.Singleton.SceneManager.LoadScene("Lobby", LoadSceneMode.Single);
+            SceneLoaderManager.Instance.LoadNetworkScene("Lobby");
     }
 
     private void OnNGOClientDisconnected(ulong clientId)
