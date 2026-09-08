@@ -1,0 +1,132 @@
+using UnityEngine;
+
+public class WaypointPatrol : MonoBehaviour
+{
+    [SerializeField] private PatrolPath patrolPath;
+    [SerializeField] private float waitTimeAtWaypoint = 1f;
+
+    private NavMeshMovement movement;
+    private Transform[] waypoints;
+    private int currentIndex;
+    private float waitTimer;
+    private bool waiting;
+    private bool isPatrolling;
+
+    private void Awake()
+    {
+        movement = GetComponent<NavMeshMovement>();
+        CacheWaypointsFromPath();
+    }
+
+    public bool TryValidateConfiguration(out string errorMessage)
+    {
+        if (patrolPath == null)
+        {
+            errorMessage = $"[{nameof(WaypointPatrol)}] '{name}' has no Patrol Path assigned. Assign a {nameof(PatrolPath)} in the Inspector.";
+            return false;
+        }
+
+        patrolPath.CollectChildWaypoints();
+        CacheWaypointsFromPath();
+
+        if (!patrolPath.TryValidate(out errorMessage))
+            return false;
+
+        errorMessage = null;
+        return true;
+    }
+
+    public void StartPatrol()
+    {
+        if (!TryValidateConfiguration(out string errorMessage))
+        {
+            Debug.LogError(errorMessage);
+            return;
+        }
+
+        isPatrolling = true;
+        waiting = false;
+        currentIndex = 0;
+        MoveToCurrentWaypoint();
+    }
+
+    public void StopPatrol()
+    {
+        isPatrolling = false;
+    }
+
+    private void CacheWaypointsFromPath()
+    {
+        waypoints = patrolPath != null ? patrolPath.Waypoints : null;
+    }
+
+    private void Update()
+    {
+        if (!isPatrolling || movement == null)
+            return;
+
+        if (waiting)
+        {
+            waitTimer -= Time.deltaTime;
+            if (waitTimer <= 0f)
+            {
+                waiting = false;
+                AdvanceWaypoint();
+                MoveToCurrentWaypoint();
+            }
+
+            return;
+        }
+
+        if (movement.HasReachedDestination())
+        {
+            waiting = true;
+            waitTimer = waitTimeAtWaypoint;
+        }
+    }
+
+    private void MoveToCurrentWaypoint()
+    {
+        Transform waypoint = waypoints[currentIndex];
+        if (waypoint == null)
+            return;
+
+        movement.Walk(waypoint.position);
+    }
+
+    private void AdvanceWaypoint()
+    {
+        currentIndex = (currentIndex + 1) % waypoints.Length;
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (patrolPath == null)
+            return;
+
+        patrolPath.CollectChildWaypoints();
+        CacheWaypointsFromPath();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (waypoints == null || waypoints.Length == 0)
+            return;
+
+        Gizmos.color = Color.yellow;
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            Transform waypoint = waypoints[i];
+            if (waypoint == null)
+                continue;
+
+            Gizmos.DrawSphere(waypoint.position, 0.35f);
+
+            Transform next = waypoints[(i + 1) % waypoints.Length];
+            if (next != null)
+                Gizmos.DrawLine(waypoint.position, next.position);
+        }
+    }
+#endif
+}
