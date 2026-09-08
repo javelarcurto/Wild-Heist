@@ -1,20 +1,52 @@
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(NavMeshMovement))]
-[RequireComponent(typeof(WaypointPatrol))]
+[RequireComponent(typeof(PatrolBehavior))]
 public class Enemy : NetworkBehaviour
 {
     private NavMeshAgent agent;
-    private WaypointPatrol patrol;
+    private PatrolBehavior patrol;
+    private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
+    private IEnemyStateHandler currentHandler;
+    private EnemyState currentState;
+
+    public PatrolBehavior Patrol => patrol;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        patrol = GetComponent<WaypointPatrol>();
+        patrol = GetComponent<PatrolBehavior>();
+
+        stateHandlers[EnemyState.Patrol] = new PatrolStateHandler();
+        stateHandlers[EnemyState.Chase] = new ChaseStateHandler();
+        stateHandlers[EnemyState.RaiseAlarm] = new AlarmStateHandler();
+    }
+
+    private void Update()
+    {
+        if (!IsServer)
+            return;
+
+        currentHandler?.Tick(this);
+    }
+
+    public void ChangeState(EnemyState newState, object context = null)
+    {
+        if (!IsServer)
+            return;
+
+        if (currentHandler != null && currentState == newState)
+            return;
+
+        currentHandler?.Exit(this);
+        currentState = newState;
+        currentHandler = stateHandlers[newState];
+        currentHandler.Enter(this, context);
     }
 
     public override void OnNetworkSpawn()
@@ -30,17 +62,16 @@ public class Enemy : NetworkBehaviour
             }
 
             agent.enabled = true;
-            StartCoroutine(StartPatrolWhenNavMeshReady());
+            StartCoroutine(StartBehaviorWhenNavMeshReady());
         }
         else
         {
             agent.enabled = false;
             patrol.StopPatrol();
-            patrol.enabled = false;
         }
     }
 
-    private IEnumerator StartPatrolWhenNavMeshReady()
+    private IEnumerator StartBehaviorWhenNavMeshReady()
     {
         const float sampleRadius = 5f;
         const float timeoutSeconds = 5f;
@@ -67,11 +98,13 @@ public class Enemy : NetworkBehaviour
             yield break;
         }
 
-        patrol.StartPatrol();
+        ChangeState(EnemyState.Patrol);
     }
 
     public override void OnNetworkDespawn()
     {
+        currentHandler?.Exit(this);
+        currentHandler = null;
         patrol.StopPatrol();
         base.OnNetworkDespawn();
     }

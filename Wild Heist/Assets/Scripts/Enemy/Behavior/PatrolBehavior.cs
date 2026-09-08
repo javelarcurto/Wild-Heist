@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WaypointPatrol : MonoBehaviour
+public class PatrolBehavior : MonoBehaviour
 {
     [SerializeField] private PatrolPath patrolPath;
     [SerializeField] private float waitTimeAtWaypoint = 1f;
@@ -22,7 +22,7 @@ public class WaypointPatrol : MonoBehaviour
     {
         if (patrolPath == null)
         {
-            errorMessage = $"[{nameof(WaypointPatrol)}] '{name}' has no Patrol Path assigned. Assign a {nameof(PatrolPath)} in the Inspector.";
+            errorMessage = $"[{nameof(PatrolBehavior)}] '{name}' has no Patrol Path assigned. Assign a {nameof(PatrolPath)} in the Inspector.";
             return false;
         }
 
@@ -55,19 +55,14 @@ public class WaypointPatrol : MonoBehaviour
         isPatrolling = false;
     }
 
-    private void CacheWaypointsFromPath()
-    {
-        waypoints = patrolPath != null ? patrolPath.Waypoints : null;
-    }
-
-    private void Update()
+    public void TickPatrol(float deltaTime)
     {
         if (!isPatrolling || movement == null)
             return;
 
         if (waiting)
         {
-            waitTimer -= Time.deltaTime;
+            waitTimer -= deltaTime;
             if (waitTimer <= 0f)
             {
                 waiting = false;
@@ -83,6 +78,11 @@ public class WaypointPatrol : MonoBehaviour
             waiting = true;
             waitTimer = waitTimeAtWaypoint;
         }
+    }
+
+    private void CacheWaypointsFromPath()
+    {
+        waypoints = patrolPath != null ? patrolPath.Waypoints : null;
     }
 
     private void MoveToCurrentWaypoint()

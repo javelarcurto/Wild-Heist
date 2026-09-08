@@ -2925,10 +2925,18 @@ PrefabInstance:
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
       value: 516214211
       objectReference: {fileID: 0}
+    - target: {fileID: 8100000000000000009, guid: a7b8c9d0e1f234567890123456789abc, type: 3}
+      propertyPath: speed
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 8100000000000000010, guid: a7b8c9d0e1f234567890123456789abc, type: 3}
       propertyPath: patrolPath
       value: 
       objectReference: {fileID: 1987322505}
+    - target: {fileID: 8100000000000000010, guid: a7b8c9d0e1f234567890123456789abc, type: 3}
+      propertyPath: waitTimeAtWaypoint
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 8100000000000000010, guid: a7b8c9d0e1f234567890123456789abc, type: 3}
       propertyPath: waypoints.Array.size
       value: 0
