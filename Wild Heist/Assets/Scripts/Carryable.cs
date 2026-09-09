@@ -44,6 +44,8 @@ public class Carryable : NetworkBehaviour
 
         if (carrierNetworkObjectId.Value != 0)
             UpdateCarrierReference(carrierNetworkObjectId.Value);
+        else
+            ApplyCarriedPhysicsState(false);
     }
 
     public override void OnNetworkDespawn()
@@ -92,8 +94,8 @@ public class Carryable : NetworkBehaviour
             }
             else
             {
-                objectRigidbody.isKinematic = false;
-                objectRigidbody.useGravity = true;
+                objectRigidbody.isKinematic = !IsServer;
+                objectRigidbody.useGravity = IsServer;
                 objectRigidbody.linearVelocity = Vector3.zero;
                 objectRigidbody.angularVelocity = Vector3.zero;
             }

@@ -69,15 +69,35 @@ public class PlayerInteraction : NetworkBehaviour
         Camera mainCam = Camera.main;
         if (mainCam != null)
             ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        
         else
             ray = new Ray(transform.position + Vector3.up * 1.0f, transform.forward);
 
-        if (Physics.Raycast(ray, out RaycastHit hitInfo, interactionDistance, interactLayer, QueryTriggerInteraction.Collide))
-            detected = hitInfo.collider.GetComponentInParent<IInteractable>() ?? hitInfo.collider.GetComponent<IInteractable>();
+        RaycastHit[] hits = Physics.RaycastAll(ray, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
+                continue;
 
-        if (detected == null && Physics.SphereCast(ray, detectionRadius, out RaycastHit sphereHit, interactionDistance, interactLayer, QueryTriggerInteraction.Collide))
-            detected = sphereHit.collider.GetComponentInParent<IInteractable>() ?? sphereHit.collider.GetComponent<IInteractable>();
+            detected = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>();
+            if (detected != null)
+                break;
+        }
+
+        if (detected == null)
+        {
+            RaycastHit[] sphereHits = Physics.SphereCastAll(ray, detectionRadius, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
+            System.Array.Sort(sphereHits, (a, b) => a.distance.CompareTo(b.distance));
+            for (int i = 0; i < sphereHits.Length; i++)
+            {
+                if (sphereHits[i].collider.transform.IsChildOf(transform) || sphereHits[i].collider.gameObject == gameObject)
+                    continue;
+
+                detected = sphereHits[i].collider.GetComponentInParent<IInteractable>() ?? sphereHits[i].collider.GetComponent<IInteractable>();
+                if (detected != null)
+                    break;
+            }
+        }
 
         if (detected is Component detectedComponent)
         {
