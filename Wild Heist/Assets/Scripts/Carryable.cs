@@ -15,13 +15,20 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private Rigidbody objectRigidbody;
     [SerializeField] private Collider objectCollider;
 
+    [Header("Object Properties")]
+    [SerializeField] private float objectMass = 1f;
+    [SerializeField] private bool canBePushed = true;
+    [SerializeField] private bool canBeCarried = true;
+
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public bool IsCarried => carrierNetworkObjectId.Value != 0;
     public ulong CarrierNetworkObjectId => carrierNetworkObjectId.Value;
     public Vector3 CarryPositionOffset => carryPositionOffset;
     public Vector3 CarryRotationOffset => carryRotationOffset;
-
+    public bool CanBePushed => canBePushed;
+    public bool CanBeCarried => canBeCarried;
+    public float ObjectMass => objectMass;
     private PlayerCarry currentCarrier;
 
     #endregion
@@ -39,6 +46,9 @@ public class Carryable : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
+
+        if (IsServer && objectRigidbody != null)
+            objectRigidbody.mass = Mathf.Max(objectMass, 0.1f);
 
         carrierNetworkObjectId.OnValueChanged += HandleCarrierChanged;
 
@@ -98,6 +108,9 @@ public class Carryable : NetworkBehaviour
                 objectRigidbody.useGravity = IsServer;
                 objectRigidbody.linearVelocity = Vector3.zero;
                 objectRigidbody.angularVelocity = Vector3.zero;
+
+                if (IsServer)
+                    objectRigidbody.mass = Mathf.Max(objectMass, 0.1f);
             }
         }
 
@@ -111,6 +124,9 @@ public class Carryable : NetworkBehaviour
     public bool Pickup(PlayerCarry carrier)
     {
         if (!IsServer || IsCarried || carrier == null)
+            return false;
+            
+        if (!canBeCarried)
             return false;
 
         currentCarrier = carrier;

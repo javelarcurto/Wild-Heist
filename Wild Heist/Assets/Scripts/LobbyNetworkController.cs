@@ -206,8 +206,8 @@ public class LobbyNetworkController : NetworkBehaviour
         data.HasEnteredHideout = true;
         connectedPlayers[index] = data;
 
-        if (LobbySpawnManager.Instance != null)
-            LobbySpawnManager.Instance.SpawnPlayerCharacter(senderClientId, characterId, data.PlayerName.ToString());
+        if (PlayerSpawnManager.Instance != null)
+            PlayerSpawnManager.Instance.SpawnOrRepositionPlayer(senderClientId, characterId, data.PlayerName.ToString());
 
         NotifyPlayerEnteredClientRpc(senderClientId, data.PlayerName.ToString());
     }

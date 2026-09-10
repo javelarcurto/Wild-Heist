@@ -3,110 +3,162 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class InteractionUI : NetworkBehaviour
+public class InteractionUI : MonoBehaviour
 {
-    #region Settings & References
+    #region Singleton & References
 
-    [Header("UI Canvas")]
-    [SerializeField] private GameObject hudCanvasObject;
+    public static InteractionUI Instance { get; private set; }
+
+    [Header("UI Elements")]
     [SerializeField] private Image crosshairDot;
     [SerializeField] private TextMeshProUGUI promptText;
+    [SerializeField] private HoldProgressUI holdProgressUI;
 
-    [Header("Crosshair Colors")]
+    [Header("Crosshair Settings")]
     [SerializeField] private Color normalColor = new Color(1f, 1f, 1f, 0.5f);
     [SerializeField] private Color interactableColor = new Color(0.2f, 1f, 0.4f, 0.95f);
     [SerializeField] private float normalSize = 6f;
     [SerializeField] private float interactableSize = 10f;
 
-    private PlayerInteraction playerInteraction;
-    private PlayerCarry playerCarry;
+    private PlayerInteraction localPlayerInteraction;
+    private PlayerCarry localPlayerCarry;
+    private bool isInitialized = false;
 
     #endregion
     #region Lifecycle
 
-    public override void OnNetworkSpawn()
+    private void Awake()
     {
-        base.OnNetworkSpawn();
-
-        if (!IsOwner)
+        if (GetComponent<RectTransform>() == null)
         {
-            if (hudCanvasObject != null)
-                hudCanvasObject.SetActive(false);
+            enabled = false;
             return;
         }
 
-        playerInteraction = GetComponent<PlayerInteraction>();
-        playerCarry = GetComponent<PlayerCarry>();
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-        SetupHUD();
-
-        if (playerInteraction != null)
-            playerInteraction.OnInteractionStateChanged += HandleInteractionStateChanged;
+        Instance = this;
+        EnsureUIReferences();
     }
 
-    public override void OnNetworkDespawn()
+    private void OnDestroy()
     {
-        if (playerInteraction != null)
-            playerInteraction.OnInteractionStateChanged -= HandleInteractionStateChanged;
+        if (Instance == this)
+            Instance = null;
+    }
 
-        if (hudCanvasObject != null)
-            Destroy(hudCanvasObject);
-
-        base.OnNetworkDespawn();
+    private void Start()
+    {
+        EnsureUIReferences();
+        UpdateVisualState(null, false, false, 0f);
     }
 
     #endregion
-    #region HUD Setup
+    #region Verification & Setup
 
-    private void SetupHUD()
+    private void EnsureUIReferences()
     {
-        if (hudCanvasObject == null)
+        if (isInitialized && crosshairDot != null && holdProgressUI != null && promptText != null)
+            return;
+
+        if (crosshairDot == null)
         {
-            hudCanvasObject = new GameObject("InteractionHUD_Canvas");
-            Canvas canvas = hudCanvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
+            Transform dotObj = transform.Find("CrosshairDot");
+            if (dotObj != null)
+                crosshairDot = dotObj.GetComponent<Image>();
+            else
+            {
+                GameObject newDot = new GameObject("CrosshairDot");
+                newDot.transform.SetParent(transform, false);
+                crosshairDot = newDot.AddComponent<Image>();
+                crosshairDot.sprite = CreateCircleSprite();
 
-            CanvasScaler scaler = hudCanvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-
-            hudCanvasObject.AddComponent<GraphicRaycaster>();
-
-            GameObject dotObj = new GameObject("CrosshairDot");
-            dotObj.transform.SetParent(hudCanvasObject.transform, false);
-
-            crosshairDot = dotObj.AddComponent<Image>();
-            crosshairDot.color = normalColor;
-            crosshairDot.sprite = CreateCircleSprite();
-
-            RectTransform dotRect = dotObj.GetComponent<RectTransform>();
-            dotRect.anchorMin = new Vector2(0.5f, 0.5f);
-            dotRect.anchorMax = new Vector2(0.5f, 0.5f);
-            dotRect.pivot = new Vector2(0.5f, 0.5f);
-            dotRect.sizeDelta = new Vector2(normalSize, normalSize);
-            dotRect.anchoredPosition = Vector2.zero;
-
-            GameObject textObj = new GameObject("PromptText");
-            textObj.transform.SetParent(hudCanvasObject.transform, false);
-
-            promptText = textObj.AddComponent<TextMeshProUGUI>();
-            promptText.alignment = TextAlignmentOptions.Center;
-            promptText.fontSize = 24;
-            promptText.fontStyle = FontStyles.Bold;
-            promptText.color = Color.white;
-            promptText.text = "";
-            promptText.textWrappingMode = TextWrappingModes.NoWrap;
-
-            RectTransform textRect = textObj.GetComponent<RectTransform>();
-            textRect.anchorMin = new Vector2(0.5f, 0.5f);
-            textRect.anchorMax = new Vector2(0.5f, 0.5f);
-            textRect.pivot = new Vector2(0.5f, 1f);
-            textRect.sizeDelta = new Vector2(500, 50);
-            textRect.anchoredPosition = new Vector2(0, -25);
+                RectTransform dotRect = newDot.GetComponent<RectTransform>();
+                dotRect.anchorMin = new Vector2(0.5f, 0.5f);
+                dotRect.anchorMax = new Vector2(0.5f, 0.5f);
+                dotRect.pivot = new Vector2(0.5f, 0.5f);
+                dotRect.sizeDelta = new Vector2(normalSize, normalSize);
+                dotRect.anchoredPosition = Vector2.zero;
+            }
         }
 
-        UpdateVisualState(null, false);
+        if (crosshairDot != null)
+        {
+            crosshairDot.raycastTarget = false;
+            crosshairDot.color = normalColor;
+            crosshairDot.gameObject.SetActive(true);
+        }
+
+        if (holdProgressUI == null)
+        {
+            holdProgressUI = GetComponentInChildren<HoldProgressUI>(true);
+            if (holdProgressUI == null)
+            {
+                Transform holdObj = transform.Find("HoldProgressUI");
+                if (holdObj != null)
+                    holdProgressUI = holdObj.GetComponent<HoldProgressUI>() ?? holdObj.gameObject.AddComponent<HoldProgressUI>();
+                else
+                {
+                    GameObject newHoldObj = new GameObject("HoldProgressUI");
+                    newHoldObj.transform.SetParent(transform, false);
+                    holdProgressUI = newHoldObj.AddComponent<HoldProgressUI>();
+                }
+            }
+        }
+
+        if (holdProgressUI != null)
+        {
+            holdProgressUI.InitializeIfNeeded();
+            holdProgressUI.Hide();
+        }
+
+        if (promptText == null)
+        {
+            Transform textObj = transform.Find("PromptText");
+            if (textObj != null)
+                promptText = textObj.GetComponent<TextMeshProUGUI>();
+            else
+            {
+                GameObject newTextObj = new GameObject("PromptText");
+                newTextObj.transform.SetParent(transform, false);
+                promptText = newTextObj.AddComponent<TextMeshProUGUI>();
+                promptText.alignment = TextAlignmentOptions.Center;
+                promptText.fontSize = 24;
+                promptText.fontStyle = FontStyles.Bold;
+                promptText.color = Color.white;
+                promptText.text = "";
+                promptText.textWrappingMode = TextWrappingModes.NoWrap;
+
+                RectTransform textRect = newTextObj.GetComponent<RectTransform>();
+                textRect.anchorMin = new Vector2(0.5f, 0.5f);
+                textRect.anchorMax = new Vector2(0.5f, 0.5f);
+                textRect.pivot = new Vector2(0.5f, 1f);
+                textRect.sizeDelta = new Vector2(500, 50);
+                textRect.anchoredPosition = new Vector2(0, -35);
+            }
+        }
+
+        if (promptText != null)
+            promptText.raycastTarget = false;
+
+        Graphic[] allGraphics = GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < allGraphics.Length; i++)
+        {
+            allGraphics[i].raycastTarget = false;
+        }
+
+        CanvasGroup cg = GetComponent<CanvasGroup>();
+        if (cg != null)
+        {
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+        }
+
+        isInitialized = true;
     }
 
     private Sprite CreateCircleSprite()
@@ -138,58 +190,110 @@ public class InteractionUI : NetworkBehaviour
     }
 
     #endregion
-    #region State Updates
+    #region Local Binding & Update Loop
 
     private void Update()
     {
-        if (!IsOwner)
-            return;
-
-        bool isCarrying = playerCarry != null && playerCarry.IsCarrying();
-        IInteractable interactable = playerInteraction != null ? playerInteraction.CurrentInteractable : null;
-
-        UpdateVisualState(interactable, isCarrying);
-    }
-
-    private void HandleInteractionStateChanged(IInteractable interactable, bool isCarrying)
-    {
-        UpdateVisualState(interactable, isCarrying);
-    }
-
-    private void UpdateVisualState(IInteractable interactable, bool isCarrying)
-    {
-        if (crosshairDot == null || promptText == null)
-            return;
-
-        if (isCarrying)
+        if (SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive)
         {
-            crosshairDot.color = interactableColor;
-            crosshairDot.rectTransform.sizeDelta = new Vector2(interactableSize, interactableSize);
-            promptText.text = "<color=#FFFF00>[E / X]</color> Drop";
-            promptText.gameObject.SetActive(true);
+            if (crosshairDot != null)
+                crosshairDot.gameObject.SetActive(false);
+
+            if (promptText != null)
+                promptText.gameObject.SetActive(false);
+
+            if (holdProgressUI != null)
+                holdProgressUI.Hide();
+
+            return;
         }
-        else if (interactable != null)
+
+        FindLocalPlayerIfNeeded();
+
+        if (localPlayerInteraction == null)
         {
-            string prompt = interactable.GetInteractionPrompt();
-            if (!string.IsNullOrEmpty(prompt))
+            UpdateVisualState(null, false, false, 0f);
+            return;
+        }
+
+        bool isCarrying = localPlayerCarry != null && localPlayerCarry.IsCarrying();
+        IInteractable interactable = localPlayerInteraction.CurrentInteractable;
+        bool isHolding = localPlayerInteraction.IsHoldingInteract;
+        float holdProgress = localPlayerInteraction.HoldProgress;
+
+        UpdateVisualState(interactable, isCarrying, isHolding, holdProgress);
+    }
+
+    private void FindLocalPlayerIfNeeded()
+    {
+        if (localPlayerInteraction != null && localPlayerInteraction.gameObject != null)
+            return;
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.SpawnManager != null)
+        {
+            NetworkObject localNetObj = NetworkManager.Singleton.SpawnManager.GetLocalPlayerObject();
+            if (localNetObj != null)
             {
-                crosshairDot.color = interactableColor;
-                crosshairDot.rectTransform.sizeDelta = new Vector2(interactableSize, interactableSize);
-                promptText.text = $"<color=#FFFF00>[E / X]</color> {prompt}";
+                localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
+                localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
+            }
+        }
+    }
+
+    #endregion
+    #region Visual State Updates
+
+    private void UpdateVisualState(IInteractable interactable, bool isCarrying, bool isHolding, float holdProgress)
+    {
+        if (crosshairDot != null)
+        {
+            crosshairDot.gameObject.SetActive(true);
+            bool hasInteractable = (interactable != null) || isCarrying;
+            crosshairDot.color = hasInteractable ? interactableColor : normalColor;
+            crosshairDot.rectTransform.sizeDelta = hasInteractable
+                ? new Vector2(interactableSize, interactableSize)
+                : new Vector2(normalSize, normalSize);
+        }
+
+        if (promptText != null)
+        {
+            if (isCarrying)
+            {
+                promptText.text = "<color=#FFFF00>[E / X]</color> Drop";
                 promptText.gameObject.SetActive(true);
             }
-            else
+            else if (interactable != null)
             {
-                crosshairDot.color = normalColor;
-                crosshairDot.rectTransform.sizeDelta = new Vector2(normalSize, normalSize);
-                promptText.gameObject.SetActive(false);
+                string prompt = interactable.GetInteractionPrompt();
+                if (!string.IsNullOrEmpty(prompt))
+                {
+                    if (interactable is IHoldInteractable)
+                        promptText.text = $"<color=#FFFF00>[Hold E / X]</color> {prompt}";
+
+                    else
+                        promptText.text = $"<color=#FFFF00>[E / X]</color> {prompt}";
+
+                    promptText.gameObject.SetActive(true);
+                }
+                else
+                    promptText.gameObject.SetActive(false);
             }
+            else
+                promptText.gameObject.SetActive(false);
         }
-        else
+
+        if (holdProgressUI != null)
         {
-            crosshairDot.color = normalColor;
-            crosshairDot.rectTransform.sizeDelta = new Vector2(normalSize, normalSize);
-            promptText.gameObject.SetActive(false);
+            if (!isCarrying && interactable is IHoldInteractable)
+            {
+                if (isHolding)
+                    holdProgressUI.SetProgress(holdProgress);
+                
+                else
+                    holdProgressUI.ShowIndication();
+            }
+            else
+                holdProgressUI.Hide();
         }
     }
 

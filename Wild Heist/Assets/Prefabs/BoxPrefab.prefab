@@ -251,3 +251,6 @@ MonoBehaviour:
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: 7584909351885567575}
   objectCollider: {fileID: 6584909351885567574}
+  objectMass: 50
+  canBePushed: 1
+  canBeCarried: 1

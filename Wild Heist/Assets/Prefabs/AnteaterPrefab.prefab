@@ -477,8 +477,15 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   walkSpeed: 25
   sprintSpeed: 35
-  nameVisibilityRange: 5
+  jumpForce: 7
+  groundCheckDistance: 0.15
+  groundCheckRadius: 0.25
   pushForceMultiplier: 50
+  pushInterval: 0.5
+  groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
+  nameVisibilityRange: 5
   cameraTarget: {fileID: 4583925388773094310}
   playerNameCanvas: {fileID: 3693649180363497883}
   playerNameText: {fileID: 5238970227039456139}
@@ -529,10 +536,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6a7b8c9d0e10c1d2e3f405162738456, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionUI
-  ShowTopMostFoldoutHeaderGroup: 1
-  hudCanvasObject: {fileID: 0}
   crosshairDot: {fileID: 0}
   promptText: {fileID: 0}
+  holdProgressUI: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 0.5}
   interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
   normalSize: 6

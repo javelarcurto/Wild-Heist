@@ -14,10 +14,17 @@ public class PlayerInteraction : NetworkBehaviour
     private IInteractable currentInteractable;
     private PlayerCarry playerCarry;
     private PlayerInputActions inputActions;
+    private bool isHoldingInteract;
+    private float holdTimer;
+    private IHoldInteractable activeHoldInteractable;
 
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
+    public bool IsHoldingInteract => isHoldingInteract;
+    public float HoldProgress => (activeHoldInteractable != null && activeHoldInteractable.HoldDuration > 0f) ? Mathf.Clamp01(holdTimer / activeHoldInteractable.HoldDuration) : 0f;
+
     public event System.Action<IInteractable, bool> OnInteractionStateChanged;
+    public event System.Action<float, bool> OnHoldProgressChanged;
 
     #endregion
     #region Network & Lifecycle
@@ -32,6 +39,7 @@ public class PlayerInteraction : NetworkBehaviour
         {
             inputActions = new PlayerInputActions();
             inputActions.Player.Interact.performed += HandleInteractPerformed;
+            inputActions.Player.Interact.canceled += HandleInteractCanceled;
             inputActions.Enable();
         }
     }
@@ -41,6 +49,7 @@ public class PlayerInteraction : NetworkBehaviour
         if (inputActions != null)
         {
             inputActions.Player.Interact.performed -= HandleInteractPerformed;
+            inputActions.Player.Interact.canceled -= HandleInteractCanceled;
             inputActions.Disable();
             inputActions.Dispose();
             inputActions = null;
@@ -50,7 +59,7 @@ public class PlayerInteraction : NetworkBehaviour
     }
 
     #endregion
-    #region Detection
+    #region Detection & Hold Loop
 
     private void Update()
     {
@@ -58,6 +67,7 @@ public class PlayerInteraction : NetworkBehaviour
             return;
 
         DetectInteractable();
+        UpdateHoldInteraction();
     }
 
     public void DetectInteractable()
@@ -114,7 +124,35 @@ public class PlayerInteraction : NetworkBehaviour
         bool isCarrying = playerCarry != null && playerCarry.IsCarrying();
 
         if (currentInteractable != previousInteractable)
+        {
+            if (isHoldingInteract && (currentInteractable as IHoldInteractable) != activeHoldInteractable)
+                CancelHold();
+
             OnInteractionStateChanged?.Invoke(currentInteractable, isCarrying);
+        }
+    }
+
+    private void UpdateHoldInteraction()
+    {
+        if (!isHoldingInteract || activeHoldInteractable == null)
+            return;
+
+        if (currentInteractable == null || (currentInteractable as IHoldInteractable) != activeHoldInteractable || !activeHoldInteractable.CanInteract(gameObject))
+        {
+            CancelHold();
+            return;
+        }
+
+        float duration = Mathf.Max(0.01f, activeHoldInteractable.HoldDuration);
+        holdTimer += Time.deltaTime;
+        float progress = Mathf.Clamp01(holdTimer / duration);
+
+        OnHoldProgressChanged?.Invoke(progress, true);
+
+        if (progress >= 1f)
+        {
+            CompleteHold();
+        }
     }
 
     #endregion
@@ -125,10 +163,18 @@ public class PlayerInteraction : NetworkBehaviour
         if (!IsOwner)
             return;
 
-        Interact();
+        InteractPressed();
     }
 
-    public void Interact()
+    private void HandleInteractCanceled(InputAction.CallbackContext context)
+    {
+        if (!IsOwner)
+            return;
+
+        InteractReleased();
+    }
+
+    public void InteractPressed()
     {
         if (playerCarry != null && playerCarry.IsCarrying())
         {
@@ -136,8 +182,48 @@ public class PlayerInteraction : NetworkBehaviour
             return;
         }
 
-        if (currentInteractable != null && currentInteractable.CanInteract(gameObject))
+        if (currentInteractable == null || !currentInteractable.CanInteract(gameObject))
+            return;
+
+        if (currentInteractable is IHoldInteractable holdInteractable)
+        {
+            isHoldingInteract = true;
+            activeHoldInteractable = holdInteractable;
+            holdTimer = 0f;
+            OnHoldProgressChanged?.Invoke(0f, true);
+        }
+        else
             currentInteractable.Interact(gameObject);
+    }
+
+    public void InteractReleased()
+    {
+        if (isHoldingInteract)
+            CancelHold();
+    }
+
+    private void CancelHold()
+    {
+        if (!isHoldingInteract && activeHoldInteractable == null)
+            return;
+
+        isHoldingInteract = false;
+        activeHoldInteractable = null;
+        holdTimer = 0f;
+        OnHoldProgressChanged?.Invoke(0f, false);
+    }
+
+    private void CompleteHold()
+    {
+        IHoldInteractable completedTarget = activeHoldInteractable;
+        isHoldingInteract = false;
+        activeHoldInteractable = null;
+        holdTimer = 0f;
+
+        OnHoldProgressChanged?.Invoke(1f, false);
+
+        if (completedTarget != null && completedTarget.CanInteract(gameObject))
+            completedTarget.Interact(gameObject);
     }
 
     #endregion

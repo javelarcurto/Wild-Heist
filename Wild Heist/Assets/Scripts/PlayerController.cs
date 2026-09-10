@@ -21,10 +21,10 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Push Settings")]
     [SerializeField] private float pushForceMultiplier = 5f;
-    [SerializeField] private float pushInterval = 0.2f;
+    [SerializeField] private float pushInterval = 0.5f;
 
     [Header("Ground Layer")]
-    [SerializeField] private LayerMask groundLayerMask = ~0;
+    [SerializeField] private LayerMask groundLayerMask;
 
     [Header("Player Name Settings")]
     [SerializeField] private float nameVisibilityRange = 8f;
@@ -45,18 +45,12 @@ public class PlayerController : NetworkBehaviour
     private Vector2 moveInput;
     private Vector2 lookInput;
     private Transform mainCameraTransform;
+    private float lastAppliedYaw = float.NaN;
+    private const float RotationChangeThreshold = 0.01f;
     private float lastPushTime;
-
-    public Vector2 LookInput => lookInput;
-    public bool IsSprinting => isSprinting;
-    public float WalkSpeed => walkSpeed;
-    public float SprintSpeed => sprintSpeed;
 
     private readonly NetworkVariable<FixedString64Bytes> networkPlayerName = new NetworkVariable<FixedString64Bytes>(
         default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-
-    private readonly NetworkVariable<bool> isLobbyStarted = new NetworkVariable<bool>(
-        false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     #endregion
     #region Network Initialization
@@ -71,26 +65,13 @@ public class PlayerController : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
-        if (playerRigidbody == null)
-            playerRigidbody = GetComponent<Rigidbody>();
-
-        if (playerCollider == null)
-            playerCollider = GetComponent<Collider>();
-
-        if (playerRigidbody != null)
-        {
-            playerRigidbody.constraints = RigidbodyConstraints.FreezeRotation;
-            playerRigidbody.interpolation = RigidbodyInterpolation.Interpolate;
-            playerRigidbody.collisionDetectionMode = CollisionDetectionMode.Continuous;
-            playerRigidbody.isKinematic = !IsOwner;
-        }
+        playerRigidbody.constraints = RigidbodyConstraints.FreezeRotation;
+        playerRigidbody.interpolation = RigidbodyInterpolation.Interpolate;
+        playerRigidbody.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        playerRigidbody.isKinematic = !IsOwner;
 
         if (cameraTarget == null)
-        {
-            cameraTarget = transform.Find("CameraTarget");
-            if (cameraTarget == null)
-                cameraTarget = transform;
-        }
+            cameraTarget = transform;
 
         if (playerNameCanvas == null)
             playerNameCanvas = GetComponentInChildren<Canvas>(true);
@@ -125,10 +106,6 @@ public class PlayerController : NetworkBehaviour
             inputActions.Enable();
             SetupCinemachineCamera();
         }
-
-        isLobbyStarted.OnValueChanged += OnLobbyStartedChanged;
-        if (isLobbyStarted.Value)
-            OnLobbyStartedChanged(false, true);
     }
 
     #endregion
@@ -197,8 +174,15 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleRotation(float cameraYaw)
     {
+        bool firstCall = float.IsNaN(lastAppliedYaw);
+        bool yawChanged = !firstCall && Mathf.Abs(Mathf.DeltaAngle(lastAppliedYaw, cameraYaw)) > RotationChangeThreshold;
+
+        if (!firstCall && !yawChanged)
+            return;
+
         Quaternion targetRotation = Quaternion.Euler(0f, cameraYaw, 0f);
         playerRigidbody.MoveRotation(targetRotation);
+        lastAppliedYaw = cameraYaw;
     }
 
     private void HandleMovement(float cameraYaw)
@@ -219,7 +203,7 @@ public class PlayerController : NetworkBehaviour
         if (relativeMovement.sqrMagnitude > 1f)
             relativeMovement.Normalize();
 
-        float currentSpeed = isSprinting ? sprintSpeed : walkSpeed;
+        float currentSpeed = (isSprinting && isGrounded) ? sprintSpeed : walkSpeed;
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
@@ -248,8 +232,7 @@ public class PlayerController : NetworkBehaviour
         }
 
         Vector3 origin = playerCollider.bounds.center;
-        float castDistance = (playerCollider.bounds.extents.y) + groundCheckDistance;
-
+        float castDistance = playerCollider.bounds.extents.y + groundCheckDistance;
         isGrounded = Physics.SphereCast(origin, groundCheckRadius, Vector3.down, out _, castDistance, groundLayerMask, QueryTriggerInteraction.Ignore);
     }
 
@@ -268,8 +251,14 @@ public class PlayerController : NetworkBehaviour
         if (targetNetObj == null || targetNetObj == NetworkObject)
             return;
 
-        if (targetNetObj.TryGetComponent<Carryable>(out var carryable) && carryable.IsCarried)
-            return;
+        if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
+        {
+            if (carryable.IsCarried)
+                return;
+
+            if (!carryable.CanBePushed)
+                return;
+        }
 
         Vector3 pushDirection = transform.forward;
         if (collision.contacts.Length > 0)
@@ -280,16 +269,14 @@ public class PlayerController : NetworkBehaviour
                 pushDirection = contactNormal.normalized;
         }
 
-        float currentSpeed = isSprinting ? sprintSpeed : walkSpeed;
-        Vector3 pushForce = pushDirection * (currentSpeed * pushForceMultiplier);
-
+        Vector3 pushForce = pushDirection * pushForceMultiplier;
         lastPushTime = Time.time;
 
         if (IsServer)
         {
             Rigidbody targetRb = targetNetObj.GetComponent<Rigidbody>();
             if (targetRb != null && !targetRb.isKinematic)
-                targetRb.AddForce(pushForce, ForceMode.Force);
+                targetRb.AddForce(pushForce, ForceMode.Impulse);
         }
         else
             PushObjectServerRpc(targetNetObj.NetworkObjectId, pushForce);
@@ -305,11 +292,14 @@ public class PlayerController : NetworkBehaviour
         if (distance > 6f)
             return;
 
-        if (targetNetObj.TryGetComponent<Carryable>(out var carryable) && carryable.IsCarried)
-            return;
+        if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
+        {
+            if (carryable.IsCarried || !carryable.CanBePushed)
+                return;
+        }
 
         if (targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) && !targetRb.isKinematic)
-            targetRb.AddForce(force, ForceMode.Force);
+            targetRb.AddForce(force, ForceMode.Impulse);
     }
 
     #endregion
@@ -382,28 +372,6 @@ public class PlayerController : NetworkBehaviour
     }
 
     #endregion
-    #region Lobby
-
-    public void RequestStartGame()
-    {
-        bool isHostOrServer = (NetworkManager.Singleton != null && (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer)) || IsHost || IsServer;
-
-        if (!isHostOrServer)
-            return;
-
-        isLobbyStarted.Value = true;
-    }
-
-    private void OnLobbyStartedChanged(bool previousValue, bool newValue)
-    {
-        if (newValue)
-        {
-            if (MultiplayerUIController.Instance != null)
-                MultiplayerUIController.Instance.HideAllPanels();
-        }
-    }
-
-    #endregion
     #region Teleport
 
     [ClientRpc]
@@ -414,6 +382,8 @@ public class PlayerController : NetworkBehaviour
             playerRigidbody.linearVelocity = Vector3.zero;
             playerRigidbody.angularVelocity = Vector3.zero;
         }
+
+        lastAppliedYaw = float.NaN;
 
         if (TryGetComponent<NetworkTransform>(out var netTransform))
         {
@@ -447,7 +417,6 @@ public class PlayerController : NetworkBehaviour
         }
 
         networkPlayerName.OnValueChanged -= HandlePlayerNameChanged;
-        isLobbyStarted.OnValueChanged -= OnLobbyStartedChanged;
         base.OnNetworkDespawn();
     }
 
