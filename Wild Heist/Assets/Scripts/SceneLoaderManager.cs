@@ -20,14 +20,33 @@ public class SceneLoaderManager : MonoBehaviour
 
     public void LoadNetworkScene(string sceneName)
     {
-        if (NetworkManager.Singleton == null)
+        if (NetworkManager.Singleton == null || string.IsNullOrEmpty(sceneName))
             return;
 
         NetworkManager.Singleton.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
     }
 
+    public void LoadNetworkScene(SceneData targetScene)
+    {
+        if (targetScene == null || string.IsNullOrEmpty(targetScene.SceneName))
+            return;
+
+        LoadNetworkScene(targetScene.SceneName);
+    }
+
     public void LoadScene(string sceneName)
     {
+        if (string.IsNullOrEmpty(sceneName))
+            return;
+
         SceneManager.LoadScene(sceneName);
+    }
+
+    public void LoadScene(SceneData targetScene)
+    {
+        if (targetScene == null || string.IsNullOrEmpty(targetScene.SceneName))
+            return;
+
+        LoadScene(targetScene.SceneName);
     }
 }

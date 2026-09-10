@@ -251,9 +251,13 @@ GameObject:
   - component: {fileID: 2670078553883235363}
   - component: {fileID: 1958979687674368702}
   - component: {fileID: 4854909351885567574}
+  - component: {fileID: 7584909351885567575}
   - component: {fileID: 2420761290895552446}
   - component: {fileID: 4515246625637261223}
   - component: {fileID: 5126623939179381733}
+  - component: {fileID: 1140000000000000001}
+  - component: {fileID: 1140000000000000002}
+  - component: {fileID: 1140000000000000003}
   m_Layer: 0
   m_Name: OpossumPrefab
   m_TagString: Untagged
@@ -358,6 +362,33 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!54 &7584909351885567575
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.5
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 112
+  m_CollisionDetection: 1
 --- !u!114 &2420761290895552446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,11 +475,74 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
-  speed: 40
+  walkSpeed: 25
+  sprintSpeed: 35
+  jumpForce: 7
+  groundCheckDistance: 0.15
+  groundCheckRadius: 0.25
+  pushForceMultiplier: 5
+  pushInterval: 0.5
+  groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
   nameVisibilityRange: 5
   cameraTarget: {fileID: 4583925388773094310}
   playerNameCanvas: {fileID: 3693649180363497883}
   playerNameText: {fileID: 5238970227039456139}
+--- !u!114 &1140000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e5f6a7b8c90a1b2c3d4e5f60718234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
+  ShowTopMostFoldoutHeaderGroup: 1
+  carryHoldPoint: {fileID: 0}
+  maxPickupDistance: 3.5
+  defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
+  defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
+--- !u!114 &1140000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f6a7b8c9d00b1c2d3e4f5061728345, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
+  ShowTopMostFoldoutHeaderGroup: 1
+  interactionDistance: 5
+  detectionRadius: 0.35
+  interactLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &1140000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a7b8c9d0e10c1d2e3f405162738456, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionUI
+  crosshairDot: {fileID: 0}
+  promptText: {fileID: 0}
+  holdProgressUI: {fileID: 0}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.5}
+  interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
+  normalSize: 6
+  interactableSize: 10
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

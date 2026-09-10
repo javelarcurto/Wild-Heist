@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 public class SessionSetupController : MonoBehaviour
 {
-    #region Data
+    #region Data Structures
 
     [Serializable]
     public class CharacterButtonUI
@@ -51,6 +51,8 @@ public class SessionSetupController : MonoBehaviour
     private int selectedCharacterId = -1;
     private bool isReady = false;
     private Coroutine feedbackCoroutine;
+
+    public bool IsSetupActive => setupPanel != null && setupPanel.activeSelf;
 
     private void Awake()
     {
