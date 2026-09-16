@@ -104,10 +104,14 @@ public class Carryable : NetworkBehaviour
             }
             else
             {
+                if (!objectRigidbody.isKinematic)
+                {
+                    objectRigidbody.linearVelocity = Vector3.zero;
+                    objectRigidbody.angularVelocity = Vector3.zero;
+                }
+
                 objectRigidbody.isKinematic = !IsServer;
                 objectRigidbody.useGravity = IsServer;
-                objectRigidbody.linearVelocity = Vector3.zero;
-                objectRigidbody.angularVelocity = Vector3.zero;
 
                 if (IsServer)
                     objectRigidbody.mass = Mathf.Max(objectMass, 0.1f);
