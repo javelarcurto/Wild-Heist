@@ -25,6 +25,7 @@ public class PlayerInteraction : NetworkBehaviour
 
     public event System.Action<IInteractable, bool> OnInteractionStateChanged;
     public event System.Action<float, bool> OnHoldProgressChanged;
+    private PlayerController playerController;
 
     #endregion
     #region Network & Lifecycle
@@ -34,8 +35,36 @@ public class PlayerInteraction : NetworkBehaviour
         base.OnNetworkSpawn();
 
         playerCarry = GetComponent<PlayerCarry>();
+        playerController = GetComponent<PlayerController>();
 
-        if (IsOwner)
+        if (playerController != null && playerController.IsLocallyControlled)
+            EnableInput();
+    }
+
+    public override void OnGainedOwnership()
+    {
+        base.OnGainedOwnership();
+        playerCarry = GetComponent<PlayerCarry>();
+        playerController = GetComponent<PlayerController>();
+
+        if (playerController != null && playerController.IsLocallyControlled)
+            EnableInput();
+            
+        else
+            DisableInput();
+    }
+
+    public override void OnLostOwnership()
+    {
+        base.OnLostOwnership();
+        DisableInput();
+        CancelHold();
+        currentInteractable = null;
+    }
+
+    public void EnableInput()
+    {
+        if (inputActions == null)
         {
             inputActions = new PlayerInputActions();
             inputActions.Player.Interact.performed += HandleInteractPerformed;
@@ -44,7 +73,7 @@ public class PlayerInteraction : NetworkBehaviour
         }
     }
 
-    public override void OnNetworkDespawn()
+    public void DisableInput()
     {
         if (inputActions != null)
         {
@@ -54,6 +83,13 @@ public class PlayerInteraction : NetworkBehaviour
             inputActions.Dispose();
             inputActions = null;
         }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        DisableInput();
+        CancelHold();
+        currentInteractable = null;
 
         base.OnNetworkDespawn();
     }
@@ -63,8 +99,18 @@ public class PlayerInteraction : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsOwner)
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
+        if (playerController == null || !playerController.IsLocallyControlled)
             return;
+
+        if (playerController.IsInputBlocked)
+        {
+            if (isHoldingInteract)
+                CancelHold();
+            return;
+        }
 
         DetectInteractable();
         UpdateHoldInteraction();
@@ -160,7 +206,10 @@ public class PlayerInteraction : NetworkBehaviour
 
     private void HandleInteractPerformed(InputAction.CallbackContext context)
     {
-        if (!IsOwner)
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
+        if (playerController == null || !playerController.IsLocallyControlled || playerController.IsInputBlocked)
             return;
 
         InteractPressed();
@@ -168,7 +217,10 @@ public class PlayerInteraction : NetworkBehaviour
 
     private void HandleInteractCanceled(InputAction.CallbackContext context)
     {
-        if (!IsOwner)
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
+        if (playerController == null || !playerController.IsLocallyControlled)
             return;
 
         InteractReleased();

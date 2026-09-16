@@ -208,6 +208,7 @@ public class PlayerSpawnManager : MonoBehaviour
     {
         if (playerObject.TryGetComponent<PlayerController>(out PlayerController playerController))
         {
+            playerController.SetControllingClientServer(playerObject.OwnerClientId);
             playerController.SetPlayerNameServer(playerName);
             playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
         }
@@ -234,11 +235,20 @@ public class PlayerSpawnManager : MonoBehaviour
         netObj.SpawnAsPlayerObject(clientId, true);
         spawnedClients.Add(clientId);
 
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.RegisterCharacter(characterId, netObj);
+
         if (playerInstance.TryGetComponent<PlayerController>(out PlayerController playerController))
         {
+            playerController.SetControllingClientServer(clientId);
             playerController.SetPlayerNameServer(playerName);
             playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
         }
+    }
+
+    public GameObject GetPrefabForCharacterId(int characterId)
+    {
+        return GetPrefabForCharacter(characterId);
     }
 
     private GameObject GetPrefabForCharacter(int characterId)

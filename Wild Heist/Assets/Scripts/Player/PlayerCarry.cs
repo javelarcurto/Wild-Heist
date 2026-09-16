@@ -49,7 +49,7 @@ public class PlayerCarry : NetworkBehaviour
         if (carryable == null || IsCarrying())
             return;
 
-        if (IsOwner)
+        if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
             RequestPickupServerRpc(carryable.NetworkObjectId);
     }
 
@@ -58,7 +58,7 @@ public class PlayerCarry : NetworkBehaviour
         if (!IsCarrying())
             return;
 
-        if (IsOwner)
+        if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
             RequestDropServerRpc();
     }
 

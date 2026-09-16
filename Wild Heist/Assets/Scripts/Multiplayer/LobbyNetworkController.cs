@@ -280,6 +280,15 @@ public class LobbyNetworkController : NetworkBehaviour
         return false;
     }
 
+    public void SetPlayerDataDirectly(int index, NetworkPlayerData playerData)
+    {
+        if (!IsServer || connectedPlayers == null)
+            return;
+
+        if (index >= 0 && index < connectedPlayers.Count)
+            connectedPlayers[index] = playerData;
+    }
+
     public bool IsCharacterOccupied(int characterId, ulong ignoreClientId = ulong.MaxValue)
     {
         if (connectedPlayers == null || characterId < 0) return false;

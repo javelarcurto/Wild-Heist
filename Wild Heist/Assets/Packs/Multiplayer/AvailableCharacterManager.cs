@@ -1,0 +1,334 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+public class AvailableCharacterManager : NetworkBehaviour
+{
+    #region Data Structures
+
+    [Serializable]
+    public struct CharacterSpawnPoint
+    {
+        public int characterId;
+        public string characterName;
+        public Transform spawnPoint;
+    }
+
+    #endregion
+    #region Singleton & Settings
+
+    public static AvailableCharacterManager Instance { get; private set; }
+
+    [Header("Scene Settings")]
+    [SerializeField] private SceneData sceneData;
+
+    [Header("VAN Spawn Points")]
+    [SerializeField] private CharacterSpawnPoint[] vanSpawnPoints;
+
+    private readonly NetworkObject[] characterObjects = new NetworkObject[4];
+    public event Action<ulong, int, int> OnCharacterSwitched;
+
+    #endregion
+    #region Lifecycle
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+            return;
+
+        if (sceneData == null || sceneData.SceneType != SceneType.Gameplay)
+            return;
+
+        StartCoroutine(InitializeAvailableCharactersCoroutine());
+    }
+
+    public override void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+
+        base.OnDestroy();
+    }
+
+    #endregion
+    #region Spawning & Registration
+
+    public void RegisterCharacter(int characterId, NetworkObject netObj)
+    {
+        if (characterId >= 0 && characterId < characterObjects.Length && netObj != null)
+            characterObjects[characterId] = netObj;
+    }
+
+    public NetworkObject GetCharacterObject(int characterId)
+    {
+        if (characterId >= 0 && characterId < characterObjects.Length)
+        {
+            if (characterObjects[characterId] != null && characterObjects[characterId].IsSpawned)
+                return characterObjects[characterId];
+        }
+
+        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        foreach (var pc in allPlayers)
+        {
+            if (pc.CharacterId == characterId && pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
+            {
+                if (characterId >= 0 && characterId < characterObjects.Length)
+                    characterObjects[characterId] = netObj;
+                return netObj;
+            }
+        }
+
+        return null;
+    }
+
+    private IEnumerator InitializeAvailableCharactersCoroutine()
+    {
+        yield return new WaitForSeconds(0.3f);
+
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+            yield break;
+
+        RegisterExistingPlayerObjects();
+
+        HashSet<int> chosenCharacters = new HashSet<int>();
+        if (LobbyNetworkController.Instance != null)
+        {
+            foreach (var player in LobbyNetworkController.Instance.Players)
+            {
+                if (player.CharacterId >= 0)
+                    chosenCharacters.Add(player.CharacterId);
+            }
+        }
+
+        PlayerController[] existingPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        foreach (var pc in existingPlayers)
+        {
+            if (pc.CharacterId >= 0 && pc.CharacterId < characterObjects.Length)
+            {
+                if (pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
+                {
+                    characterObjects[pc.CharacterId] = netObj;
+                    chosenCharacters.Add(pc.CharacterId);
+                }
+            }
+        }
+
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (chosenCharacters.Contains(charId))
+                continue;
+
+            if (characterObjects[charId] != null && characterObjects[charId].IsSpawned)
+                continue;
+
+            SpawnAvailableCharacterInVan(charId);
+        }
+    }
+
+    private void RegisterExistingPlayerObjects()
+    {
+        if (LobbyNetworkController.Instance == null || NetworkManager.Singleton == null)
+            return;
+
+        foreach (var player in LobbyNetworkController.Instance.Players)
+        {
+            if (player.CharacterId >= 0 && player.CharacterId < characterObjects.Length)
+            {
+                if (NetworkManager.Singleton.ConnectedClients.TryGetValue(player.ClientId, out var client))
+                {
+                    if (client.PlayerObject != null)
+                        characterObjects[player.CharacterId] = client.PlayerObject;
+                }
+            }
+        }
+    }
+
+    private void SpawnAvailableCharacterInVan(int characterId)
+    {
+        Transform spawnPoint = GetVanSpawnPoint(characterId);
+        Vector3 position = spawnPoint != null ? spawnPoint.position : Vector3.zero;
+        Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+
+        GameObject prefab = null;
+        if (PlayerSpawnManager.Instance != null)
+            prefab = PlayerSpawnManager.Instance.GetPrefabForCharacterId(characterId);
+
+        if (prefab == null) return;
+
+        GameObject instance = Instantiate(prefab, position, rotation);
+        NetworkObject netObj = instance.GetComponent<NetworkObject>();
+
+        if (netObj == null)
+        {
+            Destroy(instance);
+            return;
+        }
+
+        netObj.Spawn(destroyWithScene: true);
+        characterObjects[characterId] = netObj;
+
+        if (instance.TryGetComponent<PlayerController>(out var playerController))
+        {
+            playerController.CharacterId = characterId;
+            playerController.SetControllingClientServer(ulong.MaxValue);
+            playerController.SetPlayerNameServer(string.Empty);
+        }
+    }
+
+    private Transform GetVanSpawnPoint(int characterId)
+    {
+        if (vanSpawnPoints != null)
+        {
+            for (int i = 0; i < vanSpawnPoints.Length; i++)
+            {
+                if (vanSpawnPoints[i].characterId == characterId && vanSpawnPoints[i].spawnPoint != null)
+                    return vanSpawnPoints[i].spawnPoint;
+            }
+
+            if (characterId >= 0 && characterId < vanSpawnPoints.Length && vanSpawnPoints[characterId].spawnPoint != null)
+                return vanSpawnPoints[characterId].spawnPoint;
+        }
+
+        return transform;
+    }
+
+    #endregion
+    #region Character Switching & Server Authority
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    public void RequestSwitchCharacterRpc(int targetCharacterId, RpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+
+        if (targetCharacterId < 0 || targetCharacterId > 3) return;
+        if (LobbyNetworkController.Instance == null) return;
+        if (!LobbyNetworkController.Instance.GetPlayerData(senderClientId, out NetworkPlayerData senderData)) return;
+
+        int currentCharacterId = senderData.CharacterId;
+        if (currentCharacterId == targetCharacterId) return;
+
+        if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(targetCharacterId, senderClientId)) return;
+
+        NetworkObject oldCharacterObj = GetCharacterObject(currentCharacterId);
+        NetworkObject newCharacterObj = GetCharacterObject(targetCharacterId);
+
+        if (oldCharacterObj == null && NetworkManager.Singleton.ConnectedClients.TryGetValue(senderClientId, out var senderClient))
+        {
+            oldCharacterObj = senderClient.PlayerObject;
+            if (currentCharacterId >= 0 && currentCharacterId < 4)
+                characterObjects[currentCharacterId] = oldCharacterObj;
+        }
+
+        if (newCharacterObj == null || !newCharacterObj.IsSpawned)
+            return;
+
+        ExecuteCharacterSwitchServer(senderClientId, senderData, currentCharacterId, targetCharacterId, oldCharacterObj, newCharacterObj);
+    }
+
+    private void ExecuteCharacterSwitchServer(ulong clientId, NetworkPlayerData playerData, int oldCharacterId, int newCharacterId, NetworkObject oldCharacterObj, NetworkObject newCharacterObj)
+    {
+        if (oldCharacterObj != null && oldCharacterObj.IsSpawned)
+        {
+            if (oldCharacterObj.TryGetComponent<PlayerCarry>(out var carry) && carry.IsCarrying())
+                carry.Drop();
+
+            if (oldCharacterObj.TryGetComponent<PlayerController>(out var oldPlayerController))
+            {
+                oldPlayerController.SetControllingClientServer(ulong.MaxValue);
+                oldPlayerController.SetPlayerNameServer(string.Empty);
+            }
+
+            if (oldCharacterObj.OwnerClientId == clientId && clientId != NetworkManager.ServerClientId)
+                oldCharacterObj.RemoveOwnership();
+        }
+
+        if (newCharacterObj != null && newCharacterObj.IsSpawned)
+        {
+            if (newCharacterObj.OwnerClientId != clientId)
+                newCharacterObj.ChangeOwnership(clientId);
+
+            if (newCharacterObj.TryGetComponent<PlayerController>(out var newPlayerController))
+            {
+                newPlayerController.SetControllingClientServer(clientId);
+                newPlayerController.SetPlayerNameServer(playerData.PlayerName.ToString());
+            }
+        }
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client))
+            client.PlayerObject = newCharacterObj;
+
+        if (oldCharacterId >= 0 && oldCharacterId < characterObjects.Length)
+            characterObjects[oldCharacterId] = oldCharacterObj;
+
+        if (newCharacterId >= 0 && newCharacterId < characterObjects.Length)
+            characterObjects[newCharacterId] = newCharacterObj;
+
+        int playerIndex = LobbyNetworkController.Instance.GetPlayerIndex(clientId);
+        if (playerIndex >= 0)
+        {
+            playerData.CharacterId = newCharacterId;
+            LobbyNetworkController.Instance.SetPlayerDataDirectly(playerIndex, playerData);
+        }
+
+        NotifyCharacterSwitchedClientRpc(clientId, oldCharacterId, newCharacterId);
+    }
+
+    [ClientRpc]
+    private void NotifyCharacterSwitchedClientRpc(ulong clientId, int oldCharacterId, int newCharacterId)
+    {
+        OnCharacterSwitched?.Invoke(clientId, oldCharacterId, newCharacterId);
+
+        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : ulong.MaxValue;
+        if (clientId == localClientId)
+        {
+            NetworkObject newObj = GetCharacterObject(newCharacterId);
+            if (newObj != null && newObj.TryGetComponent<PlayerController>(out var newPc))
+                newPc.ForceLocalControl();
+
+            NetworkObject oldObj = GetCharacterObject(oldCharacterId);
+            if (oldObj != null && oldObj != newObj && oldObj.TryGetComponent<PlayerController>(out var oldPc))
+                oldPc.ForceReleaseLocalControl();
+        }
+    }
+
+    #endregion
+    #region Helpers
+
+    public bool IsCharacterAvailable(int characterId, ulong localClientId)
+    {
+        if (characterId < 0 || characterId > 3)
+            return false;
+
+        if (LobbyNetworkController.Instance == null)
+            return false;
+
+        return !LobbyNetworkController.Instance.IsCharacterOccupiedByOther(characterId, localClientId);
+    }
+
+    public bool IsCharacterControlledByMe(int characterId, ulong localClientId)
+    {
+        if (LobbyNetworkController.Instance == null)
+            return false;
+
+        if (LobbyNetworkController.Instance.GetPlayerData(localClientId, out var data))
+            return data.CharacterId == characterId;
+
+        return false;
+    }
+
+    #endregion
+}
