@@ -15,14 +15,5 @@ MonoBehaviour:
   sceneId: 0
   sceneName: Lobby
   sceneType: 0
-  nextScene: {fileID: 11400000, guid: 5b82f60fa1e2416586ce8b9bd6cbc302, type: 2}
+  nextScene: {fileID: 11400000, guid: 22dad26de3838c54e8d1d73d5385b878, type: 2}
   returnScene: {fileID: 0}
-  victoryMessage:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []

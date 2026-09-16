@@ -24,6 +24,7 @@ public class Interactable : MonoBehaviour, IInteractable
         set => isInteractable = value;
     }
 
+    public UnityEvent<GameObject> OnInteracted => onInteracted;
     #endregion
     #region IInteractable Implementation
 
