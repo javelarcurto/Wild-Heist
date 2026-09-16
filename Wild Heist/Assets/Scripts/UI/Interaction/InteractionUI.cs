@@ -194,7 +194,8 @@ public class InteractionUI : MonoBehaviour
 
     private void Update()
     {
-        if (SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive)
+        if ((SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive) ||
+            (CharacterSelectionUI.Instance != null && CharacterSelectionUI.Instance.IsOpen))
         {
             if (crosshairDot != null)
                 crosshairDot.gameObject.SetActive(false);
@@ -226,8 +227,16 @@ public class InteractionUI : MonoBehaviour
 
     private void FindLocalPlayerIfNeeded()
     {
-        if (localPlayerInteraction != null && localPlayerInteraction.gameObject != null)
+        if (localPlayerInteraction != null && localPlayerInteraction.gameObject != null &&
+            PlayerController.LocalInstance != null && localPlayerInteraction.gameObject == PlayerController.LocalInstance.gameObject)
             return;
+
+        if (PlayerController.LocalInstance != null)
+        {
+            localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
+            localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
+            return;
+        }
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.SpawnManager != null)
         {

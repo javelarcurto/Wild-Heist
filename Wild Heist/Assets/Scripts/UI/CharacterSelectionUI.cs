@@ -1,0 +1,395 @@
+using System;
+using System.Collections;
+using TMPro;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+public class CharacterSelectionUI : MonoBehaviour
+{
+    #region Data Structures
+
+    [Serializable]
+    public class CharacterSlotUI
+    {
+        public int characterId;
+        public string characterName;
+        public RectTransform slotTransform;
+        public Image portraitImage;
+        public GameObject occupiedBadge;
+        public Button slotButton;
+        public TextMeshProUGUI statusText;
+    }
+
+    #endregion
+    #region Singleton & Settings
+
+    public static CharacterSelectionUI Instance { get; private set; }
+
+    [Header("UI References")]
+    [SerializeField] private GameObject selectionPanel;
+    [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private TextMeshProUGUI feedbackText;
+
+    [Header("Selection Outline")]
+    [SerializeField] private RectTransform selectionOutline;
+    [SerializeField] private float outlineMoveSpeed = 20f;
+
+    [Header("Character Slots")]
+    [SerializeField] private CharacterSlotUI[] characterSlots;
+
+    [Header("Visual Colors")]
+    [SerializeField] private Color availableColor = Color.white;
+    [SerializeField] private Color currentControlledColor = new Color(0.2f, 0.9f, 0.3f, 1f);
+    [SerializeField] private Color occupiedByOtherColor = new Color(0.5f, 0.5f, 0.5f, 0.7f);
+
+    private Image outlineImage;
+    private int selectedIndex = 0;
+    private bool isOpen = false;
+    private float stickNavCooldown = 0f;
+    private const float StickNavInterval = 0.25f;
+    private const float StickNavThreshold = 0.5f;
+    private Coroutine feedbackCoroutine;
+
+    public bool IsOpen => isOpen;
+
+    #endregion
+    #region Lifecycle
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        if (selectionOutline != null)
+            outlineImage = selectionOutline.GetComponent<Image>();
+
+        InitializeSlots();
+    }
+
+    private void Start()
+    {
+        CloseUI(instant: true);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    #endregion
+    #region Initialization
+
+    private void InitializeSlots()
+    {
+        if (characterSlots == null) return;
+
+        for (int i = 0; i < characterSlots.Length; i++)
+        {
+            int index = i;
+            var slot = characterSlots[i];
+
+            if (slot.slotButton != null)
+            {
+                slot.slotButton.onClick.RemoveAllListeners();
+                slot.slotButton.onClick.AddListener(() => OnSlotClicked(index));
+            }
+        }
+    }
+
+    private void OnSlotClicked(int index)
+    {
+        if (!isOpen) return;
+
+        selectedIndex = index;
+        RefreshSlotsVisualState();
+        ConfirmSelection();
+    }
+
+    #endregion
+    #region Update & Input Handling
+
+    private void Update()
+    {
+        HandleToggleInput();
+
+        if (isOpen)
+        {
+            HandleNavigationInput();
+            HandleConfirmationAndCancelInput();
+            UpdateOutlinePosition();
+        }
+    }
+
+    private void HandleToggleInput()
+    {
+        bool tabPressed = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
+        bool ltPressed = Gamepad.current != null && Gamepad.current.leftTrigger.wasPressedThisFrame;
+
+        if (tabPressed || ltPressed)
+        {
+            if (isOpen)
+                CloseUI();
+            else
+                OpenUI();
+        }
+    }
+
+    private void HandleNavigationInput()
+    {
+        if (Gamepad.current != null)
+        {
+            float stickX = Gamepad.current.leftStick.x.ReadValue();
+
+            if (Time.unscaledTime >= stickNavCooldown)
+            {
+                if (stickX > StickNavThreshold)
+                {
+                    NavigateSlots(1);
+                    stickNavCooldown = Time.unscaledTime + StickNavInterval;
+                }
+                else if (stickX < -StickNavThreshold)
+                {
+                    NavigateSlots(-1);
+                    stickNavCooldown = Time.unscaledTime + StickNavInterval;
+                }
+            }
+        }
+    }
+
+    private void NavigateSlots(int direction)
+    {
+        if (characterSlots == null || characterSlots.Length == 0) return;
+
+        selectedIndex = (selectedIndex + direction + characterSlots.Length) % characterSlots.Length;
+        RefreshSlotsVisualState();
+    }
+
+    private void HandleConfirmationAndCancelInput()
+    {
+        bool enterPressed = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
+        bool aPressed = Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
+
+        if (enterPressed || aPressed)
+        {
+            ConfirmSelection();
+            return;
+        }
+
+        bool escPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        bool bPressed = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+
+        if (escPressed || bPressed)
+            CloseUI();
+    }
+
+    private void UpdateOutlinePosition()
+    {
+        if (selectionOutline == null || characterSlots == null || selectedIndex < 0 || selectedIndex >= characterSlots.Length)
+            return;
+
+        RectTransform targetTransform = characterSlots[selectedIndex].slotTransform;
+        if (targetTransform == null)
+            return;
+
+        if (outlineMoveSpeed > 0f)
+            selectionOutline.position = Vector3.Lerp(selectionOutline.position, targetTransform.position, Time.unscaledDeltaTime * outlineMoveSpeed);
+        else
+            selectionOutline.position = targetTransform.position;
+    }
+
+    #endregion
+    #region Open & Close UI
+
+    public void OpenUI()
+    {
+        isOpen = true;
+
+        if (selectionPanel != null)
+            selectionPanel.SetActive(true);
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 1f;
+            canvasGroup.interactable = true;
+            canvasGroup.blocksRaycasts = true;
+        }
+
+        if (PlayerController.LocalInstance != null)
+            PlayerController.LocalInstance.SetInputBlocked(true);
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+        if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
+        {
+            for (int i = 0; i < characterSlots.Length; i++)
+            {
+                if (characterSlots[i].characterId == myData.CharacterId)
+                {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        if (selectionOutline != null && characterSlots != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
+        {
+            if (characterSlots[selectedIndex].slotTransform != null)
+                selectionOutline.position = characterSlots[selectedIndex].slotTransform.position;
+        }
+
+        RefreshSlotsVisualState();
+    }
+
+    public void CloseUI(bool instant = false)
+    {
+        isOpen = false;
+
+        if (selectionPanel != null)
+            selectionPanel.SetActive(false);
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = false;
+        }
+
+        if (PlayerController.LocalInstance != null)
+            PlayerController.LocalInstance.SetInputBlocked(false);
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    #endregion
+    #region Confirmation & Validation
+
+    private void ConfirmSelection()
+    {
+        if (characterSlots == null || selectedIndex < 0 || selectedIndex >= characterSlots.Length)
+            return;
+
+        int targetCharacterId = characterSlots[selectedIndex].characterId;
+        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+
+        if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
+        {
+            if (myData.CharacterId == targetCharacterId)
+            {
+                CloseUI();
+                return;
+            }
+
+            if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(targetCharacterId, localClientId))
+            {
+                if (LobbyNetworkController.Instance.TryGetOccupantName(targetCharacterId, out string occupant, localClientId))
+                    ShowFeedback($"Character is occupied by {occupant}!");
+                return;
+            }
+        }
+
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId);
+
+        CloseUI();
+    }
+
+    #endregion
+    #region Visual Feedback
+
+    public void RefreshSlotsVisualState()
+    {
+        if (characterSlots == null) return;
+
+        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+        int myCurrentCharacterId = -1;
+
+        if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
+            myCurrentCharacterId = myData.CharacterId;
+
+        for (int i = 0; i < characterSlots.Length; i++)
+        {
+            var slot = characterSlots[i];
+            bool isControlledByMe = (slot.characterId == myCurrentCharacterId);
+            bool isOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(slot.characterId, localClientId);
+
+            if (isControlledByMe)
+            {
+                if (slot.occupiedBadge != null)
+                    slot.occupiedBadge.SetActive(false);
+
+                if (slot.statusText != null)
+                    slot.statusText.text = "Current";
+            }
+            else if (isOccupiedByOther)
+            {
+                if (slot.occupiedBadge != null)
+                    slot.occupiedBadge.SetActive(true);
+
+                if (slot.statusText != null)
+                {
+                    if (LobbyNetworkController.Instance.TryGetOccupantName(slot.characterId, out string occupant, localClientId))
+                        slot.statusText.text = occupant;
+                    else
+                        slot.statusText.text = "Occupied";
+                }
+            }
+            else
+            {
+                if (slot.occupiedBadge != null)
+                    slot.occupiedBadge.SetActive(false);
+
+                if (slot.statusText != null)
+                    slot.statusText.text = "Available";
+            }
+        }
+
+        if (outlineImage != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
+        {
+            var selectedSlot = characterSlots[selectedIndex];
+            bool isSelectedControlledByMe = (selectedSlot.characterId == myCurrentCharacterId);
+            bool isSelectedOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(selectedSlot.characterId, localClientId);
+
+            if (isSelectedControlledByMe)
+                outlineImage.color = currentControlledColor;
+            
+            else if (isSelectedOccupiedByOther)
+                outlineImage.color = occupiedByOtherColor;
+            
+            else
+                outlineImage.color = availableColor;
+        }
+    }
+
+    private void ShowFeedback(string message)
+    {
+        if (feedbackText == null) return;
+
+        if (feedbackCoroutine != null)
+            StopCoroutine(feedbackCoroutine);
+
+        feedbackCoroutine = StartCoroutine(DisplayFeedbackCoroutine(message, 2.5f));
+    }
+
+    private IEnumerator DisplayFeedbackCoroutine(string message, float duration)
+    {
+        feedbackText.text = message;
+        feedbackText.gameObject.SetActive(true);
+
+        yield return new WaitForSecondsRealtime(duration);
+
+        feedbackText.text = string.Empty;
+    }
+
+    #endregion
+}
