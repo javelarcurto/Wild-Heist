@@ -1,10 +1,37 @@
 using UnityEngine;
 
+public enum PatrolPathMode
+{
+    Loop,
+    PingPong
+}
+
 public class PatrolPath : MonoBehaviour
 {
     [SerializeField] private Transform[] waypoints;
+    [SerializeField] private PatrolPathMode pathMode = PatrolPathMode.Loop;
 
     public Transform[] Waypoints => waypoints;
+    public PatrolPathMode PathMode => pathMode;
+
+    public int GetNextWaypointIndex(int currentIndex, ref int direction)
+    {
+        int count = waypoints != null ? waypoints.Length : 0;
+        if (count <= 1)
+            return 0;
+
+        if (pathMode == PatrolPathMode.Loop)
+            return (currentIndex + 1) % count;
+
+        int nextIndex = currentIndex + direction;
+        if (nextIndex >= count || nextIndex < 0)
+        {
+            direction = -direction;
+            nextIndex = currentIndex + direction;
+        }
+
+        return nextIndex;
+    }
 
     private void Awake()
     {
@@ -63,7 +90,11 @@ public class PatrolPath : MonoBehaviour
 
             Gizmos.DrawSphere(waypoint.position, 0.35f);
 
-            Transform next = waypoints[(i + 1) % waypoints.Length];
+            bool isLast = i == waypoints.Length - 1;
+            if (pathMode == PatrolPathMode.PingPong && isLast)
+                continue;
+
+            Transform next = waypoints[isLast ? 0 : i + 1];
             if (next != null)
                 Gizmos.DrawLine(waypoint.position, next.position);
         }

@@ -7,24 +7,46 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(NavMeshMovement))]
 [RequireComponent(typeof(PatrolBehavior))]
+[RequireComponent(typeof(PlayerDetection))]
 public class Enemy : NetworkBehaviour
 {
     private NavMeshAgent agent;
+    private NavMeshMovement movement;
     private PatrolBehavior patrol;
+    private ChaseBehavior chase;
+    private AlarmBehavior alarm;
+    private PlayerDetection detection;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
-    private EnemyState currentState;
+    private readonly NetworkVariable<EnemyState> replicatedState = new(
+        EnemyState.Patrol,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
 
     public PatrolBehavior Patrol => patrol;
+    public ChaseBehavior Chase => chase;
+    public AlarmBehavior Alarm => alarm;
+    public PlayerDetection Detection => detection;
+    public NavMeshMovement Movement => movement;
+    public NavMeshAgent Agent => agent;
+    public EnemyState CurrentState => replicatedState.Value;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        movement = GetComponent<NavMeshMovement>();
         patrol = GetComponent<PatrolBehavior>();
+        chase = GetComponent<ChaseBehavior>();
+        alarm = GetComponent<AlarmBehavior>();
+        detection = GetComponent<PlayerDetection>();
 
         stateHandlers[EnemyState.Patrol] = new PatrolStateHandler();
-        stateHandlers[EnemyState.Chase] = new ChaseStateHandler();
-        stateHandlers[EnemyState.RaiseAlarm] = new AlarmStateHandler();
+
+        if (chase != null)
+            stateHandlers[EnemyState.Chase] = new ChaseStateHandler();
+
+        if (alarm != null)
+            stateHandlers[EnemyState.RaiseAlarm] = new AlarmStateHandler();
     }
 
     private void Update()
@@ -40,12 +62,18 @@ public class Enemy : NetworkBehaviour
         if (!IsServer)
             return;
 
-        if (currentHandler != null && currentState == newState)
+        if (currentHandler != null && replicatedState.Value == newState)
             return;
 
+        if (!stateHandlers.TryGetValue(newState, out IEnemyStateHandler nextHandler))
+        {
+            Debug.LogError($"[{nameof(Enemy)}] '{name}' has no handler for state {newState}. Add the matching reaction component.");
+            return;
+        }
+
         currentHandler?.Exit(this);
-        currentState = newState;
-        currentHandler = stateHandlers[newState];
+        replicatedState.Value = newState;
+        currentHandler = nextHandler;
         currentHandler.Enter(this, context);
     }
 
@@ -55,6 +83,12 @@ public class Enemy : NetworkBehaviour
 
         if (IsServer)
         {
+            if (!detection.TryValidateConfiguration(out string detectionError))
+            {
+                Debug.LogError(detectionError);
+                return;
+            }
+
             if (!patrol.TryValidateConfiguration(out string configError))
             {
                 Debug.LogError(configError);
@@ -68,6 +102,7 @@ public class Enemy : NetworkBehaviour
         {
             agent.enabled = false;
             patrol.StopPatrol();
+            chase?.StopChase();
         }
     }
 
@@ -106,6 +141,7 @@ public class Enemy : NetworkBehaviour
         currentHandler?.Exit(this);
         currentHandler = null;
         patrol.StopPatrol();
+        chase?.StopChase();
         base.OnNetworkDespawn();
     }
 }

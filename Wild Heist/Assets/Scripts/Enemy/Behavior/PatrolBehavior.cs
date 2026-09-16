@@ -8,6 +8,7 @@ public class PatrolBehavior : MonoBehaviour
     private NavMeshMovement movement;
     private Transform[] waypoints;
     private int currentIndex;
+    private int travelDirection = 1;
     private float waitTimer;
     private bool waiting;
     private bool isPatrolling;
@@ -47,6 +48,7 @@ public class PatrolBehavior : MonoBehaviour
         isPatrolling = true;
         waiting = false;
         currentIndex = 0;
+        travelDirection = 1;
         MoveToCurrentWaypoint();
     }
 
@@ -96,7 +98,10 @@ public class PatrolBehavior : MonoBehaviour
 
     private void AdvanceWaypoint()
     {
-        currentIndex = (currentIndex + 1) % waypoints.Length;
+        if (patrolPath == null || waypoints == null || waypoints.Length == 0)
+            return;
+
+        currentIndex = patrolPath.GetNextWaypointIndex(currentIndex, ref travelDirection);
     }
 
 #if UNITY_EDITOR
@@ -123,7 +128,12 @@ public class PatrolBehavior : MonoBehaviour
 
             Gizmos.DrawSphere(waypoint.position, 0.35f);
 
-            Transform next = waypoints[(i + 1) % waypoints.Length];
+            bool isLast = i == waypoints.Length - 1;
+            bool closeLoop = patrolPath == null || patrolPath.PathMode == PatrolPathMode.Loop;
+            if (!closeLoop && isLast)
+                continue;
+
+            Transform next = waypoints[isLast ? 0 : i + 1];
             if (next != null)
                 Gizmos.DrawLine(waypoint.position, next.position);
         }
