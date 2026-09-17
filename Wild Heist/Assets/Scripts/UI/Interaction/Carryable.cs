@@ -2,7 +2,10 @@ using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(NetworkObject))]
+[RequireComponent(typeof(NetworkTransform))]
+[RequireComponent(typeof(NetworkRigidbody))]
 public class Carryable : NetworkBehaviour
 {
     #region Settings & References
@@ -60,6 +63,9 @@ public class Carryable : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        if (IsServer && currentCarrier != null)
+            currentCarrier.ClearCarriedObjectServer();
+
         carrierNetworkObjectId.OnValueChanged -= HandleCarrierChanged;
         base.OnNetworkDespawn();
     }

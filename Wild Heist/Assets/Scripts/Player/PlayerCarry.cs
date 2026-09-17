@@ -71,6 +71,14 @@ public class PlayerCarry : NetworkBehaviour
         return null;
     }
 
+    public void ClearCarriedObjectServer()
+    {
+        if (!IsServer)
+            return;
+
+        carriedNetworkObjectId.Value = 0;
+    }
+
     #endregion
     #region Server Validation & RPCs
 
