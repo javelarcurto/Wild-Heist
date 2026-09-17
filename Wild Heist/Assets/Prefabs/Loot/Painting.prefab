@@ -128,8 +128,8 @@ Rigidbody:
   m_GameObject: {fileID: 21677028316080659}
   serializedVersion: 5
   m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
+  m_LinearDamping: 1.5
+  m_AngularDamping: 3
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -143,9 +143,9 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
 --- !u!114 &330946044699717669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -268,8 +268,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   carryPositionOffset: {x: 0, y: 0, z: 0}
   carryRotationOffset: {x: 0, y: 0, z: 0}
-  objectRigidbody: {fileID: 0}
-  objectCollider: {fileID: 0}
+  objectRigidbody: {fileID: -4041769849495044004}
+  objectCollider: {fileID: 2841494470425265199}
   objectMass: 1
   canBePushed: 1
   canBeCarried: 1

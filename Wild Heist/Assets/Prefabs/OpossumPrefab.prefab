@@ -371,7 +371,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9190744553683913316}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 75
   m_LinearDamping: 0.5
   m_AngularDamping: 0.5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -498,8 +498,9 @@ MonoBehaviour:
   jumpForce: 7
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
-  pushForceMultiplier: 5
-  pushInterval: 0.5
+  pushForceMultiplier: 8
+  pushInterval: 0.15
+  maxObjectPushVelocity: 6
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 8

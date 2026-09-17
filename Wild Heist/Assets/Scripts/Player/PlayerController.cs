@@ -20,8 +20,9 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float groundCheckRadius = 0.25f;
 
     [Header("Push Settings")]
-    [SerializeField] private float pushForceMultiplier = 5f;
-    [SerializeField] private float pushInterval = 0.5f;
+    [SerializeField] private float pushForceMultiplier = 8f;
+    [SerializeField] private float pushInterval = 0.15f;
+    [SerializeField] private float maxObjectPushVelocity = 6f;
 
     [Header("Ground Layer")]
     [SerializeField] private LayerMask groundLayerMask;
@@ -48,6 +49,7 @@ public class PlayerController : NetworkBehaviour
     private float lastAppliedYaw = float.NaN;
     private const float RotationChangeThreshold = 0.01f;
     private float lastPushTime;
+    private float lastJumpTime = -10f;
     private bool isInputBlocked = false;
 
     public static PlayerController LocalInstance { get; private set; }
@@ -307,9 +309,10 @@ public class PlayerController : NetworkBehaviour
         float cameraYaw = (mainCameraTransform != null) ? mainCameraTransform.eulerAngles.y : transform.eulerAngles.y;
 
         CheckGrounded();
+        HandleJump();
         HandleMovement(cameraYaw);
         HandleRotation(cameraYaw);
-        HandleJump();
+        ClampUnintendedUpwardVelocity();
     }
 
     private void HandleRotation(float cameraYaw)
@@ -370,7 +373,18 @@ public class PlayerController : NetworkBehaviour
         if (!isGrounded)
             return;
 
-        playerRigidbody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        lastJumpTime = Time.time;
+        if (playerRigidbody != null)
+            playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
+    }
+
+    private void ClampUnintendedUpwardVelocity()
+    {
+        if (playerRigidbody == null || playerRigidbody.isKinematic)
+            return;
+
+        if (Time.time > lastJumpTime + 0.6f && playerRigidbody.linearVelocity.y > 2.5f)
+            playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, 2.0f, playerRigidbody.linearVelocity.z);
     }
 
     private void CheckGrounded()
@@ -412,21 +426,16 @@ public class PlayerController : NetworkBehaviour
                 pushDirection = contactNormal.normalized;
         }
 
-        Vector3 pushForce = pushDirection * pushForceMultiplier;
         lastPushTime = Time.time;
 
         if (IsServer)
-        {
-            Rigidbody targetRb = targetNetObj.GetComponent<Rigidbody>();
-            if (targetRb != null && !targetRb.isKinematic)
-                targetRb.AddForce(pushForce, ForceMode.Impulse);
-        }
+            ApplyPush(targetNetObj, pushDirection);
         else
-            PushObjectServerRpc(targetNetObj.NetworkObjectId, pushForce);
+            PushObjectServerRpc(targetNetObj.NetworkObjectId, pushDirection);
     }
 
     [ServerRpc]
-    private void PushObjectServerRpc(ulong targetObjectId, Vector3 force, ServerRpcParams rpcParams = default)
+    private void PushObjectServerRpc(ulong targetObjectId, Vector3 pushDirection, ServerRpcParams rpcParams = default)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetObjectId, out var targetNetObj)) return;
 
@@ -438,8 +447,30 @@ public class PlayerController : NetworkBehaviour
             if (carryable.IsCarried || !carryable.CanBePushed) return;
         }
 
-        if (targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) && !targetRb.isKinematic)
-            targetRb.AddForce(force, ForceMode.Impulse);
+        ApplyPush(targetNetObj, pushDirection);
+    }
+
+    private void ApplyPush(NetworkObject targetNetObj, Vector3 pushDirection)
+    {
+        if (targetNetObj == null) return;
+        if (!targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) || targetRb.isKinematic) return;
+
+        float effectiveMass = Mathf.Clamp(targetRb.mass, 1f, 50f);
+        Vector3 force = pushDirection * (pushForceMultiplier * effectiveMass * 10f);
+        targetRb.AddForce(force, ForceMode.Force);
+
+        Vector3 horizontalVel = new Vector3(targetRb.linearVelocity.x, 0f, targetRb.linearVelocity.z);
+        if (horizontalVel.sqrMagnitude > maxObjectPushVelocity * maxObjectPushVelocity)
+        {
+            horizontalVel = horizontalVel.normalized * maxObjectPushVelocity;
+            targetRb.linearVelocity = new Vector3(horizontalVel.x, targetRb.linearVelocity.y, horizontalVel.z);
+        }
+
+        if (targetRb.linearVelocity.y > 1.5f)
+            targetRb.linearVelocity = new Vector3(targetRb.linearVelocity.x, 1.5f, targetRb.linearVelocity.z);
+
+        if (targetRb.angularVelocity.sqrMagnitude > 16f)
+            targetRb.angularVelocity = targetRb.angularVelocity.normalized * 4f;
     }
 
     #endregion

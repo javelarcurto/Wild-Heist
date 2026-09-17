@@ -23,6 +23,9 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private bool canBePushed = true;
     [SerializeField] private bool canBeCarried = true;
 
+    [Header("Drop Physics")]
+    [SerializeField] private float safeDropIgnoreDuration = 0.35f;
+
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public bool IsCarried => carrierNetworkObjectId.Value != 0;
@@ -33,6 +36,7 @@ public class Carryable : NetworkBehaviour
     public bool CanBeCarried => canBeCarried;
     public float ObjectMass => objectMass;
     private PlayerCarry currentCarrier;
+    private Coroutine safeDropCoroutine;
 
     #endregion
     #region Network Lifecycle
@@ -46,12 +50,26 @@ public class Carryable : NetworkBehaviour
             objectCollider = GetComponent<Collider>();
     }
 
+    public float ResolveMass()
+    {
+        if (TryGetComponent<TreasureItem>(out var treasureItem) && treasureItem.ItemData != null)
+            return Mathf.Max(treasureItem.ItemData.Weight, 0.1f);
+
+        return Mathf.Max(objectMass, 0.1f);
+    }
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
+        if (objectRigidbody == null)
+            objectRigidbody = GetComponent<Rigidbody>();
+
+        if (objectCollider == null)
+            objectCollider = GetComponent<Collider>();
+
         if (IsServer && objectRigidbody != null)
-            objectRigidbody.mass = Mathf.Max(objectMass, 0.1f);
+            objectRigidbody.mass = ResolveMass();
 
         carrierNetworkObjectId.OnValueChanged += HandleCarrierChanged;
 
@@ -120,7 +138,7 @@ public class Carryable : NetworkBehaviour
                 objectRigidbody.useGravity = IsServer;
 
                 if (IsServer)
-                    objectRigidbody.mass = Mathf.Max(objectMass, 0.1f);
+                    objectRigidbody.mass = ResolveMass();
             }
         }
 
@@ -151,16 +169,73 @@ public class Carryable : NetworkBehaviour
         if (!IsServer || !IsCarried)
             return;
 
+        ulong prevCarrierId = carrierNetworkObjectId.Value;
+        Collider carrierCollider = (currentCarrier != null) ? currentCarrier.GetComponent<Collider>() : null;
+
         currentCarrier = null;
         carrierNetworkObjectId.Value = 0;
 
         if (TryGetComponent<NetworkTransform>(out var netTransform) && netTransform.CanCommitToTransform)
             netTransform.Teleport(dropPosition, dropRotation, transform.localScale);
-        
         else
             transform.SetPositionAndRotation(dropPosition, dropRotation);
 
         ApplyCarriedPhysicsState(false);
+
+        if (objectRigidbody != null && IsServer)
+        {
+            objectRigidbody.linearVelocity = Vector3.zero;
+            objectRigidbody.angularVelocity = Vector3.zero;
+        }
+
+        if (carrierCollider != null)
+            StartSafeDropWindow(carrierCollider);
+
+        if (prevCarrierId != 0)
+            NotifyDroppedClientRpc(prevCarrierId);
+    }
+
+    [ClientRpc]
+    private void NotifyDroppedClientRpc(ulong carrierNetObjectId)
+    {
+        if (IsServer) return;
+
+        if (NetworkManager.Singleton != null &&
+            NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carrierNetObjectId, out var carrierObj))
+        {
+            if (carrierObj.TryGetComponent<Collider>(out var playerCol))
+                StartSafeDropWindow(playerCol);
+        }
+    }
+
+    public void StartSafeDropWindow(Collider playerCollider)
+    {
+        if (playerCollider == null)
+            return;
+
+        if (objectCollider == null)
+            objectCollider = GetComponent<Collider>();
+
+        if (objectCollider == null)
+            return;
+
+        if (safeDropCoroutine != null)
+            StopCoroutine(safeDropCoroutine);
+
+        safeDropCoroutine = StartCoroutine(SafeDropIgnoreRoutine(playerCollider));
+    }
+
+    private System.Collections.IEnumerator SafeDropIgnoreRoutine(Collider playerCollider)
+    {
+        if (playerCollider != null && objectCollider != null)
+            Physics.IgnoreCollision(playerCollider, objectCollider, true);
+
+        yield return new WaitForSeconds(safeDropIgnoreDuration);
+
+        if (playerCollider != null && objectCollider != null)
+            Physics.IgnoreCollision(playerCollider, objectCollider, false);
+
+        safeDropCoroutine = null;
     }
 
     #endregion
