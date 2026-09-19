@@ -9,7 +9,7 @@ public class PlayerCarry : NetworkBehaviour
     [SerializeField] private Transform carryHoldPoint;
     [SerializeField] private float maxPickupDistance = 3.5f;
     [SerializeField] private Vector3 defaultHoldLocalPosition = new Vector3(0f, 0.7f, 1.2f);
-    [SerializeField] private Vector3 defaultDropOffset = new Vector3(0f, 0.2f, 1.2f);
+    [SerializeField] private Vector3 defaultDropOffset = new Vector3(0f, 0.2f, 1.5f);
 
     private readonly NetworkVariable<ulong> carriedNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
@@ -71,6 +71,14 @@ public class PlayerCarry : NetworkBehaviour
         return null;
     }
 
+    public void ClearCarriedObjectServer()
+    {
+        if (!IsServer)
+            return;
+
+        carriedNetworkObjectId.Value = 0;
+    }
+
     #endregion
     #region Server Validation & RPCs
 
@@ -103,29 +111,79 @@ public class PlayerCarry : NetworkBehaviour
     [ServerRpc]
     private void RequestDropServerRpc(ServerRpcParams rpcParams = default)
     {
-        if (rpcParams.Receive.SenderClientId != OwnerClientId)
-            return;
-
-        if (!IsCarrying())
-            return;
+        if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+        if (!IsCarrying()) return;
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carriedNetworkObjectId.Value, out var targetNetObj))
         {
-            carriedNetworkObjectId.Value = 0;
-            return;
+            carriedNetworkObjectId.Value = 0; return;
         }
 
         if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
         {
-            Vector3 dropPos = transform.position + transform.forward * defaultDropOffset.z + Vector3.up * defaultDropOffset.y;
-
-            if (Physics.Raycast(dropPos + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 2.5f, ~0, QueryTriggerInteraction.Ignore))
-                dropPos.y = hit.point.y + 0.1f;
-
+            Vector3 dropPos = CalculateSafeDropPosition(carryable);
             carryable.Drop(dropPos, transform.rotation);
         }
 
         carriedNetworkObjectId.Value = 0;
+    }
+
+    private Vector3 CalculateSafeDropPosition(Carryable carryable)
+    {
+        Collider playerCol = GetComponent<Collider>();
+        float playerRadius = (playerCol is CapsuleCollider cap) ? cap.radius * transform.lossyScale.x : 0.6f;
+
+        Collider itemCol = carryable.GetComponent<Collider>();
+        float itemExtents = 0.5f;
+        if (itemCol != null)
+        {
+            Vector3 ext = itemCol.bounds.extents;
+            itemExtents = Mathf.Max(ext.x, ext.z);
+        }
+
+        float minForwardDistance = playerRadius + itemExtents + 0.3f;
+        float forwardDist = Mathf.Max(defaultDropOffset.z, minForwardDistance);
+        float[] angles = new float[] { 0f, 30f, -30f, 60f, -60f };
+
+        Vector3 bestPos = transform.position + transform.forward * forwardDist + Vector3.up * defaultDropOffset.y;
+
+        for (int i = 0; i < angles.Length; i++)
+        {
+            Quaternion rot = Quaternion.Euler(0f, angles[i], 0f);
+            Vector3 dir = rot * transform.forward;
+            Vector3 candidatePos = transform.position + dir * forwardDist + Vector3.up * defaultDropOffset.y;
+
+            if (Physics.Raycast(candidatePos + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 3.0f, ~0, QueryTriggerInteraction.Ignore))
+                candidatePos.y = hit.point.y + 0.1f;
+
+            if (playerCol != null)
+            {
+                float checkRadius = Mathf.Max(itemExtents * 0.7f, 0.3f);
+                Collider[] overlaps = Physics.OverlapSphere(candidatePos + Vector3.up * 0.2f, checkRadius, ~0, QueryTriggerInteraction.Ignore);
+                bool collidesWithPlayer = false;
+                for (int j = 0; j < overlaps.Length; j++)
+                {
+                    if (overlaps[j] == playerCol || overlaps[j].transform.IsChildOf(transform))
+                    {
+                        collidesWithPlayer = true;
+                        break;
+                    }
+                }
+
+                if (!collidesWithPlayer)
+                {
+                    bestPos = candidatePos;
+                    break;
+                }
+            }
+            else
+            {
+                bestPos = candidatePos;
+                break;
+            }
+        }
+
+        return bestPos;
     }
 
     #endregion

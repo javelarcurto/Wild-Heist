@@ -254,10 +254,12 @@ GameObject:
   - component: {fileID: 7584909351885567575}
   - component: {fileID: 2420761290895552446}
   - component: {fileID: 4515246625637261223}
+  - component: {fileID: 1323700802853592831}
   - component: {fileID: 5126623939179381733}
   - component: {fileID: 1140000000000000001}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
+  - component: {fileID: -5725232457243764384}
   m_Layer: 0
   m_Name: JaguarPrefab
   m_TagString: Untagged
@@ -370,7 +372,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9190744553683913316}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 75
   m_LinearDamping: 0.5
   m_AngularDamping: 0.5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -462,6 +464,23 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &1323700802853592831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkRigidbodyBaseExpanded: 0
+  UseRigidBodyForMotion: 0
+  AutoUpdateKinematicState: 1
+  AutoSetKinematicOnDespawn: 1
 --- !u!114 &5126623939179381733
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -480,8 +499,9 @@ MonoBehaviour:
   jumpForce: 7
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
-  pushForceMultiplier: 50
-  pushInterval: 0.5
+  pushForceMultiplier: 8
+  pushInterval: 0.15
+  maxObjectPushVelocity: 6
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 8
@@ -489,6 +509,7 @@ MonoBehaviour:
   cameraTarget: {fileID: 4583925388773094310}
   playerNameCanvas: {fileID: 3693649180363497883}
   playerNameText: {fileID: 5238970227039456139}
+  characterId: -1
 --- !u!114 &1140000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -543,6 +564,31 @@ MonoBehaviour:
   interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
   normalSize: 6
   interactableSize: 10
+--- !u!114 &-5725232457243764384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec71ec76aa839b74aab474c1f5c861b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Climbing
+  speedClimb: 3
+  speedAttach: 12
+  offsetClimb: 0.45
+  graceTimer: 0.15
+  wallNormalSmoothSpeed: 15
+  playerRotateSpeed: 15
+  climbMask:
+    serializedVersion: 2
+    m_Bits: 64
+  detectPosition: {x: 0, y: 1, z: 0.18}
+  detectRadius: 0.35
+  detectDistance: 0.8
+  detectMinAngle: 80
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
