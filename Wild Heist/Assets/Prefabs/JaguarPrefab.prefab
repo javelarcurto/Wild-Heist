@@ -260,9 +260,10 @@ GameObject:
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
   - component: {fileID: -5725232457243764384}
+  - component: {fileID: 2590404165488669628}
   m_Layer: 0
   m_Name: JaguarPrefab
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -403,7 +404,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1023205627
+  GlobalObjectIdHash: 3256306719
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -590,6 +591,21 @@ MonoBehaviour:
   detectRadius: 0.35
   detectDistance: 0.8
   detectMinAngle: 80
+--- !u!114 &2590404165488669628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8805f10b298071a4a83aa42e9b79eaa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShineJaguar
+  virtualCamera: {fileID: 0}
+  targetObject: {fileID: 0}
+  panSpeed: 5
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
