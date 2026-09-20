@@ -95,6 +95,13 @@ public class Enemy : NetworkBehaviour
                 return;
             }
 
+            if (patrol.Mode == PatrolMode.Rotation)
+            {
+                DisableAgentForRotationPatrol();
+                ChangeState(EnemyState.Patrol);
+                return;
+            }
+
             agent.enabled = true;
             StartCoroutine(StartBehaviorWhenNavMeshReady());
         }
@@ -104,6 +111,20 @@ public class Enemy : NetworkBehaviour
             patrol.StopPatrol();
             chase?.StopChase();
         }
+    }
+
+    private void DisableAgentForRotationPatrol()
+    {
+        if (agent == null)
+            return;
+
+        if (agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
+
+        agent.enabled = false;
     }
 
     private IEnumerator StartBehaviorWhenNavMeshReady()

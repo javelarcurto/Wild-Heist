@@ -298,8 +298,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3f4a5b6c7d8e9f0a1b2c3d4e5f60718, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChaseBehavior
-  chaseSpeed: 5.5
-  loseTargetDistanceMultiplier: 1.5
+  chaseSpeed: 6
+  loseTargetDistanceMultiplier: 3.5
   catchDistance: 1.25
 --- !u!114 &8100000000000000012
 MonoBehaviour:
@@ -314,11 +314,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetection
   detectionShape: 0
-  detectionRadius: 8
-  viewAngleDegrees: 90
+  detectionRadius: 6
+  viewAngleDegrees: 75
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 512
+    m_Bits: 128
 --- !u!114 &8100000000000000013
 MonoBehaviour:
   m_ObjectHideFlags: 0
