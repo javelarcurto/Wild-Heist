@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class DetectionViewMesh : MonoBehaviour
+{
+    [SerializeField] private Material viewMaterial;
+    [SerializeField] private Color defaultViewColor = new Color(1f, 0.4f, 0.1f, 0.28f);
+    [SerializeField] private Color alertViewColor = new Color(1f, 0.1f, 0.1f, 0.4f);
+    [SerializeField] private float heightOffset = 0.05f;
+    [SerializeField] [Min(8)] private int rayCount = 48;
+    [SerializeField] [Min(1)] private int raycastBufferSize = 16;
+
+    private Enemy enemy;
+    private PlayerDetection detection;
+    private Transform meshTransform;
+    private MeshFilter meshFilter;
+    private MeshRenderer meshRenderer;
+    private Mesh mesh;
+    private Material runtimeMaterial;
+    private RaycastHit[] hitsBuffer;
+    private readonly List<Vector3> perimeter = new List<Vector3>(64);
+    private readonly ConeDetectionViewShape coneView = new ConeDetectionViewShape();
+    private readonly CircleDetectionViewShape circleView = new CircleDetectionViewShape();
+    private bool loggedMissingDetection;
+    private bool loggedMissingMaterial;
+    private Color lastAppliedColor;
+
+    private void Awake()
+    {
+        enemy = GetComponent<Enemy>();
+        detection = GetComponent<PlayerDetection>();
+        hitsBuffer = new RaycastHit[Mathf.Max(1, raycastBufferSize)];
+        CreateMeshObject();
+    }
+
+    private void LateUpdate()
+    {
+        if (detection == null || detection.DetectionRadius <= 0f)
+        {
+            SetVisible(false);
+            if (!loggedMissingDetection)
+            {
+                Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no valid {nameof(PlayerDetection)}. Add and configure it on the same GameObject.");
+                loggedMissingDetection = true;
+            }
+
+            return;
+        }
+
+        if (!EnsureMaterial())
+        {
+            SetVisible(false);
+            return;
+        }
+
+        Vector3 forwardFlat = transform.forward;
+        forwardFlat.y = 0f;
+        if (forwardFlat.sqrMagnitude >= 0.0001f)
+            forwardFlat.Normalize();
+        else if (detection.DetectionShape == DetectionShapeType.Cone)
+        {
+            SetVisible(false);
+            return;
+        }
+        else
+            forwardFlat = Vector3.forward;
+
+        IDetectionViewShape viewShape = ResolveViewShape(detection.DetectionShape);
+        Vector3 rayOrigin = transform.position;
+        float meshHeight = rayOrigin.y + heightOffset;
+
+        DetectionViewContext context = new DetectionViewContext(
+            transform,
+            rayOrigin,
+            forwardFlat,
+            meshHeight,
+            detection.DetectionRadius,
+            detection.ViewAngleDegrees,
+            detection.ObstacleMask,
+            rayCount,
+            hitsBuffer);
+
+        viewShape.BuildPerimeter(in context, perimeter);
+        Vector3 meshOrigin = rayOrigin;
+        meshOrigin.y = meshHeight;
+        DetectionViewMeshBuilder.BuildFan(mesh, meshOrigin, perimeter, viewShape.CloseLoop, meshTransform);
+        SetVisible(perimeter.Count >= 2);
+    }
+
+    private void OnDestroy()
+    {
+        if (mesh != null)
+            Destroy(mesh);
+
+        if (runtimeMaterial != null)
+            Destroy(runtimeMaterial);
+    }
+
+    private IDetectionViewShape ResolveViewShape(DetectionShapeType shapeType)
+    {
+        return shapeType == DetectionShapeType.Circle ? circleView : coneView;
+    }
+
+    private void CreateMeshObject()
+    {
+        GameObject meshObject = new GameObject("DetectionView");
+        meshTransform = meshObject.transform;
+        meshTransform.SetParent(transform, false);
+
+        meshFilter = meshObject.AddComponent<MeshFilter>();
+        meshRenderer = meshObject.AddComponent<MeshRenderer>();
+        meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        meshRenderer.receiveShadows = false;
+        meshRenderer.enabled = false;
+
+        mesh = new Mesh { name = "DetectionViewMesh" };
+        mesh.MarkDynamic();
+        meshFilter.sharedMesh = mesh;
+    }
+
+    private bool EnsureMaterial()
+    {
+        if (meshRenderer.sharedMaterial != null)
+        {
+            Color color = ResolveViewColor();
+            if (color != lastAppliedColor)
+                ApplyColor(meshRenderer.sharedMaterial, color);
+            return true;
+        }
+
+        Material source;
+        if (viewMaterial != null)
+        {
+            runtimeMaterial = new Material(viewMaterial);
+            source = runtimeMaterial;
+        }
+        else
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+
+            if (shader == null)
+            {
+                if (!loggedMissingMaterial)
+                {
+                    Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no view material and no Unlit shader was found. Assign {nameof(viewMaterial)}.");
+                    loggedMissingMaterial = true;
+                }
+
+                return false;
+            }
+
+            runtimeMaterial = new Material(shader);
+            MakeTransparentIfPossible(runtimeMaterial);
+            source = runtimeMaterial;
+        }
+
+        meshRenderer.sharedMaterial = source;
+        ApplyColor(source, ResolveViewColor());
+        return true;
+    }
+
+    private static void MakeTransparentIfPossible(Material material)
+    {
+        if (material.HasProperty("_Surface"))
+            material.SetFloat("_Surface", 1f);
+
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        material.SetInt("_ZWrite", 0);
+        material.DisableKeyword("_ALPHATEST_ON");
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.renderQueue = 3000;
+    }
+
+    private void ApplyColor(Material material, Color color)
+    {
+        if (material == null)
+            return;
+
+        if (material.HasProperty("_BaseColor"))
+            material.SetColor("_BaseColor", color);
+
+        if (material.HasProperty("_Color"))
+            material.SetColor("_Color", color);
+
+        lastAppliedColor = color;
+    }
+
+    private Color ResolveViewColor()
+    {
+        if (enemy != null)
+        {
+            EnemyState state = enemy.CurrentState;
+            if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm)
+                return alertViewColor;
+        }
+
+        return defaultViewColor;
+    }
+
+    private void SetVisible(bool visible)
+    {
+        if (meshRenderer != null && meshRenderer.enabled != visible)
+            meshRenderer.enabled = visible;
+    }
+}

@@ -4,7 +4,15 @@ public class AlarmStateHandler : IEnemyStateHandler
 {
     public void Enter(Enemy enemy, object context)
     {
-        Debug.Log($"[{nameof(AlarmStateHandler)}] Game over: alarm triggered on '{enemy.name}'.");
+        enemy.Movement?.StopMoving();
+
+        if (enemy.Alarm == null)
+        {
+            Debug.LogError($"[{nameof(AlarmStateHandler)}] '{enemy.name}' entered RaiseAlarm without an {nameof(AlarmBehavior)}.");
+            return;
+        }
+
+        enemy.Alarm.Trigger();
     }
 
     public void Tick(Enemy enemy)
