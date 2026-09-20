@@ -403,7 +403,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3256306719
+  GlobalObjectIdHash: 1023205627
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -496,6 +496,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   walkSpeed: 25
   sprintSpeed: 35
+  sneakSpeed: 10
   jumpForce: 7
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
@@ -585,7 +586,7 @@ MonoBehaviour:
   climbMask:
     serializedVersion: 2
     m_Bits: 64
-  detectPosition: {x: 0, y: 1, z: 0.18}
+  detectPosition: {x: 0, y: 0.5, z: 0.1}
   detectRadius: 0.35
   detectDistance: 0.8
   detectMinAngle: 80

@@ -13,6 +13,7 @@ public class PlayerController : NetworkBehaviour
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 25f;
     [SerializeField] private float sprintSpeed = 35f;
+    [SerializeField] private float sneakSpeed = 10f;
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 7f;
@@ -41,6 +42,7 @@ public class PlayerController : NetworkBehaviour
     private Collider playerCollider;
     private IPlayerMovementOverride movementOverride;
     private bool isSprinting;
+    private bool isSneak;
     private bool isGrounded;
     private bool jumpRequested;
     private PlayerInputActions inputActions;
@@ -180,6 +182,9 @@ public class PlayerController : NetworkBehaviour
             inputActions.Player.Sprint.performed += OnSprintPerformed;
             inputActions.Player.Sprint.canceled += OnSprintCanceled;
 
+            inputActions.Player.Sneak.performed += OnSneakPerformed;
+            inputActions.Player.Sneak.canceled += OnSneakCanceled;
+
             inputActions.Player.Jump.performed += OnJumpPerformed;
 
             inputActions.Enable();
@@ -217,6 +222,7 @@ public class PlayerController : NetworkBehaviour
         moveInput = Vector2.zero;
         lookInput = Vector2.zero;
         isSprinting = false;
+        isSneak = false;
         jumpRequested = false;
 
         if (inputActions != null)
@@ -227,6 +233,8 @@ public class PlayerController : NetworkBehaviour
             inputActions.Player.Look.canceled -= OnLookCanceled;
             inputActions.Player.Sprint.performed -= OnSprintPerformed;
             inputActions.Player.Sprint.canceled -= OnSprintCanceled;
+            inputActions.Player.Sneak.performed -=OnSneakPerformed;
+            inputActions.Player.Sneak.canceled -= OnSneakCanceled;
             inputActions.Player.Jump.performed -= OnJumpPerformed;
 
             inputActions.Disable();
@@ -257,6 +265,7 @@ public class PlayerController : NetworkBehaviour
             moveInput = Vector2.zero;
             lookInput = Vector2.zero;
             isSprinting = false;
+            isSneak = false;
             jumpRequested = false;
 
             if (movementOverride != null)
@@ -276,6 +285,8 @@ public class PlayerController : NetworkBehaviour
     private void OnLookCanceled(InputAction.CallbackContext context) => lookInput = Vector2.zero;
     private void OnSprintPerformed(InputAction.CallbackContext context) => isSprinting = true;
     private void OnSprintCanceled(InputAction.CallbackContext context) => isSprinting = false;
+    private void OnSneakPerformed(InputAction.CallbackContext context) => isSneak = true;
+    private void OnSneakCanceled(InputAction.CallbackContext context) => isSneak = false;
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
@@ -361,7 +372,21 @@ public class PlayerController : NetworkBehaviour
         if (relativeMovement.sqrMagnitude > 1f)
             relativeMovement.Normalize();
 
-        float currentSpeed = (isSprinting && isGrounded) ? sprintSpeed : walkSpeed;
+     float currentSpeed;
+
+        if(isSneak && isGrounded)
+        {
+            currentSpeed = sneakSpeed;
+        }
+        else if(isSprinting && isGrounded)
+        {
+            currentSpeed = sprintSpeed;
+        }
+        else
+        {
+            currentSpeed = walkSpeed;
+        }
+   
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
