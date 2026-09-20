@@ -17,9 +17,11 @@ GameObject:
   - component: {fileID: 8100000000000000007}
   - component: {fileID: 8100000000000000008}
   - component: {fileID: 8100000000000000009}
-  - component: {fileID: 8100000000000000010}
   - component: {fileID: 8100000000000000011}
-  - component: {fileID: -3321616701883807746}
+  - component: {fileID: 8100000000000000010}
+  - component: {fileID: 7828926795412087230}
+  - component: {fileID: 8100000000000000012}
+  - component: {fileID: 8100000000000000013}
   m_Layer: 0
   m_Name: NpcPatrol
   m_TagString: Untagged
@@ -168,7 +170,7 @@ NavMeshAgent:
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
-  m_BaseOffset: 0
+  m_BaseOffset: 1
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
 --- !u!114 &8100000000000000007
@@ -183,7 +185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 516214211
+  GlobalObjectIdHash: 923978157
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -257,6 +259,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NavMeshMovement
   speed: 3.5
+--- !u!114 &8100000000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f8e7d6c5b4a3210fedcba9876543210, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &8100000000000000010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -271,7 +286,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PatrolBehavior
   patrolPath: {fileID: 0}
   waitTimeAtWaypoint: 1
---- !u!114 &8100000000000000011
+--- !u!114 &7828926795412087230
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -280,11 +295,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8100000000000000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f8e7d6c5b4a3210fedcba9876543210, type: 3}
+  m_Script: {fileID: 11500000, guid: e3f4a5b6c7d8e9f0a1b2c3d4e5f60718, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Enemy
-  ShowTopMostFoldoutHeaderGroup: 1
---- !u!114 &-3321616701883807746
+  m_EditorClassIdentifier: Assembly-CSharp::ChaseBehavior
+  chaseSpeed: 6
+  loseTargetDistanceMultiplier: 3.5
+  catchDistance: 1.25
+--- !u!114 &8100000000000000012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -293,11 +310,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 8100000000000000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
+  m_Script: {fileID: 11500000, guid: b2c3d4e5f6789012345678abcdef0123, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
-  ShowTopMostFoldoutHeaderGroup: 1
-  NetworkRigidbodyBaseExpanded: 0
-  UseRigidBodyForMotion: 0
-  AutoUpdateKinematicState: 1
-  AutoSetKinematicOnDespawn: 1
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDetection
+  detectionShape: 0
+  detectionRadius: 6
+  viewAngleDegrees: 75
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 128
+--- !u!114 &8100000000000000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18293a4b5c6d7e8f901234567890abcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DetectionViewMesh
+  viewMaterial: {fileID: 0}
+  defaultViewColor: {r: 1, g: 0.4, b: 0.1, a: 0.28}
+  alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
+  heightOffset: -0.9
+  rayCount: 48
+  raycastBufferSize: 16

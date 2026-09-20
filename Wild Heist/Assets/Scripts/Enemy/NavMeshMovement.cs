@@ -13,6 +13,11 @@ public class NavMeshMovement : Movement
 
     public override void Walk(Vector3 destination)
     {
+        Walk(destination, speed);
+    }
+
+    public void Walk(Vector3 destination, float speedOverride)
+    {
         if (agent == null || !agent.isActiveAndEnabled)
             return;
 
@@ -26,9 +31,18 @@ public class NavMeshMovement : Movement
         if (NavMesh.SamplePosition(destination, out NavMeshHit hit, 2f, NavMesh.AllAreas))
             target = hit.position;
 
-        agent.speed = speed;
+        agent.speed = speedOverride;
         agent.isStopped = false;
         agent.SetDestination(target);
+    }
+
+    public void StopMoving()
+    {
+        if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
+            return;
+
+        agent.isStopped = true;
+        agent.ResetPath();
     }
 
     public bool HasReachedDestination(float threshold = 0.25f)
