@@ -210,7 +210,7 @@ public class PlayerSpawnManager : MonoBehaviour
         {
             playerController.SetControllingClientServer(playerObject.OwnerClientId);
             playerController.SetPlayerNameServer(playerName);
-            playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
+            playerController.Teleport(spawnPoint.position, spawnPoint.rotation);
         }
         else
             playerObject.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
@@ -242,7 +242,7 @@ public class PlayerSpawnManager : MonoBehaviour
         {
             playerController.SetControllingClientServer(clientId);
             playerController.SetPlayerNameServer(playerName);
-            playerController.TeleportClientRpc(spawnPoint.position, spawnPoint.rotation);
+            playerController.Teleport(spawnPoint.position, spawnPoint.rotation);
         }
     }
 

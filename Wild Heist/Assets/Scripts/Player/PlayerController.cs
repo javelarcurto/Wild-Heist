@@ -2,9 +2,7 @@ using TMPro;
 using Unity.Cinemachine;
 using Unity.Collections;
 using Unity.Netcode;
-using Unity.Netcode.Components;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerController : NetworkBehaviour
 {
@@ -19,11 +17,6 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float jumpForce = 7f;
     [SerializeField] private float groundCheckDistance = 0.15f;
     [SerializeField] private float groundCheckRadius = 0.25f;
-
-    [Header("Push Settings")]
-    [SerializeField] private float pushForceMultiplier = 8f;
-    [SerializeField] private float pushInterval = 0.15f;
-    [SerializeField] private float maxObjectPushVelocity = 6f;
 
     [Header("Ground Layer")]
     [SerializeField] private LayerMask groundLayerMask;
@@ -41,28 +34,23 @@ public class PlayerController : NetworkBehaviour
     private Rigidbody playerRigidbody;
     private Collider playerCollider;
     private IPlayerMovementOverride movementOverride;
-    private bool isSprinting;
-    private bool isSneak;
     private bool isGrounded;
-    private bool jumpRequested;
-    private PlayerInputActions inputActions;
-    private Vector2 moveInput;
-    private Vector2 lookInput;
     private Transform mainCameraTransform;
     private float lastAppliedYaw = float.NaN;
     private const float RotationChangeThreshold = 0.01f;
-    private float lastPushTime;
     private float lastJumpTime = -10f;
     private bool isInputBlocked = false;
+    private PlayerPushController pushController;
+    private PlayerNetworkController networkController;
+    private PlayerInputHandler inputHandler;
 
-    public static PlayerController LocalInstance { get; private set; }
+    public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
-    public Vector2 MoveInput => moveInput;
-    private readonly NetworkVariable<ulong> controllingClientId = new NetworkVariable<ulong>(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public Vector2 MoveInput => inputHandler != null ? inputHandler.MoveInput : Vector2.zero;
 
-    public ulong ControllingClientId => controllingClientId.Value;
-    public bool IsControlled => controllingClientId.Value != ulong.MaxValue;
-    public bool IsLocallyControlled => controllingClientId.Value != ulong.MaxValue && NetworkManager.Singleton != null && controllingClientId.Value == NetworkManager.Singleton.LocalClientId;
+    public ulong ControllingClientId => networkController != null ? networkController.ControllingClientId : ulong.MaxValue;
+    public bool IsControlled => networkController != null && networkController.IsControlled;
+    public bool IsLocallyControlled => networkController != null && networkController.IsLocallyControlled;
 
     [Header("Character Identity")]
     [SerializeField] private int characterId = -1;
@@ -83,15 +71,14 @@ public class PlayerController : NetworkBehaviour
         playerRigidbody = GetComponent<Rigidbody>();
         playerCollider = GetComponent<Collider>();
         movementOverride = GetComponent<IPlayerMovementOverride>();
+        pushController = GetComponent<PlayerPushController>();
+        networkController = GetComponent<PlayerNetworkController>();
+        inputHandler = GetComponent<PlayerInputHandler>();
     }
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
-
-        playerRigidbody.constraints = RigidbodyConstraints.FreezeRotation;
-        playerRigidbody.interpolation = RigidbodyInterpolation.Interpolate;
-        playerRigidbody.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
         if (cameraTarget == null)
             cameraTarget = transform;
@@ -103,45 +90,17 @@ public class PlayerController : NetworkBehaviour
             playerNameText = playerNameCanvas.GetComponentInChildren<TextMeshProUGUI>(true);
 
         networkPlayerName.OnValueChanged += HandlePlayerNameChanged;
-        controllingClientId.OnValueChanged += HandleControllingClientChanged;
 
         if (!networkPlayerName.Value.IsEmpty)
             SetPlayerNameUI(networkPlayerName.Value.ToString());
         else if (IsControlled)
-            SetPlayerNameUI($"Player {controllingClientId.Value + 1}");
+            SetPlayerNameUI($"Player {ControllingClientId + 1}");
         else
             SetPlayerNameUI(string.Empty);
-
-        if (IsLocallyControlled)
-            InitializeAsLocalPlayer();
-        else
-            CleanupLocalPlayer();
     }
 
-    public override void OnGainedOwnership()
+    public void OnControllingClientChanged(ulong current, ulong localClientId)
     {
-        base.OnGainedOwnership();
-        if (IsLocallyControlled)
-            InitializeAsLocalPlayer();
-        else
-            CleanupLocalPlayer();
-    }
-
-    public override void OnLostOwnership()
-    {
-        base.OnLostOwnership();
-        CleanupLocalPlayer();
-    }
-
-    private void HandleControllingClientChanged(ulong prev, ulong current)
-    {
-        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : ulong.MaxValue;
-
-        if (current == localClientId && current != ulong.MaxValue)
-            InitializeAsLocalPlayer();
-        else
-            CleanupLocalPlayer();
-
         if (playerNameCanvas != null)
         {
             if (current == localClientId && current != ulong.MaxValue)
@@ -155,98 +114,28 @@ public class PlayerController : NetworkBehaviour
 
     public void SetControllingClientServer(ulong clientId)
     {
-        if (IsServer)
-            controllingClientId.Value = clientId;
+        if (networkController != null)
+            networkController.SetControllingClientServer(clientId);
     }
 
-    private void InitializeAsLocalPlayer()
+    public void OnLocalPlayerInitialized()
     {
-        LocalInstance = this;
-
-        if (playerRigidbody != null)
-            playerRigidbody.isKinematic = false;
-
         if (playerNameCanvas != null)
             playerNameCanvas.gameObject.SetActive(false);
 
-        if (inputActions == null)
-        {
-            inputActions = new PlayerInputActions();
-
-            inputActions.Player.Move.performed += OnMovePerformed;
-            inputActions.Player.Move.canceled += OnMoveCanceled;
-
-            inputActions.Player.Look.performed += OnLookPerformed;
-            inputActions.Player.Look.canceled += OnLookCanceled;
-
-            inputActions.Player.Sprint.performed += OnSprintPerformed;
-            inputActions.Player.Sprint.canceled += OnSprintCanceled;
-
-            inputActions.Player.Sneak.performed += OnSneakPerformed;
-            inputActions.Player.Sneak.canceled += OnSneakCanceled;
-
-            inputActions.Player.Jump.performed += OnJumpPerformed;
-
-            inputActions.Enable();
-        }
-
-        if (TryGetComponent<PlayerInteraction>(out var interaction))
-            interaction.EnableInput();
-
-        if (TryGetComponent<PlayerClimb>(out var climbing))
-            climbing.EnableInput();
+        if (inputHandler != null)
+            inputHandler.EnableInput();
 
         SetupCinemachineCamera();
     }
 
-    private void CleanupLocalPlayer()
+    public void OnLocalPlayerCleanedUp()
     {
-        if (LocalInstance == this)
-            LocalInstance = null;
-
         if (movementOverride != null)
             movementOverride.OnLocalControlLost();
 
-        if (playerRigidbody != null)
-        {
-            if (!playerRigidbody.isKinematic)
-            {
-                playerRigidbody.linearVelocity = Vector3.zero;
-                playerRigidbody.angularVelocity = Vector3.zero;
-                playerRigidbody.useGravity = true;
-            }
-
-            playerRigidbody.isKinematic = true;
-        }
-
-        moveInput = Vector2.zero;
-        lookInput = Vector2.zero;
-        isSprinting = false;
-        isSneak = false;
-        jumpRequested = false;
-
-        if (inputActions != null)
-        {
-            inputActions.Player.Move.performed -= OnMovePerformed;
-            inputActions.Player.Move.canceled -= OnMoveCanceled;
-            inputActions.Player.Look.performed -= OnLookPerformed;
-            inputActions.Player.Look.canceled -= OnLookCanceled;
-            inputActions.Player.Sprint.performed -= OnSprintPerformed;
-            inputActions.Player.Sprint.canceled -= OnSprintCanceled;
-            inputActions.Player.Sneak.performed -=OnSneakPerformed;
-            inputActions.Player.Sneak.canceled -= OnSneakCanceled;
-            inputActions.Player.Jump.performed -= OnJumpPerformed;
-
-            inputActions.Disable();
-            inputActions.Dispose();
-            inputActions = null;
-        }
-
-        if (TryGetComponent<PlayerInteraction>(out var interaction))
-            interaction.DisableInput();
-
-        if (TryGetComponent<PlayerClimb>(out var climbing))
-            climbing.DisableInput();
+        if (inputHandler != null)
+            inputHandler.DisableInput();
 
         if (playerNameCanvas != null)
         {
@@ -257,41 +146,26 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
+    public void OnTeleported()
+    {
+        lastAppliedYaw = float.NaN;
+    }
+
     public void SetInputBlocked(bool blocked)
     {
         isInputBlocked = blocked;
+
+        if (inputHandler != null)
+            inputHandler.SetInputBlocked(blocked);
+
         if (blocked)
         {
-            moveInput = Vector2.zero;
-            lookInput = Vector2.zero;
-            isSprinting = false;
-            isSneak = false;
-            jumpRequested = false;
-
             if (movementOverride != null)
                 movementOverride.OnLocalControlLost();
 
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
         }
-    }
-
-    #endregion
-    #region Input Handlers
-
-    private void OnMovePerformed(InputAction.CallbackContext context) => moveInput = context.ReadValue<Vector2>();
-    private void OnMoveCanceled(InputAction.CallbackContext context) => moveInput = Vector2.zero;
-    private void OnLookPerformed(InputAction.CallbackContext context) => lookInput = context.ReadValue<Vector2>();
-    private void OnLookCanceled(InputAction.CallbackContext context) => lookInput = Vector2.zero;
-    private void OnSprintPerformed(InputAction.CallbackContext context) => isSprinting = true;
-    private void OnSprintCanceled(InputAction.CallbackContext context) => isSprinting = false;
-    private void OnSneakPerformed(InputAction.CallbackContext context) => isSneak = true;
-    private void OnSneakCanceled(InputAction.CallbackContext context) => isSneak = false;
-
-    private void OnJumpPerformed(InputAction.CallbackContext context)
-    {
-        if (!IsOwner || isInputBlocked || (movementOverride != null && !movementOverride.CanJump)) return;
-        if (isGrounded) jumpRequested = true;
     }
 
     #endregion
@@ -356,6 +230,7 @@ public class PlayerController : NetworkBehaviour
             return;
         }
 
+        Vector2 currentInput = MoveInput;
         Vector3 relativeMovement;
 
         if (mainCameraTransform != null)
@@ -364,40 +239,84 @@ public class PlayerController : NetworkBehaviour
             Vector3 cameraForward = cameraRotation * Vector3.forward;
             Vector3 cameraRight = cameraRotation * Vector3.right;
 
-            relativeMovement = cameraRight * moveInput.x + cameraForward * moveInput.y;
+            relativeMovement = cameraRight * currentInput.x + cameraForward * currentInput.y;
         }
         else
-            relativeMovement = new Vector3(moveInput.x, 0f, moveInput.y);
+            relativeMovement = new Vector3(currentInput.x, 0f, currentInput.y);
 
         if (relativeMovement.sqrMagnitude > 1f)
             relativeMovement.Normalize();
 
-     float currentSpeed;
+        float currentSpeed;
+        bool isSneak = inputHandler != null && inputHandler.IsSneak;
+        bool isSprinting = inputHandler != null && inputHandler.IsSprinting;
 
-        if(isSneak && isGrounded)
-        {
+        if (isSneak && isGrounded)
             currentSpeed = sneakSpeed;
-        }
-        else if(isSprinting && isGrounded)
-        {
+        else if (isSprinting && isGrounded)
             currentSpeed = sprintSpeed;
-        }
         else
-        {
             currentSpeed = walkSpeed;
-        }
    
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
+        {
+            float horizontalSpeed = relativeMovement.magnitude * currentSpeed;
+            if (horizontalSpeed > 0.001f)
+            {
+                float stepDist = horizontalSpeed * Time.fixedDeltaTime;
+                if (playerRigidbody.SweepTest(relativeMovement, out RaycastHit hit, stepDist + 0.08f, QueryTriggerInteraction.Ignore))
+                {
+                    bool shouldBlock = false;
+                    if (hit.rigidbody == null)
+                        shouldBlock = true;
+                    
+                    else
+                    {
+                        bool hasDoor = hit.rigidbody.TryGetComponent<DoorController>(out var door);
+                        bool hasHinge = hit.rigidbody.TryGetComponent<HingeJoint>(out _);
+                        bool isDoorLocked = hasDoor && door.IsLocked;
+
+                        if (isDoorLocked)
+                            shouldBlock = true;
+
+                        else if (hasHinge || hasDoor)
+                        {
+
+                            NetworkObject doorNetObj = hit.rigidbody.GetComponentInParent<NetworkObject>() ?? hit.rigidbody.GetComponent<NetworkObject>();
+                            if (doorNetObj != null && pushController != null)
+                                pushController.TryPush(doorNetObj, relativeMovement, hit.point, true);
+
+                            float forwardSpeedIntoDoor = Vector3.Dot(targetVelocity, -hit.normal);
+                            float maxPushAdvanceSpeed = 30f;
+                            if (forwardSpeedIntoDoor > maxPushAdvanceSpeed)
+                            {
+                                float excess = forwardSpeedIntoDoor - maxPushAdvanceSpeed;
+                                targetVelocity += hit.normal * excess;
+                            }
+                        }
+                        else if (hit.rigidbody.isKinematic)
+                            shouldBlock = true;
+                    }
+
+                    if (shouldBlock)
+                    {
+                        float penetrationDot = Vector3.Dot(targetVelocity, -hit.normal);
+                        if (penetrationDot > 0f)
+                            targetVelocity += hit.normal * penetrationDot;
+                    }
+                }
+            }
+
             playerRigidbody.linearVelocity = new Vector3(targetVelocity.x, playerRigidbody.linearVelocity.y, targetVelocity.z);
+        }
     }
 
     private void HandleJump()
     {
-        if (!jumpRequested || isInputBlocked) return;
-        jumpRequested = false;
-
+        if (inputHandler == null || !inputHandler.ConsumeJump() || isInputBlocked) return;
+        if (movementOverride != null && !movementOverride.CanJump) return;
         if (!isGrounded) return;
 
         lastJumpTime = Time.time;
@@ -428,79 +347,6 @@ public class PlayerController : NetworkBehaviour
     }
 
     #endregion
-    #region Physical Pushing & Collision
-
-    private void OnCollisionStay(Collision collision)
-    {
-        if (!IsLocallyControlled || moveInput == Vector2.zero) return;
-        if (Time.time < lastPushTime + pushInterval) return;
-
-        NetworkObject targetNetObj = collision.gameObject.GetComponentInParent<NetworkObject>() ?? collision.gameObject.GetComponent<NetworkObject>();
-        if (targetNetObj == null || targetNetObj == NetworkObject) return;
-
-        if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
-        {
-            if (carryable.IsCarried) return;
-            if (!carryable.CanBePushed) return;
-        }
-
-        Vector3 pushDirection = transform.forward;
-        if (collision.contacts.Length > 0)
-        {
-            Vector3 contactNormal = -collision.contacts[0].normal;
-            contactNormal.y = 0f;
-            if (contactNormal.sqrMagnitude > 0.01f)
-                pushDirection = contactNormal.normalized;
-        }
-
-        lastPushTime = Time.time;
-
-        if (IsServer)
-            ApplyPush(targetNetObj, pushDirection);
-        else
-            PushObjectServerRpc(targetNetObj.NetworkObjectId, pushDirection);
-    }
-
-    [ServerRpc]
-    private void PushObjectServerRpc(ulong targetObjectId, Vector3 pushDirection, ServerRpcParams rpcParams = default)
-    {
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetObjectId, out var targetNetObj)) return;
-
-        float distance = Vector3.Distance(transform.position, targetNetObj.transform.position);
-        if (distance > 6f) return;
-
-        if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
-        {
-            if (carryable.IsCarried || !carryable.CanBePushed) return;
-        }
-
-        ApplyPush(targetNetObj, pushDirection);
-    }
-
-    private void ApplyPush(NetworkObject targetNetObj, Vector3 pushDirection)
-    {
-        if (targetNetObj == null) return;
-        if (!targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) || targetRb.isKinematic) return;
-
-        float effectiveMass = Mathf.Clamp(targetRb.mass, 1f, 50f);
-        Vector3 force = pushDirection * (pushForceMultiplier * effectiveMass * 10f);
-        targetRb.AddForce(force, ForceMode.Force);
-
-        Vector3 horizontalVel = new Vector3(targetRb.linearVelocity.x, 0f, targetRb.linearVelocity.z);
-        if (horizontalVel.sqrMagnitude > maxObjectPushVelocity * maxObjectPushVelocity)
-        {
-            horizontalVel = horizontalVel.normalized * maxObjectPushVelocity;
-            targetRb.linearVelocity = new Vector3(horizontalVel.x, targetRb.linearVelocity.y, horizontalVel.z);
-        }
-
-        if (targetRb.linearVelocity.y > 1.5f)
-            targetRb.linearVelocity = new Vector3(targetRb.linearVelocity.x, 1.5f, targetRb.linearVelocity.z);
-
-        if (targetRb.angularVelocity.sqrMagnitude > 16f)
-            targetRb.angularVelocity = targetRb.angularVelocity.normalized * 4f;
-    }
-
-    #endregion
     #region Cinemachine Camera & Local Force
 
     public void SetupCinemachineCamera()
@@ -519,8 +365,8 @@ public class PlayerController : NetworkBehaviour
             mainCameraTransform = mainCam.transform;
     }
 
-    public void ForceLocalControl() => InitializeAsLocalPlayer();
-    public void ForceReleaseLocalControl() => CleanupLocalPlayer();
+    public void ForceLocalControl() => networkController?.ForceLocalControl();
+    public void ForceReleaseLocalControl() => networkController?.ForceReleaseLocalControl();
 
     #endregion
     #region Player Name
@@ -592,27 +438,11 @@ public class PlayerController : NetworkBehaviour
 
     #endregion
     #region Teleport
-
-    [ClientRpc]
-    public void TeleportClientRpc(Vector3 position, Quaternion rotation)
+ 
+    public void Teleport(Vector3 position, Quaternion rotation)
     {
-        if (playerRigidbody != null && !playerRigidbody.isKinematic)
-        {
-            playerRigidbody.linearVelocity = Vector3.zero;
-            playerRigidbody.angularVelocity = Vector3.zero;
-        }
-
-        lastAppliedYaw = float.NaN;
-
-        if (TryGetComponent<NetworkTransform>(out var netTransform))
-        {
-            if (netTransform.CanCommitToTransform)
-                netTransform.Teleport(position, rotation, transform.localScale);
-            else
-                transform.SetPositionAndRotation(position, rotation);
-        }
-        else
-            transform.SetPositionAndRotation(position, rotation);
+        if (networkController != null)
+            networkController.TeleportClientRpc(position, rotation);
     }
 
     #endregion
@@ -620,10 +450,7 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
-        controllingClientId.OnValueChanged -= HandleControllingClientChanged;
         networkPlayerName.OnValueChanged -= HandlePlayerNameChanged;
-
-        CleanupLocalPlayer();
         base.OnNetworkDespawn();
     }
 

@@ -2,8 +2,7 @@ using UnityEngine;
 using Unity.Netcode;
 
 [RequireComponent(typeof(NetworkObject))]
-[RequireComponent(typeof(HoldInteractable))]
-public class Door : NetworkBehaviour
+public class DoorController : NetworkBehaviour
 {
     private readonly NetworkVariable<bool> isLocked = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
@@ -16,6 +15,12 @@ public class Door : NetworkBehaviour
     {
         holdInteractable = GetComponent<HoldInteractable>();
         rb = GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            rb.interpolation = RigidbodyInterpolation.None;
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -50,11 +55,19 @@ public class Door : NetworkBehaviour
 
         if (rb != null)
         {
+            rb.detectCollisions = true;
+
             if (IsServer)
                 rb.isKinematic = locked;
-            else
-                rb.isKinematic = true;
         }
+    }
+
+    private float lastColLogTime;
+
+    private void OnCollisionStay(Collision collision)
+    {
+        if (IsServer && Time.time > lastColLogTime + 0.2f)
+            lastColLogTime = Time.time;
     }
 
     public void AttemptOpenDoor(GameObject interactor)

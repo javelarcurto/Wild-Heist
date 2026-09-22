@@ -128,7 +128,7 @@ public class DevelopmentGameBootstrap : MonoBehaviour
         }
 
         if (customSpawnPoint != null && playerNetObj.TryGetComponent<PlayerController>(out var pc))
-            pc.TeleportClientRpc(customSpawnPoint.position, customSpawnPoint.rotation);
+            pc.Teleport(customSpawnPoint.position, customSpawnPoint.rotation);
     }
 
     #endregion
