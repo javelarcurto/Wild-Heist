@@ -1,16 +1,25 @@
 using UnityEngine;
 using Unity.Netcode;
+
 [RequireComponent(typeof(Interactable))]
 public class DigitalPanel : NetworkBehaviour
 {
-    private bool isLocked = true;
+    private readonly NetworkVariable<bool> isLocked = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
     private Interactable interactable;
+    [SerializeField] private Door targetDoor;
     [SerializeField] private Rigidbody doorRb;
+
+    public bool IsLocked => isLocked.Value;
 
     private void Awake()
     {
         interactable = GetComponent<Interactable>();
-        if (doorRb == null )
+
+        if (targetDoor == null && doorRb != null)
+            targetDoor = doorRb.GetComponent<Door>();
+
+        if (targetDoor == null && doorRb == null)
         {
             Debug.LogError(name + " door unlinked");
         }
@@ -22,6 +31,9 @@ public class DigitalPanel : NetworkBehaviour
 
         if (interactable != null)
             interactable.OnInteracted.AddListener(AttemptOpenDoor);
+
+        isLocked.OnValueChanged += HandleLockStateChanged;
+        ApplyPanelState(isLocked.Value);
     }
 
     public override void OnNetworkDespawn()
@@ -29,12 +41,24 @@ public class DigitalPanel : NetworkBehaviour
         if (interactable != null)
             interactable.OnInteracted.RemoveListener(AttemptOpenDoor);
 
+        isLocked.OnValueChanged -= HandleLockStateChanged;
         base.OnNetworkDespawn();
+    }
+
+    private void HandleLockStateChanged(bool previousValue, bool newValue)
+    {
+        ApplyPanelState(newValue);
+    }
+
+    private void ApplyPanelState(bool locked)
+    {
+        if (interactable != null)
+            interactable.IsInteractable = locked;
     }
 
     public void AttemptOpenDoor(GameObject interactor)
     {
-        if (!isLocked)
+        if (!isLocked.Value)
             return;
 
         if (IsServer)
@@ -46,7 +70,7 @@ public class DigitalPanel : NetworkBehaviour
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void RequestTransitionServerRpc(RpcParams rpcParams = default)
     {
-        if (!isLocked)
+        if (!isLocked.Value)
             return;
 
         UnlockDoor();
@@ -54,9 +78,23 @@ public class DigitalPanel : NetworkBehaviour
 
     public void UnlockDoor()
     {
-        isLocked = false;
-        doorRb.isKinematic = false;
-        interactable.IsInteractable = false;
+        if (!IsServer)
+            return;
+
+        isLocked.Value = false;
+
+        if (targetDoor != null)
+            targetDoor.Unlock();
+        
+        else if (doorRb != null)
+        {
+            if (doorRb.TryGetComponent<Door>(out var door))
+                door.Unlock();
+            
+            else
+                doorRb.isKinematic = false;
+        }
+
         //TODO add digital conclude sound
     }
 }

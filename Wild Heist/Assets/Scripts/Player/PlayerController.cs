@@ -52,6 +52,10 @@ public class PlayerController : NetworkBehaviour
     private float lastAppliedYaw = float.NaN;
     private const float RotationChangeThreshold = 0.01f;
     private float lastPushTime;
+    private NetworkObject sustainedPushTarget;
+    private Vector3 sustainedPushDirection;
+    private Vector3 sustainedPushPoint;
+    private float sustainedPushExpireTime;
     private float lastJumpTime = -10f;
     private bool isInputBlocked = false;
 
@@ -305,6 +309,14 @@ public class PlayerController : NetworkBehaviour
 
     private void FixedUpdate()
     {
+        if (IsServer && sustainedPushTarget != null)
+        {
+            if (Time.time < sustainedPushExpireTime)
+                ApplyContinuousPush(sustainedPushTarget, sustainedPushDirection, sustainedPushPoint);
+            else
+                ResetSustainedPush();
+        }
+
         if (!IsLocallyControlled)
             return;
 
@@ -375,22 +387,67 @@ public class PlayerController : NetworkBehaviour
      float currentSpeed;
 
         if(isSneak && isGrounded)
-        {
             currentSpeed = sneakSpeed;
-        }
+
         else if(isSprinting && isGrounded)
-        {
             currentSpeed = sprintSpeed;
-        }
+
         else
-        {
             currentSpeed = walkSpeed;
-        }
    
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
+        {
+            float horizontalSpeed = relativeMovement.magnitude * currentSpeed;
+            if (horizontalSpeed > 0.001f)
+            {
+                float stepDist = horizontalSpeed * Time.fixedDeltaTime;
+                if (playerRigidbody.SweepTest(relativeMovement, out RaycastHit hit, stepDist + 0.08f, QueryTriggerInteraction.Ignore))
+                {
+                    bool shouldBlock = false;
+                    if (hit.rigidbody == null)
+                        shouldBlock = true;
+                    
+                    else
+                    {
+                        bool hasDoor = hit.rigidbody.TryGetComponent<Door>(out var door);
+                        bool hasHinge = hit.rigidbody.TryGetComponent<HingeJoint>(out _);
+                        bool isDoorLocked = hasDoor && door.IsLocked;
+
+                        if (isDoorLocked)
+                            shouldBlock = true;
+
+                        else if (hasHinge || hasDoor)
+                        {
+
+                            NetworkObject doorNetObj = hit.rigidbody.GetComponentInParent<NetworkObject>() ?? hit.rigidbody.GetComponent<NetworkObject>();
+                            if (doorNetObj != null)
+                                RequestPush(doorNetObj, relativeMovement, hit.point, true);
+
+                            float forwardSpeedIntoDoor = Vector3.Dot(targetVelocity, -hit.normal);
+                            float maxPushAdvanceSpeed = 30f;
+                            if (forwardSpeedIntoDoor > maxPushAdvanceSpeed)
+                            {
+                                float excess = forwardSpeedIntoDoor - maxPushAdvanceSpeed;
+                                targetVelocity += hit.normal * excess;
+                            }
+                        }
+                        else if (hit.rigidbody.isKinematic)
+                            shouldBlock = true;
+                    }
+
+                    if (shouldBlock)
+                    {
+                        float penetrationDot = Vector3.Dot(targetVelocity, -hit.normal);
+                        if (penetrationDot > 0f)
+                            targetVelocity += hit.normal * penetrationDot;
+                    }
+                }
+            }
+
             playerRigidbody.linearVelocity = new Vector3(targetVelocity.x, playerRigidbody.linearVelocity.y, targetVelocity.z);
+        }
     }
 
     private void HandleJump()
@@ -433,7 +490,6 @@ public class PlayerController : NetworkBehaviour
     private void OnCollisionStay(Collision collision)
     {
         if (!IsLocallyControlled || moveInput == Vector2.zero) return;
-        if (Time.time < lastPushTime + pushInterval) return;
 
         NetworkObject targetNetObj = collision.gameObject.GetComponentInParent<NetworkObject>() ?? collision.gameObject.GetComponent<NetworkObject>();
         if (targetNetObj == null || targetNetObj == NetworkObject) return;
@@ -445,6 +501,7 @@ public class PlayerController : NetworkBehaviour
         }
 
         Vector3 pushDirection = transform.forward;
+        Vector3 contactPoint = collision.contacts.Length > 0 ? collision.contacts[0].point : targetNetObj.transform.position;
         if (collision.contacts.Length > 0)
         {
             Vector3 contactNormal = -collision.contacts[0].normal;
@@ -453,16 +510,87 @@ public class PlayerController : NetworkBehaviour
                 pushDirection = contactNormal.normalized;
         }
 
+        bool hasDoor = targetNetObj.TryGetComponent<Door>(out var door);
+        bool hasHinge = targetNetObj.TryGetComponent<HingeJoint>(out _);
+        if (hasDoor && door.IsLocked) return;
+
+        RequestPush(targetNetObj, pushDirection, contactPoint, hasDoor || hasHinge);
+    }
+
+    private void RequestPush(NetworkObject targetNetObj, Vector3 pushDirection, Vector3 contactPoint, bool isDoorOrHinge)
+    {
+        if (targetNetObj == null || targetNetObj == NetworkObject) return;
+        if (Time.time < lastPushTime + pushInterval) return;
+
         lastPushTime = Time.time;
 
         if (IsServer)
-            ApplyPush(targetNetObj, pushDirection);
+        {
+            if (isDoorOrHinge)
+            {
+                sustainedPushTarget = targetNetObj;
+                sustainedPushDirection = pushDirection;
+                sustainedPushPoint = contactPoint;
+                sustainedPushExpireTime = Time.time + pushInterval * 3f;
+            }
+            else
+                ApplyPush(targetNetObj, pushDirection, contactPoint);
+        }
         else
-            PushObjectServerRpc(targetNetObj.NetworkObjectId, pushDirection);
+        {
+            if (isDoorOrHinge)
+                UpdateSustainedPushServerRpc(targetNetObj.NetworkObjectId, pushDirection, contactPoint);
+            else
+                PushObjectServerRpc(targetNetObj.NetworkObjectId, pushDirection, contactPoint);
+        }
+    }
+
+    private Collider ignoredDoorCollider;
+    private float lastDiagLogTime;
+
+    [ServerRpc]
+    private void UpdateSustainedPushServerRpc(ulong targetObjectId, Vector3 pushDirection, Vector3 contactPoint, ServerRpcParams rpcParams = default)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetObjectId, out var targetNetObj)) return;
+
+        float distance = Vector3.Distance(transform.position, targetNetObj.transform.position);
+        if (distance > 6f)
+        {
+            ResetSustainedPush();
+            return;
+        }
+
+        if (playerCollider != null && targetNetObj.TryGetComponent<Collider>(out var doorCol))
+        {
+            if (ignoredDoorCollider != doorCol)
+            {
+                if (ignoredDoorCollider != null)
+                    Physics.IgnoreCollision(playerCollider, ignoredDoorCollider, false);
+
+                ignoredDoorCollider = doorCol;
+                Physics.IgnoreCollision(playerCollider, ignoredDoorCollider, true);
+            }
+        }
+
+        sustainedPushTarget = targetNetObj;
+        sustainedPushDirection = pushDirection;
+        sustainedPushPoint = contactPoint;
+        sustainedPushExpireTime = Time.time + pushInterval * 3f;
+    }
+
+    private void ResetSustainedPush()
+    {
+        if (ignoredDoorCollider != null && playerCollider != null)
+        {
+            Physics.IgnoreCollision(playerCollider, ignoredDoorCollider, false);
+            ignoredDoorCollider = null;
+        }
+
+        sustainedPushTarget = null;
     }
 
     [ServerRpc]
-    private void PushObjectServerRpc(ulong targetObjectId, Vector3 pushDirection, ServerRpcParams rpcParams = default)
+    private void PushObjectServerRpc(ulong targetObjectId, Vector3 pushDirection, Vector3 contactPoint, ServerRpcParams rpcParams = default)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetObjectId, out var targetNetObj)) return;
 
@@ -474,17 +602,95 @@ public class PlayerController : NetworkBehaviour
             if (carryable.IsCarried || !carryable.CanBePushed) return;
         }
 
-        ApplyPush(targetNetObj, pushDirection);
+        ApplyPush(targetNetObj, pushDirection, contactPoint);
     }
 
-    private void ApplyPush(NetworkObject targetNetObj, Vector3 pushDirection)
+    private void ApplyContinuousPush(NetworkObject targetNetObj, Vector3 pushDirection, Vector3 contactPoint)
+    {
+        if (targetNetObj == null)
+        {
+            ResetSustainedPush();
+            return;
+        }
+
+        if (!targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) || targetRb.isKinematic)
+        {
+            ResetSustainedPush();
+            return;
+        }
+
+        float effectiveMass = Mathf.Clamp(targetRb.mass, 1f, 50f);
+        Vector3 force = pushDirection * (pushForceMultiplier * effectiveMass * 30f);
+
+        if (targetRb.TryGetComponent<HingeJoint>(out var hinge))
+        {
+            Vector3 anchorWorld = hinge.connectedBody != null ? hinge.connectedBody.transform.TransformPoint(hinge.anchor) : targetRb.transform.TransformPoint(hinge.anchor);
+            Vector3 lever = (contactPoint != Vector3.zero ? contactPoint : targetRb.worldCenterOfMass) - anchorWorld;
+            Vector3 torque = Vector3.Cross(lever, force);
+            Vector3 hingeAxisWorld = targetRb.transform.TransformDirection(hinge.axis);
+
+            float torqueMagnitude = Vector3.Dot(torque, hingeAxisWorld);
+            float minTorque = 160f;
+            if (Mathf.Abs(torqueMagnitude) < minTorque)
+                torqueMagnitude = Mathf.Sign(torqueMagnitude != 0 ? torqueMagnitude : 1f) * minTorque;
+
+            targetRb.AddTorque(hingeAxisWorld * torqueMagnitude, ForceMode.Force);
+
+            if (contactPoint != Vector3.zero)
+                targetRb.AddForceAtPosition(force * 0.5f, contactPoint, ForceMode.Force);
+
+            if (Time.time > lastDiagLogTime + 0.2f)
+            {
+                lastDiagLogTime = Time.time;
+
+                string contactNames = "Nenhum";
+                if (targetNetObj.TryGetComponent<Collider>(out var doorCol))
+                {
+                    Collider[] overlapped = Physics.OverlapBox(doorCol.bounds.center, doorCol.bounds.extents * 1.05f, targetRb.rotation, ~0, QueryTriggerInteraction.Ignore);
+                    if (overlapped != null && overlapped.Length > 0)
+                    {
+                        contactNames = "";
+                        for (int i = 0; i < overlapped.Length && i < 4; i++)
+                        {
+                            if (overlapped[i] != doorCol)
+                                contactNames += overlapped[i].gameObject.name + ", ";
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (contactPoint != Vector3.zero)
+                targetRb.AddForceAtPosition(force, contactPoint, ForceMode.Force);
+            else
+                targetRb.AddForce(force, ForceMode.Force);
+        }
+
+        if (targetRb.angularVelocity.sqrMagnitude > 64f)
+            targetRb.angularVelocity = targetRb.angularVelocity.normalized * 8f;
+    }
+
+    private void ApplyPush(NetworkObject targetNetObj, Vector3 pushDirection, Vector3 contactPoint)
     {
         if (targetNetObj == null) return;
         if (!targetNetObj.TryGetComponent<Rigidbody>(out var targetRb) || targetRb.isKinematic) return;
 
         float effectiveMass = Mathf.Clamp(targetRb.mass, 1f, 50f);
-        Vector3 force = pushDirection * (pushForceMultiplier * effectiveMass * 10f);
-        targetRb.AddForce(force, ForceMode.Force);
+        Vector3 force = pushDirection * (pushForceMultiplier * effectiveMass * 2.5f);
+
+        if (contactPoint != Vector3.zero)
+            targetRb.AddForceAtPosition(force, contactPoint, ForceMode.Impulse);
+        else
+            targetRb.AddForce(force, ForceMode.Impulse);
+
+        if (targetRb.TryGetComponent<HingeJoint>(out var hinge))
+        {
+            Vector3 anchorWorld = hinge.connectedBody != null ? hinge.connectedBody.transform.TransformPoint(hinge.anchor) : targetRb.transform.TransformPoint(hinge.anchor);
+            Vector3 lever = (contactPoint != Vector3.zero ? contactPoint : targetRb.worldCenterOfMass) - anchorWorld;
+            Vector3 torque = Vector3.Cross(lever, force);
+            targetRb.AddTorque(torque * 3f, ForceMode.Impulse);
+        }
 
         Vector3 horizontalVel = new Vector3(targetRb.linearVelocity.x, 0f, targetRb.linearVelocity.z);
         if (horizontalVel.sqrMagnitude > maxObjectPushVelocity * maxObjectPushVelocity)
@@ -496,8 +702,8 @@ public class PlayerController : NetworkBehaviour
         if (targetRb.linearVelocity.y > 1.5f)
             targetRb.linearVelocity = new Vector3(targetRb.linearVelocity.x, 1.5f, targetRb.linearVelocity.z);
 
-        if (targetRb.angularVelocity.sqrMagnitude > 16f)
-            targetRb.angularVelocity = targetRb.angularVelocity.normalized * 4f;
+        if (targetRb.angularVelocity.sqrMagnitude > 36f)
+            targetRb.angularVelocity = targetRb.angularVelocity.normalized * 6f;
     }
 
     #endregion
