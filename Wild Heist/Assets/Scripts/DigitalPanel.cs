@@ -7,7 +7,7 @@ public class DigitalPanel : NetworkBehaviour
     private readonly NetworkVariable<bool> isLocked = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private Interactable interactable;
-    [SerializeField] private Door targetDoor;
+    [SerializeField] private DoorController targetDoor;
     [SerializeField] private Rigidbody doorRb;
 
     public bool IsLocked => isLocked.Value;
@@ -17,7 +17,7 @@ public class DigitalPanel : NetworkBehaviour
         interactable = GetComponent<Interactable>();
 
         if (targetDoor == null && doorRb != null)
-            targetDoor = doorRb.GetComponent<Door>();
+            targetDoor = doorRb.GetComponent<DoorController>();
 
         if (targetDoor == null && doorRb == null)
         {
@@ -88,7 +88,7 @@ public class DigitalPanel : NetworkBehaviour
         
         else if (doorRb != null)
         {
-            if (doorRb.TryGetComponent<Door>(out var door))
+            if (doorRb.TryGetComponent<DoorController>(out var door))
                 door.Unlock();
             
             else
