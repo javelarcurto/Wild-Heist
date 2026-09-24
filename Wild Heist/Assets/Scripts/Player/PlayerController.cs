@@ -43,6 +43,7 @@ public class PlayerController : NetworkBehaviour
     private PlayerPushController pushController;
     private PlayerNetworkController networkController;
     private PlayerInputHandler inputHandler;
+    private PlayerStamina playerStamina;
 
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
@@ -74,6 +75,7 @@ public class PlayerController : NetworkBehaviour
         pushController = GetComponent<PlayerPushController>();
         networkController = GetComponent<PlayerNetworkController>();
         inputHandler = GetComponent<PlayerInputHandler>();
+        playerStamina = GetComponent<PlayerStamina>();
     }
 
     public override void OnNetworkSpawn()
@@ -137,6 +139,9 @@ public class PlayerController : NetworkBehaviour
         if (inputHandler != null)
             inputHandler.DisableInput();
 
+        if (playerStamina != null)
+            playerStamina.SetSprinting(false);
+
         if (playerNameCanvas != null)
         {
             if (IsControlled && !IsLocallyControlled)
@@ -160,6 +165,9 @@ public class PlayerController : NetworkBehaviour
 
         if (blocked)
         {
+            if (playerStamina != null)
+                playerStamina.SetSprinting(false);
+
             if (movementOverride != null)
                 movementOverride.OnLocalControlLost();
 
@@ -183,8 +191,12 @@ public class PlayerController : NetworkBehaviour
             return;
 
         float cameraYaw = (mainCameraTransform != null) ? mainCameraTransform.eulerAngles.y : transform.eulerAngles.y;
+
         if (movementOverride != null && movementOverride.IsOverridingMovement)
         {
+            if (playerStamina != null)
+                playerStamina.SetSprinting(false);
+
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = movementOverride.GetMovementVelocity();
 
@@ -207,16 +219,15 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleRotation(float cameraYaw)
     {
-        if (isInputBlocked)
-            return;
+        if (isInputBlocked) return;
 
         bool firstCall = float.IsNaN(lastAppliedYaw);
         bool yawChanged = !firstCall && Mathf.Abs(Mathf.DeltaAngle(lastAppliedYaw, cameraYaw)) > RotationChangeThreshold;
 
-        if (!firstCall && !yawChanged)
-            return;
+        if (!firstCall && !yawChanged) return;
 
         Quaternion targetRotation = Quaternion.Euler(0f, cameraYaw, 0f);
+
         playerRigidbody.MoveRotation(targetRotation);
         lastAppliedYaw = cameraYaw;
     }
@@ -225,8 +236,12 @@ public class PlayerController : NetworkBehaviour
     {
         if (isInputBlocked)
         {
+            if (playerStamina != null)
+                playerStamina.SetSprinting(false);
+
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
+
             return;
         }
 
@@ -248,48 +263,70 @@ public class PlayerController : NetworkBehaviour
             relativeMovement.Normalize();
 
         float currentSpeed;
+
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
         bool isSprinting = inputHandler != null && inputHandler.IsSprinting;
+        bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
+        bool canSprint = playerStamina != null && playerStamina.CanSprint;
+        bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
 
         if (isSneak && isGrounded)
             currentSpeed = sneakSpeed;
-        else if (isSprinting && isGrounded)
+        else if (isActuallySprinting)
             currentSpeed = sprintSpeed;
         else
             currentSpeed = walkSpeed;
-   
+
+        if (playerStamina != null)
+        {
+            bool isSneakGrounded = isSneak && isGrounded && !isActuallySprinting;
+
+            playerStamina.SetSprinting(isActuallySprinting);
+            playerStamina.SetSneaking(isSneakGrounded);
+
+            if (isActuallySprinting)
+                playerStamina.ConsumeSprintStamina();
+        }
+
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
         {
             float horizontalSpeed = relativeMovement.magnitude * currentSpeed;
+
             if (horizontalSpeed > 0.001f)
             {
                 float stepDist = horizontalSpeed * Time.fixedDeltaTime;
+
                 if (playerRigidbody.SweepTest(relativeMovement, out RaycastHit hit, stepDist + 0.08f, QueryTriggerInteraction.Ignore))
                 {
                     bool shouldBlock = false;
+
                     if (hit.rigidbody == null)
                         shouldBlock = true;
                     
                     else
                     {
-                        bool hasDoor = hit.rigidbody.TryGetComponent<DoorController>(out var door);
-                        bool hasHinge = hit.rigidbody.TryGetComponent<HingeJoint>(out _);
+                        bool hasDoor = hit.rigidbody.TryGetComponent<DoorController>(out DoorController door);
+                        bool hasHinge = hit.rigidbody.TryGetComponent<HingeJoint>(out HingeJoint hinge);
                         bool isDoorLocked = hasDoor && door.IsLocked;
 
                         if (isDoorLocked)
                             shouldBlock = true;
-
+                        
                         else if (hasHinge || hasDoor)
                         {
+                            NetworkObject doorNetObj = hit.rigidbody.GetComponentInParent<NetworkObject>();
 
-                            NetworkObject doorNetObj = hit.rigidbody.GetComponentInParent<NetworkObject>() ?? hit.rigidbody.GetComponent<NetworkObject>();
+                            if (doorNetObj == null)
+                                doorNetObj = hit.rigidbody.GetComponent<NetworkObject>();
+
                             if (doorNetObj != null && pushController != null)
                                 pushController.TryPush(doorNetObj, relativeMovement, hit.point, true);
 
                             float forwardSpeedIntoDoor = Vector3.Dot(targetVelocity, -hit.normal);
                             float maxPushAdvanceSpeed = 30f;
+
                             if (forwardSpeedIntoDoor > maxPushAdvanceSpeed)
                             {
                                 float excess = forwardSpeedIntoDoor - maxPushAdvanceSpeed;
@@ -302,7 +339,9 @@ public class PlayerController : NetworkBehaviour
 
                     if (shouldBlock)
                     {
-                        float penetrationDot = Vector3.Dot(targetVelocity, -hit.normal);
+                        float penetrationDot =
+                            Vector3.Dot(targetVelocity, -hit.normal);
+
                         if (penetrationDot > 0f)
                             targetVelocity += hit.normal * penetrationDot;
                     }
@@ -320,6 +359,7 @@ public class PlayerController : NetworkBehaviour
         if (!isGrounded) return;
 
         lastJumpTime = Time.time;
+
         if (playerRigidbody != null)
             playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
     }
@@ -352,6 +392,7 @@ public class PlayerController : NetworkBehaviour
     public void SetupCinemachineCamera()
     {
         CinemachineCamera cinemachineCam = Object.FindFirstObjectByType<CinemachineCamera>();
+
         if (cinemachineCam != null && cameraTarget != null)
         {
             cinemachineCam.Target.TrackingTarget = cameraTarget;
@@ -365,8 +406,17 @@ public class PlayerController : NetworkBehaviour
             mainCameraTransform = mainCam.transform;
     }
 
-    public void ForceLocalControl() => networkController?.ForceLocalControl();
-    public void ForceReleaseLocalControl() => networkController?.ForceReleaseLocalControl();
+    public void ForceLocalControl()
+    {
+        if (networkController != null)
+            networkController.ForceLocalControl();
+    }
+
+    public void ForceReleaseLocalControl()
+    {
+        if (networkController != null)
+            networkController.ForceReleaseLocalControl();
+    }
 
     #endregion
     #region Player Name
@@ -406,6 +456,7 @@ public class PlayerController : NetworkBehaviour
         {
             if (playerNameCanvas != null && (IsLocallyControlled || !IsControlled))
                 playerNameCanvas.gameObject.SetActive(false);
+
             return;
         }
 
@@ -420,6 +471,7 @@ public class PlayerController : NetworkBehaviour
         else
         {
             NetworkObject localPlayerObject = NetworkManager.Singleton?.SpawnManager?.GetLocalPlayerObject();
+
             if (localPlayerObject != null)
             {
                 localPos = localPlayerObject.transform.position;
@@ -438,7 +490,7 @@ public class PlayerController : NetworkBehaviour
 
     #endregion
     #region Teleport
- 
+
     public void Teleport(Vector3 position, Quaternion rotation)
     {
         if (networkController != null)
@@ -450,6 +502,9 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        if (playerStamina != null)
+            playerStamina.SetSprinting(false);
+
         networkPlayerName.OnValueChanged -= HandlePlayerNameChanged;
         base.OnNetworkDespawn();
     }
