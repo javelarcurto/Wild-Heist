@@ -21,6 +21,7 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Target References")]
     [SerializeField] private Transform cameraTarget;
+    [SerializeField] private GameObject meshPlayer;
 
     private Rigidbody playerRigidbody;
     private Collider playerCollider;
@@ -219,8 +220,26 @@ public class PlayerController : NetworkBehaviour
         bool canSprint = playerStamina != null && playerStamina.CanSprint;
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
 
-        if (isSneak && isGrounded)
-            currentSpeed = sneakSpeed;
+        if(isSneak && isGrounded && PlayerHide.hide ==true)
+        {
+                walkSpeed = 0f;
+                sprintSpeed = 0f;
+                sneakSpeed = 0f;
+                currentSpeed =0;
+                jumpForce =0;
+                meshPlayer.SetActive(false);
+                PlayerHide.hide =false;
+        }
+      /*   else if (isSneak && isGrounded && PlayerHide.hide ==false )
+         {
+                walkSpeed = 10f;
+                sprintSpeed = 20f;
+                sneakSpeed = 5f;
+                currentSpeed = sneakSpeed;
+                jumpForce =7f;
+                meshPlayer.SetActive(true);
+         }*/
+
         else if (isActuallySprinting)
             currentSpeed = sprintSpeed;
         else
