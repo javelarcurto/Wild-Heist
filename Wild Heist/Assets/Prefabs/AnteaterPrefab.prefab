@@ -149,6 +149,8 @@ GameObject:
   - component: {fileID: 3693649180363497883}
   - component: {fileID: 209697886740320418}
   - component: {fileID: 5872276433015243136}
+  - component: {fileID: 3831379327462140389}
+  - component: {fileID: 5002338508741542059}
   m_Layer: 0
   m_Name: CanvasName
   m_TagString: Untagged
@@ -239,6 +241,37 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &3831379327462140389
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7197767223642216177}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &5002338508741542059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7197767223642216177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1dcfc86e3e00864ebfa5d524920f2c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerNameController
+  ShowTopMostFoldoutHeaderGroup: 1
+  nameVisibilityRange: 10
+  nameFullVisibilityDistance: 5
+  fadeSpeed: 8
+  playerNameCanvas: {fileID: 3693649180363497883}
+  playerNameText: {fileID: 5238970227039456139}
+  playerNameCanvasGroup: {fileID: 3831379327462140389}
 --- !u!1 &9190744553683913316
 GameObject:
   m_ObjectHideFlags: 0
@@ -258,6 +291,7 @@ GameObject:
   - component: {fileID: 1140000000000000005}
   - component: {fileID: 1140000000000000006}
   - component: {fileID: 1140000000000000001}
+  - component: {fileID: 9100627213654563925}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
   m_Layer: 0
@@ -347,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1627999233
+  GlobalObjectIdHash: 1982432089
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -438,19 +472,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
-  walkSpeed: 25
-  sprintSpeed: 35
-  sneakSpeed: 10
+  walkSpeed: 10
+  sprintSpeed: 20
+  sneakSpeed: 5
   jumpForce: 7
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 8
-  nameVisibilityRange: 5
   cameraTarget: {fileID: 4583925388773094310}
-  playerNameCanvas: {fileID: 3693649180363497883}
-  playerNameText: {fileID: 5238970227039456139}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -510,6 +541,23 @@ MonoBehaviour:
   maxPickupDistance: 3.5
   defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
   defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
+--- !u!114 &9100627213654563925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f39dd5ae59177ee449c428bebc7a2835, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maxStamina: 30
+  sprintDrainRate: 5
+  staminaRegenRate: 2
+  sneakRegenRate: 3
+  staminaRegenDelay: 1
 --- !u!114 &1140000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0

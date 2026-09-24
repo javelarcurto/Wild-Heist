@@ -17,6 +17,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
     private Rigidbody playerRigidbody;
     private PlayerController playerController;
+    private PlayerNameController playerNameController;
     private PlayerInteraction playerInteraction;
     private PlayerClimb playerClimb;
 
@@ -24,6 +25,11 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         playerRigidbody = GetComponent<Rigidbody>();
         playerController = GetComponent<PlayerController>();
+
+        playerNameController = GetComponent<PlayerNameController>();
+        if (playerNameController == null)
+            playerNameController = GetComponentInChildren<PlayerNameController>(true);
+
         playerInteraction = GetComponent<PlayerInteraction>();
         playerClimb = GetComponent<PlayerClimb>();
     }
@@ -82,8 +88,8 @@ public class PlayerNetworkController : NetworkBehaviour
         else
             CleanupLocalPlayer();
 
-        if (playerController != null)
-            playerController.OnControllingClientChanged(current, localClientId);
+        if (playerNameController != null)
+            playerNameController.OnControllingClientChanged(current, localClientId);
     }
 
     public void SetControllingClientServer(ulong clientId)
