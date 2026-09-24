@@ -675,6 +675,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: PC_Jaguar_proxy
       objectReference: {fileID: 0}
+    - target: {fileID: 2057163626132758731, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ce57301a7d9359240977d6a92de1563a, type: 2}
+    - target: {fileID: 3448778554293953188, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9f7f0460ee7022f438d3917f1900e6cb, type: 2}
     - target: {fileID: 4331292164750690128, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.113
@@ -686,7 +694,7 @@ PrefabInstance:
     - target: {fileID: 8636670384957173150, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 96de73f5d91d5e644bbc7870783f1422, type: 2}
+      objectReference: {fileID: 2100000, guid: 9f7f0460ee7022f438d3917f1900e6cb, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1662358724206407601, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
