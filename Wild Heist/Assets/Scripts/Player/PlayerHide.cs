@@ -2,13 +2,24 @@ using UnityEngine;
 
 public class PlayerHide : MonoBehaviour
 {
-   public static bool hide;
+    public static bool CanHide { get; private set; } = false;
 
-   public void OnTriggerEnter(Collider other)
-   {
-    if(other.gameObject.CompareTag("Hide"))
+    public static bool isHidden { get; set; } = false;
+
+    private void OnTriggerEnter(Collider other)
     {
-        hide = true;
+        if (other.CompareTag("Hide"))
+        {
+            CanHide = true;
+        }
     }
-   }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Hide"))
+        {
+            CanHide = false;
+            isHidden = false; 
+        }
+    }
 }
