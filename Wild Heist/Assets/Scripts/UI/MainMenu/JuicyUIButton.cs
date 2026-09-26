@@ -38,7 +38,14 @@ namespace WildHeist.UI
         private Vector3 iconBaseScale = Vector3.one;
         private Vector3 textBaseScale = Vector3.one;
         private bool isHovered;
+        private bool isSelected;
         private bool isBaseScaleInitialized;
+
+        public void SetSelected(bool selected)
+        {
+            isSelected = selected;
+            SetSprite(isSelected || isHovered ? hoverSprite : normalSprite);
+        }
 
         public void Configure(
             Image image,
@@ -182,7 +189,7 @@ namespace WildHeist.UI
                 return;
 
             isHovered = hover;
-            SetSprite(isHovered ? hoverSprite : normalSprite);
+            SetSprite(isHovered || isSelected ? hoverSprite : normalSprite);
 
             if (isHovered)
             {
@@ -230,7 +237,7 @@ namespace WildHeist.UI
         {
             CancelAllTweens();
             isHovered = false;
-            SetSprite(normalSprite);
+            SetSprite(isSelected ? hoverSprite : normalSprite);
 
             transform.localScale = baseScale;
 
