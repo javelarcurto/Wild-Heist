@@ -149,6 +149,8 @@ GameObject:
   - component: {fileID: 3693649180363497883}
   - component: {fileID: 209697886740320418}
   - component: {fileID: 5872276433015243136}
+  - component: {fileID: 6866227951947255855}
+  - component: {fileID: 4661798186065292885}
   m_Layer: 0
   m_Name: CanvasName
   m_TagString: Untagged
@@ -239,6 +241,37 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &6866227951947255855
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7197767223642216177}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &4661798186065292885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7197767223642216177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1dcfc86e3e00864ebfa5d524920f2c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerNameController
+  ShowTopMostFoldoutHeaderGroup: 1
+  nameVisibilityRange: 10
+  nameFullVisibilityDistance: 5
+  fadeSpeed: 8
+  playerNameCanvas: {fileID: 3693649180363497883}
+  playerNameText: {fileID: 5238970227039456139}
+  playerNameCanvasGroup: {fileID: 6866227951947255855}
 --- !u!1 &9190744553683913316
 GameObject:
   m_ObjectHideFlags: 0
@@ -254,7 +287,11 @@ GameObject:
   - component: {fileID: 4515246625637261223}
   - component: {fileID: 1323700802853592831}
   - component: {fileID: 5126623939179381733}
+  - component: {fileID: 1140000000000000004}
+  - component: {fileID: 1140000000000000005}
+  - component: {fileID: 1140000000000000006}
   - component: {fileID: 1140000000000000001}
+  - component: {fileID: 2721904813221441701}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
   - component: {fileID: -5725232457243764384}
@@ -437,23 +474,58 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
-  walkSpeed: 25
-  sprintSpeed: 35
-  sneakSpeed: 10
+  walkSpeed: 10
+  sprintSpeed: 20
+  sneakSpeed: 5
   jumpForce: 7
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
-  pushForceMultiplier: 8
-  pushInterval: 0.15
-  maxObjectPushVelocity: 6
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 8
-  nameVisibilityRange: 5
   cameraTarget: {fileID: 4583925388773094310}
-  playerNameCanvas: {fileID: 3693649180363497883}
-  playerNameText: {fileID: 5238970227039456139}
   characterId: -1
+--- !u!114 &1140000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5b73e29f8c149d6824a73e16b90cd22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerNetworkController
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &1140000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d62b9a718e472cb9a147d3e18a9901, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPushController
+  ShowTopMostFoldoutHeaderGroup: 1
+  pushForceMultiplier: 8
+  pushInterval: 0.15
+  maxObjectPushVelocity: 6
+--- !u!114 &1140000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8a91c32d4e74981881b2f3e498c1199, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler
 --- !u!114 &1140000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -471,6 +543,23 @@ MonoBehaviour:
   maxPickupDistance: 3.5
   defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
   defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
+--- !u!114 &2721904813221441701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f39dd5ae59177ee449c428bebc7a2835, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maxStamina: 30
+  sprintDrainRate: 5
+  staminaRegenRate: 2
+  sneakRegenRate: 3
+  staminaRegenDelay: 1
 --- !u!114 &1140000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -634,6 +723,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: PC_Jaguar_proxy
       objectReference: {fileID: 0}
+    - target: {fileID: 2057163626132758731, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ce57301a7d9359240977d6a92de1563a, type: 2}
+    - target: {fileID: 3448778554293953188, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9f7f0460ee7022f438d3917f1900e6cb, type: 2}
     - target: {fileID: 4331292164750690128, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.113
@@ -645,7 +742,7 @@ PrefabInstance:
     - target: {fileID: 8636670384957173150, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 96de73f5d91d5e644bbc7870783f1422, type: 2}
+      objectReference: {fileID: 2100000, guid: 9f7f0460ee7022f438d3917f1900e6cb, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1662358724206407601, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
