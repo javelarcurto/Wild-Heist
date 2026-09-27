@@ -8,12 +8,12 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: MAT_FeatherParrot
-  m_Shader: {fileID: 4800000, guid: b2b893f23aa3cca45893c5c8c061df2f, type: 3}
+  m_Shader: {fileID: 4800000, guid: 589ea0397284e0e42b1985a0455d66b2, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
+  m_ValidKeywords: []
+  m_InvalidKeywords:
   - DRAW_ORIG_POLYGON
-  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -50,7 +50,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FurMap:
-        m_Texture: {fileID: 2800000, guid: a4c3b3bd8d6f3ce46b9352f7f3d78caa, type: 3}
+        m_Texture: {fileID: 2800000, guid: c22fc16178bfeb94cb1b5985380c4287, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -129,16 +129,16 @@ Material:
     - _RimLightIntensity: 0.5
     - _RimLightPower: 6
     - _ShadowExtraBias: 0
-    - _ShellAmount: 5
-    - _ShellStep: 0.01
+    - _ShellAmount: 14
+    - _ShellStep: 0.00273
     - _Smoothness: 0
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _TessFactor: 4
-    - _TessMaxDist: 5
+    - _TessFactor: 1
+    - _TessMaxDist: 50
     - _TessMinDist: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
