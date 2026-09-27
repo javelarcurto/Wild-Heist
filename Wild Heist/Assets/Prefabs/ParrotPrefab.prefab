@@ -294,10 +294,9 @@ GameObject:
   - component: {fileID: 5941600726707887867}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
-  - component: {fileID: 7774316529833772697}
   m_Layer: 0
   m_Name: ParrotPrefab
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -382,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2179631887
+  GlobalObjectIdHash: 3542679110
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -597,18 +596,6 @@ MonoBehaviour:
   interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
   normalSize: 6
   interactableSize: 10
---- !u!114 &7774316529833772697
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9190744553683913316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8d4df0e864ad9684f935191b8f002ff6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHide
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

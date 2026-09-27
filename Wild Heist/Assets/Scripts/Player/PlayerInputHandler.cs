@@ -82,7 +82,15 @@ public class PlayerInputHandler : MonoBehaviour
         if (blocked)
             ResetInputValues();
     }
-
+    public bool ConsumeHide()
+    {
+     if (isHide)
+     {
+            isHide = false;
+            return true;
+        }
+        return false;
+    }
     public bool ConsumeJump()
     {
         if (isInputBlocked || !jumpRequested)

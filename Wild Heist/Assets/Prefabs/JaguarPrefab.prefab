@@ -484,6 +484,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
+  meshPlayer: {fileID: 3729214026312050734}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -749,6 +750,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+--- !u!1 &3729214026312050734 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
+  m_PrefabInstance: {fileID: 4540118497165235583}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4074355555849450132 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1ede0f0812b9e7847a7b9f8ac8b671e8, type: 3}
