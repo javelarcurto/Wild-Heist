@@ -8,12 +8,12 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: MAT_FurJaguar
-  m_Shader: {fileID: 4800000, guid: b2b893f23aa3cca45893c5c8c061df2f, type: 3}
+  m_Shader: {fileID: 4800000, guid: 589ea0397284e0e42b1985a0455d66b2, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
+  m_ValidKeywords: []
+  m_InvalidKeywords:
   - DRAW_ORIG_POLYGON
-  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -26,7 +26,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: c8416b5ec6c3aa04cbf8a01b080c5f27, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -50,7 +50,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FurMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: c22fc16178bfeb94cb1b5985380c4287, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -93,7 +93,7 @@ Material:
     m_Floats:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
-    - _AlphaCutout: 0.265
+    - _AlphaCutout: 0.152
     - _AlphaToMask: 0
     - _AppendMoreFins: 0
     - _Blend: 0
@@ -114,13 +114,13 @@ Material:
     - _FaceViewProdThresh: 1
     - _FinJointNum: 4
     - _FinLength: 0.039
-    - _FurScale: 8.06
+    - _FurScale: 1.68
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Metallic: 0
     - _NormalScale: 0.72
-    - _Occlusion: 0.265
+    - _Occlusion: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _QueueOffset: 0
@@ -130,22 +130,22 @@ Material:
     - _RimLightPower: 6
     - _ShadowExtraBias: 0
     - _ShellAmount: 14
-    - _ShellStep: 0.01
+    - _ShellStep: 0.00477
     - _Smoothness: 1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _TessFactor: 3
-    - _TessMaxDist: 20
+    - _TessFactor: 1
+    - _TessMaxDist: 50
     - _TessMinDist: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _AmbientColor: {r: 0.0727762, g: 0.06904523, b: 0.0144179175, a: 1}
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _AmbientColor: {r: 0.3638814, g: 0.29851842, b: 0.1034757, a: 1}
+    - _BaseColor: {r: 0.8382749, g: 0.6314112, b: 0.22933926, a: 1}
     - _BaseMove: {r: 0, g: 0, b: 0, a: 3}
     - _Color: {r: 0.35048056, g: 0.3653914, b: 0.4150943, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
