@@ -21,7 +21,13 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Target References")]
     [SerializeField] private Transform cameraTarget;
+    [SerializeField] private GameObject meshPlayer;
 
+    [Header("Hide Bool")]
+    public  bool canHide { get; private set; } = false;
+    public  bool isHidde { get; set; } = false;
+
+    [Header("Others")]
     private Rigidbody playerRigidbody;
     private Collider playerCollider;
     private IPlayerMovementOverride movementOverride;
@@ -31,6 +37,7 @@ public class PlayerController : NetworkBehaviour
     private const float RotationChangeThreshold = 0.01f;
     private float lastJumpTime = -10f;
     private bool isInputBlocked = false;
+    private bool isHidden = false;
     private PlayerPushController pushController;
     private PlayerNetworkController networkController;
     private PlayerInputHandler inputHandler;
@@ -133,7 +140,12 @@ public class PlayerController : NetworkBehaviour
 
     #endregion
     #region Movement & Update
-
+    private void Update()
+    {
+     if (!IsLocallyControlled)
+        return;
+     HandleHideToggle();
+    }
     private void FixedUpdate()
     {
         if (!IsLocallyControlled)
@@ -193,6 +205,16 @@ public class PlayerController : NetworkBehaviour
 
             return;
         }
+        if (isHidden)
+        {
+            if (playerStamina != null)
+                playerStamina.SetSprinting(false);
+
+            if (playerRigidbody != null)
+                playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
+
+            return;
+        }
 
         Vector2 currentInput = MoveInput;
         Vector3 relativeMovement;
@@ -221,6 +243,7 @@ public class PlayerController : NetworkBehaviour
 
         if (isSneak && isGrounded)
             currentSpeed = sneakSpeed;
+
         else if (isActuallySprinting)
             currentSpeed = sprintSpeed;
         else
@@ -288,8 +311,7 @@ public class PlayerController : NetworkBehaviour
 
                     if (shouldBlock)
                     {
-                        float penetrationDot =
-                            Vector3.Dot(targetVelocity, -hit.normal);
+                        float penetrationDot = Vector3.Dot(targetVelocity, -hit.normal);
 
                         if (penetrationDot > 0f)
                             targetVelocity += hit.normal * penetrationDot;
@@ -300,7 +322,42 @@ public class PlayerController : NetworkBehaviour
             playerRigidbody.linearVelocity = new Vector3(targetVelocity.x, playerRigidbody.linearVelocity.y, targetVelocity.z);
         }
     }
+    private void HandleHideToggle()
+    {
+        if (inputHandler != null && inputHandler.ConsumeHide())
+        {
+            if (isHidden)
+            {
+            SetHideState(false);
+            }
+            else if (canHide && isGrounded)
+            {
+            SetHideState(true);
+            }
+        }
+    }
 
+     private void SetHideState(bool hide)
+    {
+    isHidden = hide;
+    isHidde = hide;
+    SetHideStateServerRpc(hide);
+    }
+
+    [ServerRpc]
+    private void SetHideStateServerRpc(bool hide)
+    {
+    SetHideStateClientRpc(hide);
+    }
+
+    [ClientRpc]
+    private void SetHideStateClientRpc(bool hide)
+    {
+        if (meshPlayer != null)
+        {
+         meshPlayer.SetActive(!hide);
+        }
+    }
     private void HandleJump()
     {
         if (inputHandler == null || !inputHandler.ConsumeJump() || isInputBlocked) return;
@@ -394,4 +451,25 @@ public class PlayerController : NetworkBehaviour
     }
 
     #endregion
+    #region Trigger
+
+
+        private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Hide"))
+        {
+            canHide = true;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Hide"))
+        {
+            canHide = false;
+            isHidde = false; 
+        }
+    }
+        #endregion
+
 }

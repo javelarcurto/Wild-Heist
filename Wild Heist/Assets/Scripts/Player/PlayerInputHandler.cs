@@ -1,3 +1,5 @@
+using Unity.Services.Lobbies.Models;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,6 +11,7 @@ public class PlayerInputHandler : MonoBehaviour
     private Vector2 moveInput;
     private bool isSprinting;
     private bool isSneak;
+    private bool isHide;
     private bool jumpRequested;
     private bool isInputBlocked;
 
@@ -16,6 +19,8 @@ public class PlayerInputHandler : MonoBehaviour
     public bool IsSprinting => !isInputBlocked && isSprinting;
     public bool IsSneak => !isInputBlocked && isSneak;
     public bool IsInputBlocked => isInputBlocked;
+
+    public bool IsHide => !isInputBlocked && isHide;
 
     #endregion
     #region Public API
@@ -36,6 +41,10 @@ public class PlayerInputHandler : MonoBehaviour
         inputActions.Player.Sneak.performed += OnSneakPerformed;
         inputActions.Player.Sneak.canceled += OnSneakCanceled;
 
+        inputActions.Player.Hide.performed += OnHidePerformed;
+        inputActions.Player.Hide.canceled+= OnHideCanceled;
+
+
         inputActions.Player.Jump.performed += OnJumpPerformed;
 
         inputActions.Enable();
@@ -54,6 +63,9 @@ public class PlayerInputHandler : MonoBehaviour
             inputActions.Player.Sneak.performed -= OnSneakPerformed;
             inputActions.Player.Sneak.canceled -= OnSneakCanceled;
 
+            inputActions.Player.Hide.performed -= OnHidePerformed;
+            inputActions.Player.Hide.canceled -= OnHideCanceled;
+
             inputActions.Player.Jump.performed -= OnJumpPerformed;
 
             inputActions.Disable();
@@ -70,7 +82,15 @@ public class PlayerInputHandler : MonoBehaviour
         if (blocked)
             ResetInputValues();
     }
-
+    public bool ConsumeHide()
+    {
+     if (isHide)
+     {
+            isHide = false;
+            return true;
+        }
+        return false;
+    }
     public bool ConsumeJump()
     {
         if (isInputBlocked || !jumpRequested)
@@ -120,6 +140,17 @@ public class PlayerInputHandler : MonoBehaviour
     {
         if (isInputBlocked) return;
         jumpRequested = true;
+    }
+
+    private void OnHidePerformed(InputAction.CallbackContext context)
+    {
+        if(isInputBlocked) return;
+        isHide = true;
+    }
+        private void OnHideCanceled(InputAction.CallbackContext context)
+    {
+        if(isHide != false)
+        isHide = false;
     }
 
     #endregion

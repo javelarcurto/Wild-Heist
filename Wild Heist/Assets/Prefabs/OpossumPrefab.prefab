@@ -296,7 +296,7 @@ GameObject:
   - component: {fileID: 1140000000000000003}
   m_Layer: 0
   m_Name: OpossumPrefab
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -482,6 +482,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
+  meshPlayer: {fileID: 8212643243321246822}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -711,6 +712,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 64a0fad27ae70f449a626f79a78196ae, type: 3}
+--- !u!1 &8212643243321246822 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 64a0fad27ae70f449a626f79a78196ae, type: 3}
+  m_PrefabInstance: {fileID: 9023034788778473783}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8841405171651878620 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 64a0fad27ae70f449a626f79a78196ae, type: 3}

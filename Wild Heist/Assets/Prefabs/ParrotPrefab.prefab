@@ -296,7 +296,7 @@ GameObject:
   - component: {fileID: 1140000000000000003}
   m_Layer: 0
   m_Name: ParrotPrefab
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -482,6 +482,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
+  meshPlayer: {fileID: 3152075469892619213}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -742,5 +743,10 @@ PrefabInstance:
 --- !u!4 &2375010382765642103 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3abf4620f3b46f6479d786f7bfbfabce, type: 3}
+  m_PrefabInstance: {fileID: 2845995831958517404}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &3152075469892619213 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3abf4620f3b46f6479d786f7bfbfabce, type: 3}
   m_PrefabInstance: {fileID: 2845995831958517404}
   m_PrefabAsset: {fileID: 0}

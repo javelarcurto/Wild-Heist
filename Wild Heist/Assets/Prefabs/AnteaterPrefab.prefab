@@ -296,7 +296,7 @@ GameObject:
   - component: {fileID: 1140000000000000003}
   m_Layer: 0
   m_Name: AnteaterPrefab
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -381,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1982432089
+  GlobalObjectIdHash: 1627999233
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -482,6 +482,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
+  meshPlayer: {fileID: 8758498537709024776}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -714,5 +715,10 @@ PrefabInstance:
 --- !u!4 &8270755915835960498 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 92752efc1b723244cbc94b263cb64360, type: 3}
+  m_PrefabInstance: {fileID: 8452440465879436121}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8758498537709024776 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 92752efc1b723244cbc94b263cb64360, type: 3}
   m_PrefabInstance: {fileID: 8452440465879436121}
   m_PrefabAsset: {fileID: 0}
