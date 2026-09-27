@@ -32,6 +32,7 @@ namespace WildHeist.UI
         [SerializeField] private AudioClip selectClip;
         [SerializeField] private AudioClip cancelClip;
         [SerializeField] private bool useCancelClipOnClick;
+        [SerializeField] private bool clickFeedbackFromInspector;
 
         private Button button;
         private Vector3 baseScale = Vector3.one;
@@ -104,7 +105,8 @@ namespace WildHeist.UI
             if (button != null)
             {
                 button.onClick.RemoveListener(HandleClick);
-                button.onClick.AddListener(HandleClick);
+                if (!clickFeedbackFromInspector)
+                    button.onClick.AddListener(HandleClick);
             }
 
             InitializeBaseScales();
@@ -169,7 +171,7 @@ namespace WildHeist.UI
                 LeanTweenType.easeOutBack);
         }
 
-        private void HandleClick()
+        public void HandleClick()
         {
             // Click audio is intentionally owned by the Button.onClick path only.
             // PointerDown is visual feedback and must never emit a second click sound.

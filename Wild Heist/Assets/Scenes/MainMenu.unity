@@ -2217,6 +2217,7 @@ MonoBehaviour:
   selectClip: {fileID: 8300000, guid: ffcdf1e3807e215428234d36ea06a5c3, type: 3}
   cancelClip: {fileID: 8300000, guid: c6ff65969fde48b40a5ad8a4f62bf3ef, type: 3}
   useCancelClipOnClick: 0
+  clickFeedbackFromInspector: 1
 --- !u!114 &166040517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2264,6 +2265,18 @@ MonoBehaviour:
       - m_Target: {fileID: 1735747322}
         m_TargetAssemblyTypeName: WildHeist.UI.SettingsMenuUIController, Assembly-CSharp
         m_MethodName: ShowAudio
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 166040516}
+        m_TargetAssemblyTypeName: WildHeist.UI.JuicyUIButton, Assembly-CSharp
+        m_MethodName: HandleClick
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -11120,6 +11133,7 @@ MonoBehaviour:
   selectClip: {fileID: 8300000, guid: ffcdf1e3807e215428234d36ea06a5c3, type: 3}
   cancelClip: {fileID: 8300000, guid: c6ff65969fde48b40a5ad8a4f62bf3ef, type: 3}
   useCancelClipOnClick: 0
+  clickFeedbackFromInspector: 1
 --- !u!114 &981354727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11167,6 +11181,18 @@ MonoBehaviour:
       - m_Target: {fileID: 1735747322}
         m_TargetAssemblyTypeName: WildHeist.UI.SettingsMenuUIController, Assembly-CSharp
         m_MethodName: ShowGraphics
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 981354726}
+        m_TargetAssemblyTypeName: WildHeist.UI.JuicyUIButton, Assembly-CSharp
+        m_MethodName: HandleClick
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12836,6 +12862,7 @@ MonoBehaviour:
   selectClip: {fileID: 8300000, guid: ffcdf1e3807e215428234d36ea06a5c3, type: 3}
   cancelClip: {fileID: 8300000, guid: c6ff65969fde48b40a5ad8a4f62bf3ef, type: 3}
   useCancelClipOnClick: 0
+  clickFeedbackFromInspector: 1
 --- !u!114 &1280388646
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12883,6 +12910,18 @@ MonoBehaviour:
       - m_Target: {fileID: 1735747322}
         m_TargetAssemblyTypeName: WildHeist.UI.SettingsMenuUIController, Assembly-CSharp
         m_MethodName: ShowControls
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1280388645}
+        m_TargetAssemblyTypeName: WildHeist.UI.JuicyUIButton, Assembly-CSharp
+        m_MethodName: HandleClick
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -13905,6 +13944,7 @@ MonoBehaviour:
   selectClip: {fileID: 8300000, guid: ffcdf1e3807e215428234d36ea06a5c3, type: 3}
   cancelClip: {fileID: 8300000, guid: c6ff65969fde48b40a5ad8a4f62bf3ef, type: 3}
   useCancelClipOnClick: 0
+  clickFeedbackFromInspector: 1
 --- !u!114 &1431868989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13952,6 +13992,18 @@ MonoBehaviour:
       - m_Target: {fileID: 1735747322}
         m_TargetAssemblyTypeName: WildHeist.UI.SettingsMenuUIController, Assembly-CSharp
         m_MethodName: ShowGameplay
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1431868988}
+        m_TargetAssemblyTypeName: WildHeist.UI.JuicyUIButton, Assembly-CSharp
+        m_MethodName: HandleClick
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -21751,14 +21803,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1419995326}
     - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 2146155246}
+    - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
@@ -21766,8 +21826,16 @@ PrefabInstance:
       value: ShowMainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: HandleClick
+      objectReference: {fileID: 0}
+    - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: WildHeist.UI.MainMenuUIController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: WildHeist.UI.JuicyUIButton, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 4049729918582049272, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: selectClip
@@ -21789,6 +21857,10 @@ PrefabInstance:
       propertyPath: hoverAudioSource
       value: 
       objectReference: {fileID: 943031363}
+    - target: {fileID: 4049729918582049272, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+      propertyPath: clickFeedbackFromInspector
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4994698372030724798, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
       propertyPath: m_text
       value: BACK
@@ -21871,6 +21943,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2443758597594871164, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
   m_PrefabInstance: {fileID: 2146155244}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2146155246 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4049729918582049272, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
+  m_PrefabInstance: {fileID: 2146155244}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e185cb2982be8db4bb1e2850e428147e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WildHeist.UI.JuicyUIButton
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
