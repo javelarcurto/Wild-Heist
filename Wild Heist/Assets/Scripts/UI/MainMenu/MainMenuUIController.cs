@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -20,19 +19,11 @@ namespace WildHeist.UI
         [SerializeField] private GameObject joinMatchPanel;
         [SerializeField] private GameObject settingsPanel;
 
-        [Header("Settings")]
-        [SerializeField] private Slider masterVolumeSlider;
-
         [Header("References")]
         [SerializeField] private MultiplayerUIController multiplayerUIController;
 
         private void Start()
         {
-            if (masterVolumeSlider != null)
-            {
-                masterVolumeSlider.SetValueWithoutNotify(AudioListener.volume);
-            }
-
             ShowMainMenu();
         }
 
@@ -63,11 +54,6 @@ namespace WildHeist.UI
             }
 
             SetActive(settingsPanel, true);
-        }
-
-        public void SetMasterVolume(float value)
-        {
-            AudioListener.volume = Mathf.Clamp01(value);
         }
 
         public void QuitApplication()

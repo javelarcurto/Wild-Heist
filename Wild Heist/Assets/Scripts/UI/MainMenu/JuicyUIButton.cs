@@ -32,13 +32,21 @@ namespace WildHeist.UI
         [SerializeField] private AudioClip selectClip;
         [SerializeField] private AudioClip cancelClip;
         [SerializeField] private bool useCancelClipOnClick;
+        [SerializeField] private bool clickFeedbackFromInspector;
 
         private Button button;
         private Vector3 baseScale = Vector3.one;
         private Vector3 iconBaseScale = Vector3.one;
         private Vector3 textBaseScale = Vector3.one;
         private bool isHovered;
+        private bool isSelected;
         private bool isBaseScaleInitialized;
+
+        public void SetSelected(bool selected)
+        {
+            isSelected = selected;
+            SetSprite(isSelected || isHovered ? hoverSprite : normalSprite);
+        }
 
         public void Configure(
             Image image,
@@ -97,7 +105,8 @@ namespace WildHeist.UI
             if (button != null)
             {
                 button.onClick.RemoveListener(HandleClick);
-                button.onClick.AddListener(HandleClick);
+                if (!clickFeedbackFromInspector)
+                    button.onClick.AddListener(HandleClick);
             }
 
             InitializeBaseScales();
@@ -162,7 +171,7 @@ namespace WildHeist.UI
                 LeanTweenType.easeOutBack);
         }
 
-        private void HandleClick()
+        public void HandleClick()
         {
             // Click audio is intentionally owned by the Button.onClick path only.
             // PointerDown is visual feedback and must never emit a second click sound.
@@ -182,7 +191,7 @@ namespace WildHeist.UI
                 return;
 
             isHovered = hover;
-            SetSprite(isHovered ? hoverSprite : normalSprite);
+            SetSprite(isHovered || isSelected ? hoverSprite : normalSprite);
 
             if (isHovered)
             {
@@ -230,7 +239,7 @@ namespace WildHeist.UI
         {
             CancelAllTweens();
             isHovered = false;
-            SetSprite(normalSprite);
+            SetSprite(isSelected ? hoverSprite : normalSprite);
 
             transform.localScale = baseScale;
 
