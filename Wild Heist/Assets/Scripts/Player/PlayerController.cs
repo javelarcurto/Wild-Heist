@@ -52,6 +52,8 @@ public class PlayerController : NetworkBehaviour
     public bool IsControlled => networkController != null && networkController.IsControlled;
     public bool IsLocallyControlled => networkController != null && networkController.IsLocallyControlled;
 
+    public Collider colHide;
+
     [Header("Character Identity")]
     [SerializeField] private int characterId = -1;
 
@@ -339,15 +341,26 @@ public class PlayerController : NetworkBehaviour
 
      private void SetHideState(bool hide)
     {
-    isHidden = hide;
-    isHidde = hide;
-    SetHideStateServerRpc(hide);
+        if(hide == true)
+        {
+            colHide.enabled = false;
+            jumpForce =0;
+        }
+        else
+        {
+            colHide.enabled = true;
+            colHide = null;
+        }
+  
+        isHidden = hide;
+        isHidde = hide;
+        SetHideStateServerRpc(hide);
     }
 
     [ServerRpc]
     private void SetHideStateServerRpc(bool hide)
     {
-    SetHideStateClientRpc(hide);
+        SetHideStateClientRpc(hide);
     }
 
     [ClientRpc]
@@ -355,7 +368,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (meshPlayer != null)
         {
-         meshPlayer.SetActive(!hide);
+            meshPlayer.SetActive(!hide);
         }
     }
     private void HandleJump()
@@ -456,9 +469,11 @@ public class PlayerController : NetworkBehaviour
 
         private void OnTriggerEnter(Collider other)
     {
+
         if (other.CompareTag("Hide"))
         {
             canHide = true;
+            colHide = other;
         }
     }
 
@@ -468,6 +483,7 @@ public class PlayerController : NetworkBehaviour
         {
             canHide = false;
             isHidde = false; 
+            jumpForce = 7f;
         }
     }
         #endregion

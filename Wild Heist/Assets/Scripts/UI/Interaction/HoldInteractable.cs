@@ -5,9 +5,9 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
     #region Settings & Events
 
     [Header("Hold Settings")]
-    [SerializeField] private float holdDuration = 3f;
-    [SerializeField] private string promptMessage = "Activate";
-    [SerializeField] private bool isInteractable = true;
+    [SerializeField] protected float holdDuration = 3f;
+    [SerializeField] protected string promptMessage = "Activate";
+    [SerializeField] protected bool isInteractable;
 
     [Header("Events")]
     [SerializeField] private UnityEvent<GameObject> onHoldCompleted;
@@ -57,4 +57,6 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
     }
 
     #endregion
+
+
 }
