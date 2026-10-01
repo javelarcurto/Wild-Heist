@@ -6,6 +6,7 @@ public class DetectionViewMesh : MonoBehaviour
     [SerializeField] private Material viewMaterial;
     [SerializeField] private Color defaultViewColor = new Color(1f, 0.4f, 0.1f, 0.28f);
     [SerializeField] private Color alertViewColor = new Color(1f, 0.1f, 0.1f, 0.4f);
+    [SerializeField] private Color disabledViewColor = new Color(0.5f, 0.5f, 0.5f, 0.03f);
     [SerializeField] private float heightOffset = 0.05f;
     [SerializeField] [Min(8)] private int rayCount = 48;
     [SerializeField] [Min(1)] private int raycastBufferSize = 16;
@@ -193,6 +194,9 @@ public class DetectionViewMesh : MonoBehaviour
     {
         if (enemy != null)
         {
+            if (enemy.IsDisabled)
+                return disabledViewColor;
+
             EnemyState state = enemy.CurrentState;
             if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm)
                 return alertViewColor;

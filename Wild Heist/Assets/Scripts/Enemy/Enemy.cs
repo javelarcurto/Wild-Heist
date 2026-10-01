@@ -10,6 +10,8 @@ using UnityEngine.AI;
 [RequireComponent(typeof(PlayerDetection))]
 public class Enemy : NetworkBehaviour
 {
+    [SerializeField] private EnemyKind kind = EnemyKind.Character;
+
     private NavMeshAgent agent;
     private NavMeshMovement movement;
     private PatrolBehavior patrol;
@@ -22,7 +24,13 @@ public class Enemy : NetworkBehaviour
         EnemyState.Patrol,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> isDisabled = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
 
+    public EnemyKind Kind => kind;
+    public bool IsDisabled => isDisabled.Value;
     public PatrolBehavior Patrol => patrol;
     public ChaseBehavior Chase => chase;
     public AlarmBehavior Alarm => alarm;
@@ -51,15 +59,40 @@ public class Enemy : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsServer)
+        if (!IsServer || isDisabled.Value)
             return;
 
         currentHandler?.Tick(this);
     }
 
-    public void ChangeState(EnemyState newState, object context = null)
+    public void SetDisabled(bool disabled)
     {
         if (!IsServer)
+            return;
+
+        if (isDisabled.Value == disabled)
+            return;
+
+        isDisabled.Value = disabled;
+
+        if (disabled)
+        {
+            StopAllCoroutines();
+            currentHandler?.Exit(this);
+            currentHandler = null;
+            patrol.StopPatrol();
+            chase?.StopChase();
+            movement.StopMoving();
+            replicatedState.Value = EnemyState.Patrol;
+            return;
+        }
+
+        StartBehavior();
+    }
+
+    public void ChangeState(EnemyState newState, object context = null)
+    {
+        if (!IsServer || isDisabled.Value)
             return;
 
         if (currentHandler != null && replicatedState.Value == newState)
@@ -95,15 +128,8 @@ public class Enemy : NetworkBehaviour
                 return;
             }
 
-            if (patrol.Mode == PatrolMode.Rotation)
-            {
-                DisableAgentForRotationPatrol();
-                ChangeState(EnemyState.Patrol);
-                return;
-            }
-
-            agent.enabled = true;
-            StartCoroutine(StartBehaviorWhenNavMeshReady());
+            if (!isDisabled.Value)
+                StartBehavior();
         }
         else
         {
@@ -111,6 +137,19 @@ public class Enemy : NetworkBehaviour
             patrol.StopPatrol();
             chase?.StopChase();
         }
+    }
+
+    private void StartBehavior()
+    {
+        if (patrol.Mode == PatrolMode.Rotation)
+        {
+            DisableAgentForRotationPatrol();
+            ChangeState(EnemyState.Patrol);
+            return;
+        }
+
+        agent.enabled = true;
+        StartCoroutine(StartBehaviorWhenNavMeshReady());
     }
 
     private void DisableAgentForRotationPatrol()
