@@ -10,7 +10,7 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
     [SerializeField] protected bool isInteractable;
 
     [Header("Events")]
-    [SerializeField] private UnityEvent<GameObject> onHoldCompleted;
+    [SerializeField] protected UnityEvent<GameObject> onHoldCompleted;
 
     public float HoldDuration
     {
