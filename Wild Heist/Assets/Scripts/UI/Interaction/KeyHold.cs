@@ -5,12 +5,19 @@ public class KeyHold : HoldInteractable
 {   
     public GameObject door;
     public GameObject lockDoor;
-    public GameObject key;
+    public Rigidbody  key;
+
+    private bool cntrlDoor;
 
 
     public void Awake()
     {
         isInteractable = false;
+    }
+        public void Start()
+    {
+        isInteractable = false;
+        Debug.Log(isInteractable);
     }
     public UnityEvent<GameObject> OnHoldCompleted => onHoldCompleted;
 
@@ -19,18 +26,25 @@ public class KeyHold : HoldInteractable
         if (!CanInteract(interactor))
             return;
             Destroy(door);
+            Destroy(key.gameObject);
         onHoldCompleted?.Invoke(interactor);
     }
 
 
     public void OnTriggerEnter (Collider other)
     {
-
         if(other.gameObject.CompareTag("Key"))
         {
             isInteractable = true;
-            key = other.gameObject;
-            key.transform.position = lockDoor.transform.position;
+            key = other.GetComponent<Rigidbody>();
+
+            if (key != null)
+            {
+                key.useGravity = false;
+                key.isKinematic = true; 
+                key.transform.position = lockDoor.transform.position;
+                key.transform.rotation = lockDoor.transform.rotation * Quaternion.Euler(0f, 90f, 0f);
+            }
         }
     }
 
