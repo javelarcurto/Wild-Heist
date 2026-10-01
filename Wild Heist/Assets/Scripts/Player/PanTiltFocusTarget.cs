@@ -1,6 +1,5 @@
 using UnityEngine;
 using Unity.Cinemachine;
-using Unity.Services.Lobbies.Models;
 
 public class PanTiltFocusTarget : MonoBehaviour
 {
@@ -17,10 +16,18 @@ public class PanTiltFocusTarget : MonoBehaviour
     #region "Look"
      void Start()
     {
-        if (virtualCamera != null)
+        if (virtualCamera == null)
         {
-            panTilt = virtualCamera.GetComponent<CinemachinePanTilt>();
+            Debug.LogError($"[{nameof(PanTiltFocusTarget)}] '{name}': {nameof(virtualCamera)} is not assigned.");
+            return;
         }
+
+        panTilt = virtualCamera.GetComponent<CinemachinePanTilt>();
+        if (panTilt == null)
+            Debug.LogError($"[{nameof(PanTiltFocusTarget)}] '{name}': '{virtualCamera.name}' has no {nameof(CinemachinePanTilt)}.");
+
+        if (targetObject == null)
+            Debug.LogError($"[{nameof(PanTiltFocusTarget)}] '{name}': {nameof(targetObject)} is not assigned.");
     }
 
      void Update()
@@ -54,20 +61,31 @@ public class PanTiltFocusTarget : MonoBehaviour
     #region "Trigger"
     public  void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        GameObject seeker = GetLocalShineSeeker(other);
+        if (seeker != null)
         {
             isFocusing = true;
-            player = other.gameObject;
+            player = seeker;
         }
     }
 
     public void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
+        GameObject seeker = GetLocalShineSeeker(other);
+        if (seeker != null && seeker == player)
         {
             isFocusing = false;
             player = null;
         }
+    }
+
+    private static GameObject GetLocalShineSeeker(Collider other)
+    {
+        PlayerController playerController = other.GetComponentInParent<PlayerController>();
+        if (playerController == null || !playerController.IsLocallyControlled)
+            return null;
+
+        return PlayerShineSeeker.IsShineSeeker(playerController.gameObject) ? playerController.gameObject : null;
     }
 
     #endregion
