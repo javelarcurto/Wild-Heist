@@ -1,41 +1,47 @@
 using UnityEngine;
-using UnityEngine.Events;
 
-public class KeyHold : HoldInteractable
-{   
+public class HoldKeyInteract : HoldInteractable
+{
+    [Header("Key & Door References")]
     public GameObject door;
     public GameObject lockDoor;
-    public Rigidbody  key;
+    public Rigidbody key;
 
     private bool cntrlDoor;
 
-
     public void Awake()
     {
-        isInteractable = false;
+        IsInteractable = false;
     }
-        public void Start()
-    {
-        isInteractable = false;
-        Debug.Log(isInteractable);
-    }
-    public UnityEvent<GameObject> OnHoldCompleted => onHoldCompleted;
 
-        public override void Interact(GameObject interactor)
+    public void Start()
+    {
+        IsInteractable = false;
+    }
+
+    public override void Interact(GameObject interactor)
     {
         if (!CanInteract(interactor))
             return;
+
+        if (door != null)
+        {
             Destroy(door);
+        }
+
+        if (key != null)
+        {
             Destroy(key.gameObject);
-        onHoldCompleted?.Invoke(interactor);
+        }
+
+        base.Interact(interactor);
     }
 
-
-    public void OnTriggerEnter (Collider other)
+    public void OnTriggerEnter(Collider other)
     {
-        if(other.gameObject.CompareTag("Key"))
+        if (other.gameObject.CompareTag("Key"))
         {
-            isInteractable = true;
+            IsInteractable = true;
             key = other.GetComponent<Rigidbody>();
 
             if (key != null)
@@ -48,12 +54,11 @@ public class KeyHold : HoldInteractable
         }
     }
 
-        public void OnTriggerExit (Collider other)
+    public void OnTriggerExit(Collider other)
     {
-        if(other.gameObject.CompareTag("Player") || other.gameObject.CompareTag("Key") )
+        if (other.gameObject.CompareTag("Player") || other.gameObject.CompareTag("Key"))
         {
-            isInteractable = false;
+            IsInteractable = false;
         }
     }
-
 }
