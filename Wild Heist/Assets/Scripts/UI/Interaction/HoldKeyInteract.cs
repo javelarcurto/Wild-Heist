@@ -7,11 +7,13 @@ public class HoldKeyInteract : HoldInteractable
     public GameObject lockDoor;
     public Rigidbody key;
 
+    private Collider isColilder;
     private bool cntrlDoor;
 
-    public void Awake()
+    public  void Awake()
     {
         IsInteractable = false;
+        isColilder = GetComponent<Collider>();
     }
 
     public void Start()
@@ -32,6 +34,7 @@ public class HoldKeyInteract : HoldInteractable
         if (key != null)
         {
             Destroy(key.gameObject);
+            isColilder.isTrigger = false;
         }
 
         base.Interact(interactor);
