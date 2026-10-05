@@ -29,6 +29,17 @@ public class Enemy : NetworkBehaviour
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
 
+    [Header("Knockout Settings")]
+    [SerializeField] private float defaultKnockoutDuration = 5f;
+    [SerializeField] private float slipCooldown = 1.5f;
+
+    [Header("Knockout Animation Hooks")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string slipAnimationTrigger = "";
+    [SerializeField] private string recoverAnimationTrigger = "";
+
+    private float lastKnockoutEndTime = -100f;
+
     public EnemyKind Kind => kind;
     public bool IsDisabled => isDisabled.Value;
     public PatrolBehavior Patrol => patrol;
@@ -38,6 +49,12 @@ public class Enemy : NetworkBehaviour
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
     public EnemyState CurrentState => replicatedState.Value;
+    public float DefaultKnockoutDuration => defaultKnockoutDuration;
+    public float SlipCooldown => slipCooldown;
+    public bool CanSlip => !isDisabled.Value && replicatedState.Value != EnemyState.KnockedOut && Time.time >= lastKnockoutEndTime + slipCooldown;
+
+    public event System.Action OnKnockedOut;
+    public event System.Action OnRecovered;
 
     private void Awake()
     {
@@ -48,6 +65,9 @@ public class Enemy : NetworkBehaviour
         alarm = GetComponent<AlarmBehavior>();
         detection = GetComponent<PlayerDetection>();
 
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
         stateHandlers[EnemyState.Patrol] = new PatrolStateHandler();
 
         if (chase != null)
@@ -55,6 +75,47 @@ public class Enemy : NetworkBehaviour
 
         if (alarm != null)
             stateHandlers[EnemyState.RaiseAlarm] = new AlarmStateHandler();
+
+        stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
+    }
+
+    public bool Slip(float duration = 0f)
+    {
+        if (!IsServer || isDisabled.Value)
+            return false;
+
+        if (!CanSlip)
+            return false;
+
+        ChangeState(EnemyState.KnockedOut, duration > 0f ? duration : defaultKnockoutDuration);
+        return true;
+    }
+
+    public void TriggerKnockedOutAnimation()
+    {
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (animator != null && !string.IsNullOrEmpty(slipAnimationTrigger))
+            animator.SetTrigger(slipAnimationTrigger);
+
+        OnKnockedOut?.Invoke();
+    }
+
+    public void TriggerRecoverAnimation()
+    {
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        if (animator != null && !string.IsNullOrEmpty(recoverAnimationTrigger))
+            animator.SetTrigger(recoverAnimationTrigger);
+
+        OnRecovered?.Invoke();
+    }
+
+    public void SetKnockedOutEnded()
+    {
+        lastKnockoutEndTime = Time.time;
     }
 
     private void Update()
