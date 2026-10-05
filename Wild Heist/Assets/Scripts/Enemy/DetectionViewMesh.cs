@@ -48,6 +48,12 @@ public class DetectionViewMesh : MonoBehaviour
             return;
         }
 
+        if (enemy != null && (enemy.IsDisabled || enemy.CurrentState == EnemyState.KnockedOut))
+        {
+            SetVisible(false);
+            return;
+        }
+
         if (!EnsureMaterial())
         {
             SetVisible(false);
@@ -194,7 +200,7 @@ public class DetectionViewMesh : MonoBehaviour
     {
         if (enemy != null)
         {
-            if (enemy.IsDisabled)
+            if (enemy.IsDisabled || enemy.CurrentState == EnemyState.KnockedOut)
                 return disabledViewColor;
 
             EnemyState state = enemy.CurrentState;
