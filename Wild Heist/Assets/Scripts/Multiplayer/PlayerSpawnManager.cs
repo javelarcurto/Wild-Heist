@@ -268,5 +268,10 @@ public class PlayerSpawnManager : MonoBehaviour
         return null;
     }
 
+    public void RemoveSpawnedClient(ulong clientId)
+    {
+        spawnedClients.Remove(clientId);
+    }
+
     #endregion
 }
