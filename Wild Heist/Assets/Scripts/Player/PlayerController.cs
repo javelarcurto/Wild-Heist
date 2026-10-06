@@ -125,6 +125,8 @@ public class PlayerController : NetworkBehaviour
         if (inputHandler != null)
             inputHandler.SetInputBlocked(blocked);
 
+        MouseConfinementManager.SetInputBlocked(blocked);
+
         if (blocked)
         {
             if (playerStamina != null)

@@ -95,6 +95,23 @@ public class AvailableCharacterManager : NetworkBehaviour
         return null;
     }
 
+    public void HandlePlayerDisconnect(ulong disconnectedClientId, int characterId)
+    {
+        if (!IsServer) return;
+        if (sceneData == null || sceneData.SceneType != SceneType.Gameplay) return;
+        if (characterId < 0 || characterId >= characterObjects.Length) return;
+
+        SpawnAvailableCharacterInVan(characterId);
+        NotifyCharacterReleasedClientRpc(disconnectedClientId, characterId);
+    }
+
+    [ClientRpc]
+    private void NotifyCharacterReleasedClientRpc(ulong disconnectedClientId, int characterId)
+    {
+        if (CharacterSelectionUI.Instance != null)
+            CharacterSelectionUI.Instance.RefreshSlotsVisualState();
+    }
+
     private IEnumerator InitializeAvailableCharactersCoroutine()
     {
         yield return new WaitForSeconds(0.3f);
