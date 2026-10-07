@@ -21,6 +21,7 @@ public class PatrolBehavior : MonoBehaviour
     private float waitTimer;
     private bool waiting;
     private bool isPatrolling;
+    private bool hasStartedPatrol;
 
     public PatrolMode Mode => patrolMode;
 
@@ -69,6 +70,7 @@ public class PatrolBehavior : MonoBehaviour
         }
 
         isPatrolling = true;
+        hasStartedPatrol = true;
         waiting = false;
         currentIndex = 0;
         travelDirection = 1;
@@ -86,6 +88,32 @@ public class PatrolBehavior : MonoBehaviour
         // Já no waypoint 0 (ex.: spawn no PathStart): inicia a patrulha sem depender do HasReachedDestination do agent.
         if (HasArrivedAtCurrentPositionTarget())
             BeginWaitAtCurrentWaypoint();
+    }
+
+    public void ResumePatrol()
+    {
+        if (!hasStartedPatrol)
+        {
+            StartPatrol();
+            return;
+        }
+
+        if (!TryValidateConfiguration(out string errorMessage))
+        {
+            Debug.LogError(errorMessage);
+            return;
+        }
+
+        isPatrolling = true;
+
+        if (patrolMode == PatrolMode.Rotation)
+            return;
+
+        if (waiting && HasArrivedAtCurrentPositionTarget())
+            return;
+
+        waiting = false;
+        MoveToCurrentWaypoint();
     }
 
     public void StopPatrol()
