@@ -12,6 +12,8 @@ public class PanTiltFocusTarget : MonoBehaviour
     public CinemachinePanTilt panTilt;
     public bool isFocusing = false;
 
+    private PlayerController seekerInside;
+
     #endregion
     #region "Look"
      void Start()
@@ -32,17 +34,20 @@ public class PanTiltFocusTarget : MonoBehaviour
 
      void Update()
     {
-        if (isFocusing && panTilt != null && targetObject != null)
-        {
-            Vector3 direction = targetObject.position - virtualCamera.transform.position;
-            Quaternion targetRotation = Quaternion.LookRotation(direction);
+        isFocusing = seekerInside != null && seekerInside.IsLocallyControlled;
+        player = isFocusing ? seekerInside.gameObject : null;
 
-            float targetPan = targetRotation.eulerAngles.y;
-            float targetTilt = targetRotation.eulerAngles.x;
+        if (!isFocusing || panTilt == null || targetObject == null)
+            return;
 
-            panTilt.PanAxis.Value = Mathf.LerpAngle(panTilt.PanAxis.Value, targetPan, Time.deltaTime * panSpeed);
-            panTilt.TiltAxis.Value = Mathf.LerpAngle(panTilt.TiltAxis.Value, targetTilt, Time.deltaTime * panSpeed);
-        }
+        Vector3 direction = targetObject.position - virtualCamera.transform.position;
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+
+        float targetPan = targetRotation.eulerAngles.y;
+        float targetTilt = targetRotation.eulerAngles.x;
+
+        panTilt.PanAxis.Value = Mathf.LerpAngle(panTilt.PanAxis.Value, targetPan, Time.deltaTime * panSpeed);
+        panTilt.TiltAxis.Value = Mathf.LerpAngle(panTilt.TiltAxis.Value, targetTilt, Time.deltaTime * panSpeed);
     }
     public void Look()
     {
@@ -61,31 +66,25 @@ public class PanTiltFocusTarget : MonoBehaviour
     #region "Trigger"
     public  void OnTriggerEnter(Collider other)
     {
-        GameObject seeker = GetLocalShineSeeker(other);
+        PlayerController seeker = GetShineSeeker(other);
         if (seeker != null)
-        {
-            isFocusing = true;
-            player = seeker;
-        }
+            seekerInside = seeker;
     }
 
     public void OnTriggerExit(Collider other)
     {
-        GameObject seeker = GetLocalShineSeeker(other);
-        if (seeker != null && seeker == player)
-        {
-            isFocusing = false;
-            player = null;
-        }
+        PlayerController seeker = GetShineSeeker(other);
+        if (seeker != null && seeker == seekerInside)
+            seekerInside = null;
     }
 
-    private static GameObject GetLocalShineSeeker(Collider other)
+    private static PlayerController GetShineSeeker(Collider other)
     {
         PlayerController playerController = other.GetComponentInParent<PlayerController>();
-        if (playerController == null || !playerController.IsLocallyControlled)
+        if (playerController == null)
             return null;
 
-        return PlayerShineSeeker.IsShineSeeker(playerController.gameObject) ? playerController.gameObject : null;
+        return PlayerShineSeeker.IsShineSeeker(playerController.gameObject) ? playerController : null;
     }
 
     #endregion
