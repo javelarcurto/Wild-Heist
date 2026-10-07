@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class HideDetect : MonoBehaviour
 {
-    public Collider boxCollider{ get; private set;}
+    public static Collider boxCollider{ get; private set;}
+
+        private bool inTrigger;
 
         void Start()
         {
