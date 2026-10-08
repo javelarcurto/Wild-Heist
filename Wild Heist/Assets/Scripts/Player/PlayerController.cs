@@ -5,7 +5,8 @@ using UnityEngine;
 public class PlayerController : NetworkBehaviour
 {
     #region References & Settings
-
+    [Header("Animations")]
+    [SerializeField] private Animator animator;
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 10f;
     [SerializeField] private float sprintSpeed = 20f;
@@ -159,12 +160,13 @@ public class PlayerController : NetworkBehaviour
 
         if (movementOverride != null && movementOverride.IsOverridingMovement)
         {
+
             if (playerStamina != null)
                 playerStamina.SetSprinting(false);
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = movementOverride.GetMovementVelocity();
-
+                
             if (movementOverride.IsOverridingRotation)
             {
                 Quaternion targetRotation = movementOverride.GetTargetRotation();
@@ -198,7 +200,8 @@ public class PlayerController : NetworkBehaviour
     }
 
     private void HandleMovement(float cameraYaw)
-    {
+    {   
+
         if (isInputBlocked)
         {
             if (playerStamina != null)
@@ -236,7 +239,7 @@ public class PlayerController : NetworkBehaviour
 
         if (relativeMovement.sqrMagnitude > 1f)
             relativeMovement.Normalize();
-
+            
         float currentSpeed;
 
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
@@ -244,7 +247,7 @@ public class PlayerController : NetworkBehaviour
         bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
         bool canSprint = playerStamina != null && playerStamina.CanSprint;
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
-
+        animator.SetBool("Walk", hasMovementInput);
         if (isSneak && isGrounded)
             currentSpeed = sneakSpeed;
 
@@ -252,6 +255,7 @@ public class PlayerController : NetworkBehaviour
             currentSpeed = sprintSpeed;
         else
             currentSpeed = walkSpeed;
+            
 
         if (playerStamina != null)
         {
@@ -271,13 +275,13 @@ public class PlayerController : NetworkBehaviour
             float horizontalSpeed = relativeMovement.magnitude * currentSpeed;
 
             if (horizontalSpeed > 0.001f)
-            {
+            {   
                 float stepDist = horizontalSpeed * Time.fixedDeltaTime;
 
                 if (playerRigidbody.SweepTest(relativeMovement, out RaycastHit hit, stepDist + 0.08f, QueryTriggerInteraction.Ignore))
                 {
                     bool shouldBlock = false;
-
+                    
                     if (hit.rigidbody == null)
                         shouldBlock = true;
                     
@@ -322,7 +326,7 @@ public class PlayerController : NetworkBehaviour
                     }
                 }
             }
-
+            
             playerRigidbody.linearVelocity = new Vector3(targetVelocity.x, playerRigidbody.linearVelocity.y, targetVelocity.z);
         }
     }
@@ -383,6 +387,7 @@ public class PlayerController : NetworkBehaviour
 
         if (playerRigidbody != null)
             playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
+            animator.SetTrigger("Jump");
     }
 
     private void ClampUnintendedUpwardVelocity()
