@@ -6,6 +6,8 @@ public class PlayerController : NetworkBehaviour
 {
     #region References & Settings
     [Header("Animations")]
+    private int inputXHash = Animator.StringToHash("InputX");
+    private int inputYHash = Animator.StringToHash("InputY");
     [SerializeField] private Animator animator;
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 10f;
@@ -82,6 +84,16 @@ public class PlayerController : NetworkBehaviour
             nameController = GetComponentInChildren<PlayerNameController>(true);
     }
 
+    private void HandleAnimation()
+    {
+        if (animator == null )
+        return;
+
+        Vector2 entrada = MoveInput;
+
+        animator.SetFloat(inputXHash, entrada.x);
+        animator.SetFloat(inputYHash, entrada.y);
+    }
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
@@ -149,6 +161,7 @@ public class PlayerController : NetworkBehaviour
     {
      if (!IsLocallyControlled)
         return;
+     HandleAnimation();
      HandleHideToggle();
     }
     private void FixedUpdate()
@@ -239,7 +252,7 @@ public class PlayerController : NetworkBehaviour
 
         if (relativeMovement.sqrMagnitude > 1f)
             relativeMovement.Normalize();
-            
+        
         float currentSpeed;
 
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
@@ -247,7 +260,7 @@ public class PlayerController : NetworkBehaviour
         bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
         bool canSprint = playerStamina != null && playerStamina.CanSprint;
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
-        animator.SetBool("Walk", hasMovementInput);
+
         if (isSneak && isGrounded)
             currentSpeed = sneakSpeed;
 
