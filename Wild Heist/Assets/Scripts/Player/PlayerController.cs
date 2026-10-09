@@ -5,10 +5,13 @@ using UnityEngine;
 public class PlayerController : NetworkBehaviour
 {
     #region References & Settings
+
     [Header("Animations")]
     private int inputXHash = Animator.StringToHash("InputX");
     private int inputYHash = Animator.StringToHash("InputY");
     [SerializeField] private Animator animator;
+    [SerializeField] private float animationDampTime = 0.1f;
+    
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 10f;
     [SerializeField] private float sprintSpeed = 20f;
@@ -91,8 +94,8 @@ public class PlayerController : NetworkBehaviour
 
         Vector2 entrada = MoveInput;
 
-        animator.SetFloat(inputXHash, entrada.x);
-        animator.SetFloat(inputYHash, entrada.y);
+        animator.SetFloat(inputXHash, entrada.x, animationDampTime, Time.deltaTime);
+        animator.SetFloat(inputYHash, entrada.y, animationDampTime, Time.deltaTime);
     }
     public override void OnNetworkSpawn()
     {

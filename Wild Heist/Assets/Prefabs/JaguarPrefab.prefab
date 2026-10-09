@@ -474,6 +474,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
+  animator: {fileID: 0}
+  animationDampTime: 0.15
   walkSpeed: 10
   sprintSpeed: 20
   sneakSpeed: 5
@@ -485,6 +487,7 @@ MonoBehaviour:
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
   meshPlayer: {fileID: 3729214026312050734}
+  colHide: {fileID: 0}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:

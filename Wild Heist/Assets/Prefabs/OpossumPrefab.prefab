@@ -473,6 +473,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
+  animator: {fileID: 0}
+  animationDampTime: 0.15
   walkSpeed: 10
   sprintSpeed: 20
   sneakSpeed: 5
@@ -484,6 +486,7 @@ MonoBehaviour:
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
   meshPlayer: {fileID: 8212643243321246822}
+  colHide: {fileID: 0}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -607,7 +610,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c3e9a1b5d2f4e8a9b0c1d2e3f4a5b6c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHacker
 --- !u!1 &9190744553683913317
 GameObject:
