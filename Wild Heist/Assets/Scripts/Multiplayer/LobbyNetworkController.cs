@@ -120,11 +120,18 @@ public class LobbyNetworkController : NetworkBehaviour
             if (connectedPlayers[i].ClientId == clientId)
             {
                 NetworkPlayerData leavingPlayer = connectedPlayers[i];
+
+                if (leavingPlayer.CharacterId >= 0 && AvailableCharacterManager.Instance != null)
+                    AvailableCharacterManager.Instance.HandlePlayerDisconnect(clientId, leavingPlayer.CharacterId);
+
+                if (PlayerSpawnManager.Instance != null)
+                    PlayerSpawnManager.Instance.RemoveSpawnedClient(clientId);
+
                 connectedPlayers.RemoveAt(i);
 
                 if (leavingPlayer.HasEnteredHideout)
                     NotifyPlayerLeftClientRpc(clientId, leavingPlayer.PlayerName.ToString());
-                
+
                 break;
             }
         }

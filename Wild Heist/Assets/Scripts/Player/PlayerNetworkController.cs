@@ -117,6 +117,8 @@ public class PlayerNetworkController : NetworkBehaviour
 
         if (playerController != null)
             playerController.OnLocalPlayerInitialized();
+
+        MouseConfinementManager.SetGameplayActive(true);
     }
 
     public void CleanupLocalPlayer()
@@ -144,6 +146,8 @@ public class PlayerNetworkController : NetworkBehaviour
 
         if (playerController != null)
             playerController.OnLocalPlayerCleanedUp();
+
+        MouseConfinementManager.SetGameplayActive(false);
     }
 
     public void ForceLocalControl() => InitializeAsLocalPlayer();

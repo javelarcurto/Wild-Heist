@@ -294,6 +294,7 @@ GameObject:
   - component: {fileID: 6409545241961802909}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
+  - component: {fileID: 1140000000000000007}
   m_Layer: 0
   m_Name: OpossumPrefab
   m_TagString: Player
@@ -596,6 +597,18 @@ MonoBehaviour:
   interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
   normalSize: 6
   interactableSize: 10
+--- !u!114 &1140000000000000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e9a1b5d2f4e8a9b0c1d2e3f4a5b6c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHacker
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

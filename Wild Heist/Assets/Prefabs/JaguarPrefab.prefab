@@ -295,7 +295,7 @@ GameObject:
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
   - component: {fileID: -5725232457243764384}
-  - component: {fileID: 2590404165488669628}
+  - component: {fileID: 4030265924484063275}
   m_Layer: 0
   m_Name: JaguarPrefab
   m_TagString: Player
@@ -623,7 +623,7 @@ MonoBehaviour:
   detectRadius: 0.35
   detectDistance: 0.8
   detectMinAngle: 80
---- !u!114 &2590404165488669628
+--- !u!114 &4030265924484063275
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -632,15 +632,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 9190744553683913316}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8805f10b298071a4a83aa42e9b79eaa8, type: 3}
+  m_Script: {fileID: 11500000, guid: 67a3a43305331ae45b594636b8a14516, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShineJaguar
-  virtualCamera: {fileID: 0}
-  targetObject: {fileID: 0}
-  panSpeed: 5
-  player: {fileID: 0}
-  panTilt: {fileID: 0}
-  isFocusing: 0
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerShineSeeker
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

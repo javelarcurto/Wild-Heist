@@ -225,9 +225,6 @@ public class CharacterSelectionUI : MonoBehaviour
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
         {
@@ -266,9 +263,6 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
 
     #endregion
