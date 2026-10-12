@@ -126,11 +126,13 @@ namespace WildHeist.UI
             if (!IsInteractable())
                 return;
 
+            TakeFocus(eventData);
             ApplyHoverState(true);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            ReleaseFocus(eventData);
             ApplyHoverState(false);
         }
 
@@ -207,6 +209,26 @@ namespace WildHeist.UI
         private bool IsInteractable()
         {
             return button == null || button.interactable;
+        }
+
+        private void TakeFocus(BaseEventData eventData)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null || eventSystem.alreadySelecting)
+                return;
+
+            GameObject current = eventSystem.currentSelectedGameObject;
+            if (current != null && current.TryGetComponent(out TMP_InputField inputField) && inputField.isFocused)
+                return;
+
+            eventSystem.SetSelectedGameObject(gameObject, eventData);
+        }
+
+        private void ReleaseFocus(BaseEventData eventData)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem != null && !eventSystem.alreadySelecting && eventSystem.currentSelectedGameObject == gameObject)
+                eventSystem.SetSelectedGameObject(null, eventData);
         }
 
         private void InitializeBaseScales()
