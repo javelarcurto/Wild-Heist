@@ -472,9 +472,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
-  animator: {fileID: 0}
-  animationDampTime: 0.15
-  walkSpeed: 10
+  animator: {fileID: 9010808739050167811}
+  animationDampTime: 0.05
+  walkSpeed: 5
   sprintSpeed: 20
   sneakSpeed: 5
   jumpForce: 7
@@ -713,7 +713,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 92752efc1b723244cbc94b263cb64360, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9010808739050167811}
   m_SourcePrefab: {fileID: 100100000, guid: 92752efc1b723244cbc94b263cb64360, type: 3}
 --- !u!4 &8270755915835960498 stripped
 Transform:
@@ -725,3 +728,25 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 92752efc1b723244cbc94b263cb64360, type: 3}
   m_PrefabInstance: {fileID: 8452440465879436121}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &9010808739050167811
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8758498537709024776}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ee848bed3cfa1894884af316ad0190fe, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

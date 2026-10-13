@@ -473,8 +473,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
   animator: {fileID: 4324204819421449317}
-  animationDampTime: 0.15
-  walkSpeed: 10
+  animationDampTime: 0.05
+  walkSpeed: 5
   sprintSpeed: 20
   sneakSpeed: 5
   jumpForce: 7
