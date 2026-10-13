@@ -2,8 +2,15 @@ using UnityEngine;
 
 public class HideDetect : MonoBehaviour
 {
-    public SpriteRenderer[] sprites = new SpriteRenderer[5];
+    public Sprite[] sprites = new Sprite[5];
+
+    public SpriteRenderer render;
     [SerializeField] private string promptMessage = "Hide";
+
+        public void Awake()
+        {
+                render.sprite = sprites[0];
+        }
 
         public string PromptMessage
     {
@@ -33,19 +40,19 @@ public class HideDetect : MonoBehaviour
 
             if (other.gameObject.name =="JaguarPrefab(Clone)")
             {
-             //   boxCollider.enabled = false;
+                render.sprite = sprites[1];
             }
             else if (other.gameObject.name =="ParrotPrefab(Clone)")
             {
-             //   boxCollider.enabled = false;
+                render.sprite = sprites[2];
             }
             else if (other.gameObject.name =="OpossumPrefab(Clone)")
             {
-             //   boxCollider.enabled = false;
+                render.sprite = sprites[3];   
             } 
             else if (other.gameObject.name =="AnteaterPrefab(Clone)")
             {
-             //   boxCollider.enabled = false;
+                render.sprite = sprites[4];
             }
         }
             
@@ -54,6 +61,10 @@ public class HideDetect : MonoBehaviour
             if (other.gameObject.CompareTag("Player"))
             {
                 boxCollider.enabled = true;
+            }
+            if (other.gameObject.name =="JaguarPrefab(Clone)" || other.gameObject.name =="AnteaterPrefab(Clone)" || other.gameObject.name =="OpossumPrefab(Clone)" || other.gameObject.name =="ParrotPrefab(Clone)")
+            {
+                render.sprite = sprites[0];
             }
         }
 }
