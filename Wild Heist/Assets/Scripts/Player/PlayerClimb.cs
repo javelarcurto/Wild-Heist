@@ -28,6 +28,7 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
     private RaycastHit wallRay;
     private Vector3 wallNormal;
     private bool isClimbHeld;
+    private PlayerSuspicion suspicion;
 
     public bool HasWall { get; private set; }
     public bool IsClimbing { get; private set; }
@@ -41,6 +42,10 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
     {
         playerController = GetComponent<PlayerController>();
         rb = GetComponent<Rigidbody>();
+        suspicion = GetComponent<PlayerSuspicion>();
+
+        if (suspicion == null)
+            Debug.LogError($"[{nameof(PlayerClimb)}] '{name}' has no {nameof(PlayerSuspicion)}. Climbing will not be reported to NPCs.");
     }
 
     public void EnableInput()
@@ -166,6 +171,9 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
             rb.useGravity = false;
             rb.linearVelocity = Vector3.zero;
         }
+
+        if (suspicion != null)
+            suspicion.ReportClimb(true);
     }
 
     public void ExitClimb()
@@ -179,6 +187,9 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
         {
             rb.useGravity = true;
         }
+
+        if (suspicion != null)
+            suspicion.ReportClimb(false);
     }
 
     public Vector3 GetMovementVelocity()

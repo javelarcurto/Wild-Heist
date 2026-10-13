@@ -1,5 +1,6 @@
 public enum PatrolEntry
 {
     Fresh,
-    Resume
+    Resume,
+    ResumeAfterTalk
 }
