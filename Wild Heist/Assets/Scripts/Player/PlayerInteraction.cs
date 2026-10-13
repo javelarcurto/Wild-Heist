@@ -17,6 +17,8 @@ public class PlayerInteraction : NetworkBehaviour
     private bool isHoldingInteract;
     private float holdTimer;
     private IHoldInteractable activeHoldInteractable;
+    private PlayerNoiseEmitter noiseEmitter;
+    private InteractionNoise activeHoldNoise;
 
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
@@ -36,6 +38,7 @@ public class PlayerInteraction : NetworkBehaviour
 
         playerCarry = GetComponent<PlayerCarry>();
         playerController = GetComponent<PlayerController>();
+        noiseEmitter = GetComponent<PlayerNoiseEmitter>();
 
         if (playerController != null && playerController.IsLocallyControlled)
             EnableInput();
@@ -243,9 +246,15 @@ public class PlayerInteraction : NetworkBehaviour
             activeHoldInteractable = holdInteractable;
             holdTimer = 0f;
             OnHoldProgressChanged?.Invoke(0f, true);
+
+            activeHoldNoise = ResolveInteractionNoise(holdInteractable);
+            SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
         }
         else
+        {
+            SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
             currentInteractable.Interact(gameObject);
+        }
     }
 
     public void InteractReleased()
@@ -258,6 +267,9 @@ public class PlayerInteraction : NetworkBehaviour
     {
         if (!isHoldingInteract && activeHoldInteractable == null)
             return;
+
+        SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Cancel);
+        activeHoldNoise = null;
 
         isHoldingInteract = false;
         activeHoldInteractable = null;
@@ -272,10 +284,30 @@ public class PlayerInteraction : NetworkBehaviour
         activeHoldInteractable = null;
         holdTimer = 0f;
 
+        SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Complete);
+        activeHoldNoise = null;
+
         OnHoldProgressChanged?.Invoke(1f, false);
 
         if (completedTarget != null && completedTarget.CanInteract(gameObject))
             completedTarget.Interact(gameObject);
+    }
+
+    private static InteractionNoise ResolveInteractionNoise(IInteractable interactable)
+    {
+        return interactable is Component component ? component.GetComponent<InteractionNoise>() : null;
+    }
+
+    private void SendInteractionNoise(InteractionNoise target, InteractionNoisePhase phase)
+    {
+        if (target == null)
+            return;
+
+        if (noiseEmitter == null)
+            noiseEmitter = GetComponent<PlayerNoiseEmitter>();
+
+        if (noiseEmitter != null)
+            noiseEmitter.SendInteractionNoise(target, phase);
     }
 
     #endregion

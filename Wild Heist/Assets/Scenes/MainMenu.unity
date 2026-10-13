@@ -12109,6 +12109,42 @@ MonoBehaviour:
   rememberLastSelection: 0
   backButton: {fileID: 317478018}
   innerArea: {fileID: 0}
+  previousPageAction:
+    m_Name: Previous Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: fcdb9356-b3a3-4cf7-864b-495b75877f7a
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 3e8e459d-343a-4f0c-8e46-8cb126363b1a
+      m_Path: <Gamepad>/leftShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Previous Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  nextPageAction:
+    m_Name: Next Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 66cc6b59-0b16-4237-8981-0d40fbbf167a
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 77a30081-ea67-4e29-8a84-32dc583e4935
+      m_Path: <Gamepad>/rightShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Next Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   onPreviousPage:
     m_PersistentCalls:
       m_Calls: []
@@ -13398,6 +13434,42 @@ MonoBehaviour:
   rememberLastSelection: 0
   backButton: {fileID: 1320066353}
   innerArea: {fileID: 0}
+  previousPageAction:
+    m_Name: Previous Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: fb1fcd43-607f-4542-bf56-9d2ded3f084e
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: c8f63974-86e3-4bd1-8005-6a5351e95783
+      m_Path: <Gamepad>/leftShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Previous Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  nextPageAction:
+    m_Name: Next Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 830a70fc-5b5b-4830-b440-769876e5f5a5
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 94c165b8-d088-463a-b765-a13b40d2073e
+      m_Path: <Gamepad>/rightShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Next Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   onPreviousPage:
     m_PersistentCalls:
       m_Calls: []
@@ -16819,6 +16891,42 @@ MonoBehaviour:
   rememberLastSelection: 0
   backButton: {fileID: 2146155247}
   innerArea: {fileID: 965012299}
+  previousPageAction:
+    m_Name: Previous Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 6ce22a20-98a8-47b2-955b-f25ba665869c
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 1d9c3080-ca05-48bf-88fb-ba6a23272a85
+      m_Path: <Gamepad>/leftShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Previous Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  nextPageAction:
+    m_Name: Next Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 692dfa2c-185e-4a2f-98c4-92b290312ad8
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 9dc3af58-045e-4f5d-9c9d-44732ce759e1
+      m_Path: <Gamepad>/rightShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Next Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   onPreviousPage:
     m_PersistentCalls:
       m_Calls:
@@ -20427,6 +20535,42 @@ MonoBehaviour:
   rememberLastSelection: 1
   backButton: {fileID: 0}
   innerArea: {fileID: 0}
+  previousPageAction:
+    m_Name: Previous Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: bffe6744-7184-4370-b630-dffda192fa61
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 5870b321-e89d-4535-b522-dccc0e2b52de
+      m_Path: <Gamepad>/leftShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Previous Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  nextPageAction:
+    m_Name: Next Page
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 1fb8e437-73a1-489f-ba8d-77388bbd41ee
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: a7f05bb3-95c3-425f-9927-7b85b14f1872
+      m_Path: <Gamepad>/rightShoulder
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Next Page
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   onPreviousPage:
     m_PersistentCalls:
       m_Calls: []
@@ -20687,7 +20831,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4049729918582049272, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
   m_PrefabInstance: {fileID: 2146155244}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2146155248}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e185cb2982be8db4bb1e2850e428147e, type: 3}
@@ -20698,7 +20842,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4029918550399310393, guid: 9adbcccc7f6848b4199cd5cc9778ffca, type: 3}
   m_PrefabInstance: {fileID: 2146155244}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2146155248}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}

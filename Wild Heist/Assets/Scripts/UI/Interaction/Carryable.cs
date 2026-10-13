@@ -26,6 +26,10 @@ public class Carryable : NetworkBehaviour
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;
 
+    [Header("Noise")]
+    [Tooltip("Opcional. Vazio = perfil padrão de carga do PlayerNoiseEmitter.")]
+    [SerializeField] private NoiseProfile carryNoiseProfile;
+
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public bool IsCarried => carrierNetworkObjectId.Value != 0;
@@ -35,6 +39,7 @@ public class Carryable : NetworkBehaviour
     public bool CanBePushed => canBePushed;
     public bool CanBeCarried => canBeCarried;
     public float ObjectMass => objectMass;
+    public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
     private PlayerCarry currentCarrier;
     private Coroutine safeDropCoroutine;
 

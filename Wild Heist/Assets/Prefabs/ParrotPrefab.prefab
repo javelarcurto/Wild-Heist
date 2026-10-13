@@ -294,6 +294,8 @@ GameObject:
   - component: {fileID: 5941600726707887867}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
+  - component: {fileID: 583829271143054812}
+  - component: {fileID: 9020015400574494579}
   m_Layer: 0
   m_Name: ParrotPrefab
   m_TagString: Player
@@ -483,6 +485,7 @@ MonoBehaviour:
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
   meshPlayer: {fileID: 3152075469892619213}
+  colHide: {fileID: 0}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -596,6 +599,43 @@ MonoBehaviour:
   interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
   normalSize: 6
   interactableSize: 10
+--- !u!114 &583829271143054812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e214cf7efea05644b931e3c552eeadf2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEmitter
+  defaultNoise: 20
+  logEmissions: 0
+--- !u!114 &9020015400574494579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43e405cd3f129794aa0dd4b898e50923, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerNoiseEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  sneakStepNoise: 4
+  sneakStepInterval: 0.6
+  walkStepNoise: 14
+  walkStepInterval: 0.45
+  runStepNoise: 30
+  runStepInterval: 0.3
+  landNoise: 35
+  minAirTimeForLanding: 0.2
+  defaultCarryProfile: {fileID: 11400000, guid: 4c8f3d0a6b1e49c5d0a2b3c4e5f60718, type: 2}
+  logNoise: 0
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

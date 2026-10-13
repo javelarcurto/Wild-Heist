@@ -295,6 +295,8 @@ GameObject:
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
   - component: {fileID: 1140000000000000007}
+  - component: {fileID: 6236726653474985069}
+  - component: {fileID: 5034687287362253787}
   m_Layer: 0
   m_Name: OpossumPrefab
   m_TagString: Player
@@ -484,6 +486,7 @@ MonoBehaviour:
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
   meshPlayer: {fileID: 8212643243321246822}
+  colHide: {fileID: 0}
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -607,8 +610,45 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c3e9a1b5d2f4e8a9b0c1d2e3f4a5b6c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHacker
+--- !u!114 &6236726653474985069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e214cf7efea05644b931e3c552eeadf2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEmitter
+  defaultNoise: 20
+  logEmissions: 0
+--- !u!114 &5034687287362253787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43e405cd3f129794aa0dd4b898e50923, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerNoiseEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  sneakStepNoise: 4
+  sneakStepInterval: 0.6
+  walkStepNoise: 14
+  walkStepInterval: 0.45
+  runStepNoise: 30
+  runStepInterval: 0.3
+  landNoise: 35
+  minAirTimeForLanding: 0.2
+  defaultCarryProfile: {fileID: 11400000, guid: 4c8f3d0a6b1e49c5d0a2b3c4e5f60718, type: 2}
+  logNoise: 0
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

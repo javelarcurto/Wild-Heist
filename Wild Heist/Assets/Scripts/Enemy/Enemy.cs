@@ -17,6 +17,8 @@ public class Enemy : NetworkBehaviour
     private PatrolBehavior patrol;
     private ChaseBehavior chase;
     private AlarmBehavior alarm;
+    private InvestigateBehavior investigate;
+    private NoiseHearing hearing;
     private PlayerDetection detection;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
@@ -45,6 +47,8 @@ public class Enemy : NetworkBehaviour
     public PatrolBehavior Patrol => patrol;
     public ChaseBehavior Chase => chase;
     public AlarmBehavior Alarm => alarm;
+    public InvestigateBehavior Investigate => investigate;
+    public NoiseHearing Hearing => hearing;
     public PlayerDetection Detection => detection;
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
@@ -63,6 +67,8 @@ public class Enemy : NetworkBehaviour
         patrol = GetComponent<PatrolBehavior>();
         chase = GetComponent<ChaseBehavior>();
         alarm = GetComponent<AlarmBehavior>();
+        investigate = GetComponent<InvestigateBehavior>();
+        hearing = GetComponent<NoiseHearing>();
         detection = GetComponent<PlayerDetection>();
 
         if (animator == null)
@@ -75,6 +81,9 @@ public class Enemy : NetworkBehaviour
 
         if (alarm != null)
             stateHandlers[EnemyState.RaiseAlarm] = new AlarmStateHandler();
+
+        if (investigate != null)
+            stateHandlers[EnemyState.Investigate] = new InvestigateStateHandler();
 
         stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
     }
@@ -123,6 +132,12 @@ public class Enemy : NetworkBehaviour
         if (!IsServer || isDisabled.Value)
             return;
 
+        if (hearing != null)
+        {
+            bool canTrigger = currentHandler != null && investigate != null && replicatedState.Value == EnemyState.Patrol;
+            hearing.Tick(Time.deltaTime, canTrigger);
+        }
+
         currentHandler?.Tick(this);
     }
 
@@ -143,6 +158,8 @@ public class Enemy : NetworkBehaviour
             currentHandler = null;
             patrol.StopPatrol();
             chase?.StopChase();
+            investigate?.Stop();
+            hearing?.ResetNoise();
             movement.StopMoving();
             replicatedState.Value = EnemyState.Patrol;
             return;
@@ -188,6 +205,9 @@ public class Enemy : NetworkBehaviour
                 Debug.LogError(configError);
                 return;
             }
+
+            if (investigate != null && hearing == null)
+                Debug.LogError($"[{nameof(Enemy)}] '{name}' has {nameof(InvestigateBehavior)} but no {nameof(NoiseHearing)}. Add {nameof(NoiseHearing)} or remove the investigate reaction.");
 
             if (!isDisabled.Value)
                 StartBehavior();
@@ -263,6 +283,7 @@ public class Enemy : NetworkBehaviour
         currentHandler = null;
         patrol.StopPatrol();
         chase?.StopChase();
+        investigate?.Stop();
         base.OnNetworkDespawn();
     }
 }
