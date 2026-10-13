@@ -79,12 +79,20 @@ public class PlayerDetection : MonoBehaviour
             if (!shape.IsPlayerDetected(in context))
                 continue;
 
+            if (IsAllowedInArea(client.PlayerObject.gameObject, playerPosition))
+                continue;
+
             clientId = connectedClientId;
             position = playerPosition;
             return true;
         }
 
         return false;
+    }
+
+    private static bool IsAllowedInArea(GameObject player, Vector3 playerPosition)
+    {
+        return PlayerInfiltrator.IsInfiltrator(player) && !GameArea.IsRestricted(playerPosition);
     }
 
     private IDetectionShape ResolveShape(DetectionShapeType shapeType)

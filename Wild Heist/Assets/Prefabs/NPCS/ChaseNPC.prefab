@@ -99,6 +99,7 @@ GameObject:
   - component: {fileID: 2601647570677881592}
   - component: {fileID: 1715083538222695028}
   - component: {fileID: 4746959007196036332}
+  - component: {fileID: 6859815267017283703}
   m_Layer: 0
   m_Name: ChaseNPC
   m_TagString: Untagged
@@ -443,6 +444,7 @@ MonoBehaviour:
   alertThreshold: 100
   riseRate: 150
   decayRate: 15
+  restrictedAreaMultiplier: 1.5
   logNoise: 0
 --- !u!114 &4746959007196036332
 MonoBehaviour:
@@ -464,6 +466,20 @@ MonoBehaviour:
   searchSweepAngle: 70
   searchAngularSpeed: 90
   lookArriveAngle: 3
+--- !u!114 &6859815267017283703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35a8cf1d8f247ab42ab75dc68e91d0bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  promptMessage: Talk
+  info: {fileID: 11400000, guid: f5eb579ea28ee014d8b4d187ac5e998a, type: 2}
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0

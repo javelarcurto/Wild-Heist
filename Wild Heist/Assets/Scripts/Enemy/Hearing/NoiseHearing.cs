@@ -20,6 +20,10 @@ public class NoiseHearing : NetworkBehaviour
     [Tooltip("Noise/s de queda quando não há ruído pendente.")]
     [SerializeField, Min(0f)] private float decayRate = 15f;
 
+    [Header("Areas")]
+    [Tooltip("Multiplicador do ruído emitido em área restrita (NavMesh area Restricted).")]
+    [SerializeField, Min(0f)] private float restrictedAreaMultiplier = 1.5f;
+
     [Header("Debug")]
     [SerializeField] private bool logNoise;
 
@@ -92,11 +96,12 @@ public class NoiseHearing : NetworkBehaviour
         if (multiplier <= 0f)
             return;
 
-        float amount = noiseEvent.Noise * multiplier;
+        float areaMultiplier = GameArea.IsRestricted(noiseEvent.Position) ? restrictedAreaMultiplier : 1f;
+        float amount = noiseEvent.Noise * areaMultiplier * multiplier;
         pending.Add(new PendingNoise { Position = noiseEvent.Position, Remaining = amount });
 
         if (logNoise)
-            Debug.Log($"[{nameof(NoiseHearing)}] '{name}' heard {noiseEvent.Noise:0.#} x{multiplier:0.00} = {amount:0.#} (bar {currentNoise:0.#}/{alertThreshold:0.#}).");
+            Debug.Log($"[{nameof(NoiseHearing)}] '{name}' heard {noiseEvent.Noise:0.#} x{areaMultiplier:0.##} (area) x{multiplier:0.00} = {amount:0.#} (bar {currentNoise:0.#}/{alertThreshold:0.#}).");
     }
 
     /// <summary>Server. <paramref name="canTrigger"/> = o estado atual consome o gatilho (Patrol com Investigate).</summary>

@@ -20,6 +20,7 @@ public class Enemy : NetworkBehaviour
     private InvestigateBehavior investigate;
     private NoiseHearing hearing;
     private PlayerDetection detection;
+    private NpcDialogue dialogue;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
     private readonly NetworkVariable<EnemyState> replicatedState = new(
@@ -50,6 +51,7 @@ public class Enemy : NetworkBehaviour
     public InvestigateBehavior Investigate => investigate;
     public NoiseHearing Hearing => hearing;
     public PlayerDetection Detection => detection;
+    public NpcDialogue Dialogue => dialogue;
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
     public EnemyState CurrentState => replicatedState.Value;
@@ -57,6 +59,8 @@ public class Enemy : NetworkBehaviour
     public float SlipCooldown => slipCooldown;
     public bool CanSlip => !isDisabled.Value && replicatedState.Value != EnemyState.KnockedOut && Time.time >= lastKnockoutEndTime + slipCooldown;
 
+    /// <summary>Todos os peers: estado replicado mudou (anterior, novo).</summary>
+    public event System.Action<EnemyState, EnemyState> OnStateChanged;
     public event System.Action OnKnockedOut;
     public event System.Action OnRecovered;
 
@@ -70,6 +74,7 @@ public class Enemy : NetworkBehaviour
         investigate = GetComponent<InvestigateBehavior>();
         hearing = GetComponent<NoiseHearing>();
         detection = GetComponent<PlayerDetection>();
+        dialogue = GetComponent<NpcDialogue>();
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -84,6 +89,9 @@ public class Enemy : NetworkBehaviour
 
         if (investigate != null)
             stateHandlers[EnemyState.Investigate] = new InvestigateStateHandler();
+
+        if (dialogue != null)
+            stateHandlers[EnemyState.Talk] = new TalkStateHandler();
 
         stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
     }
@@ -192,6 +200,8 @@ public class Enemy : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
+        replicatedState.OnValueChanged += HandleReplicatedStateChanged;
+
         if (IsServer)
         {
             if (!detection.TryValidateConfiguration(out string detectionError))
@@ -277,8 +287,14 @@ public class Enemy : NetworkBehaviour
         ChangeState(EnemyState.Patrol);
     }
 
+    private void HandleReplicatedStateChanged(EnemyState previous, EnemyState current)
+    {
+        OnStateChanged?.Invoke(previous, current);
+    }
+
     public override void OnNetworkDespawn()
     {
+        replicatedState.OnValueChanged -= HandleReplicatedStateChanged;
         currentHandler?.Exit(this);
         currentHandler = null;
         patrol.StopPatrol();

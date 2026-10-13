@@ -4,5 +4,6 @@ public enum EnemyState
     Chase,
     RaiseAlarm,
     KnockedOut,
-    Investigate
+    Investigate,
+    Talk
 }

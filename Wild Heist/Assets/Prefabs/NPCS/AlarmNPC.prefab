@@ -211,6 +211,7 @@ GameObject:
   - component: {fileID: 8483009063893715352}
   - component: {fileID: 2042410798532562896}
   - component: {fileID: 2364450953179807018}
+  - component: {fileID: 3816988062660521879}
   m_Layer: 0
   m_Name: AlarmNPC
   m_TagString: Untagged
@@ -555,6 +556,7 @@ MonoBehaviour:
   alertThreshold: 100
   riseRate: 150
   decayRate: 15
+  restrictedAreaMultiplier: 1.5
   logNoise: 0
 --- !u!114 &2364450953179807018
 MonoBehaviour:
@@ -576,6 +578,20 @@ MonoBehaviour:
   searchSweepAngle: 70
   searchAngularSpeed: 90
   lookArriveAngle: 3
+--- !u!114 &3816988062660521879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156438773512479372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35a8cf1d8f247ab42ab75dc68e91d0bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  promptMessage: Talk
+  info: {fileID: 11400000, guid: c5284390eab4a8a4498cff3d4fb92382, type: 2}
 --- !u!1 &4236859966185612535
 GameObject:
   m_ObjectHideFlags: 0

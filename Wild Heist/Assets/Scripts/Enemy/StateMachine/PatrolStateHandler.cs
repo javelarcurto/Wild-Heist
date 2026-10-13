@@ -14,6 +14,13 @@ public class PatrolStateHandler : IEnemyStateHandler
             return;
         }
 
+        if (context is PatrolEntry talkEntry && talkEntry == PatrolEntry.ResumeAfterTalk)
+        {
+            enemy.Patrol.ResumePatrol();
+            holdUntilDetectionClears = false;
+            return;
+        }
+
         enemy.Patrol.StartPatrol();
         holdUntilDetectionClears = false;
     }
