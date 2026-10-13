@@ -1,0 +1,294 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Server: quais ações suspeitas o jogador está fazendo (hack, escalada, lockpick, carregar)
+/// e se está invadindo área restrita (Trespassing, nunca para o Infiltrado).
+/// Lido pela detecção dos NPCs; replicado para o HUD do cliente.
+/// </summary>
+[RequireComponent(typeof(PlayerNetworkController))]
+public class PlayerSuspicion : NetworkBehaviour
+{
+    [Tooltip("Segundos que a suspeita continua depois que a ação termina.")]
+    [SerializeField, Min(0f)] private float suspicionLinger = 0.5f;
+    [SerializeField] private bool logSuspicion;
+
+    private readonly NetworkVariable<SuspiciousAction> replicatedActions = new(
+        SuspiciousAction.None,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<bool> replicatedIsBeingReactedTo = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<bool> replicatedIsSpottedByInvestigatingNpc = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private readonly HashSet<Enemy> reactingEnemies = new();
+    private readonly HashSet<Enemy> investigateSpotters = new();
+
+    private PlayerNetworkController networkController;
+    private PlayerCarry playerCarry;
+    private bool isInfiltrator;
+    private bool isTrespassing;
+
+    private SuspiciousInteraction activeInteraction;
+    private ulong activeInteractionClientId;
+    private float activeInteractionElapsed;
+
+    private bool isClimbing;
+    private ulong climbingClientId;
+    private bool lastReportedClimb;
+
+    private SuspiciousAction lingeringActions;
+    private float lastSuspiciousTime = float.NegativeInfinity;
+
+    public SuspiciousAction Current => replicatedActions.Value;
+    public bool IsSuspiciousServer => ResolveServerActions() != SuspiciousAction.None;
+    public bool IsBeingReactedTo => replicatedIsBeingReactedTo.Value;
+    public bool IsSpottedByInvestigatingNpc => replicatedIsSpottedByInvestigatingNpc.Value;
+
+    private void Awake()
+    {
+        networkController = GetComponent<PlayerNetworkController>();
+        playerCarry = GetComponent<PlayerCarry>();
+        isInfiltrator = PlayerInfiltrator.IsInfiltrator(gameObject);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        ClearServerState();
+        base.OnNetworkDespawn();
+    }
+
+    private void Update()
+    {
+        if (!IsSpawned || !IsServer)
+            return;
+
+        TickServerActivity(Time.deltaTime);
+        isTrespassing = !isInfiltrator && GameArea.IsRestricted(transform.position);
+
+        SuspiciousAction resolved = ResolveServerActions();
+        if (replicatedActions.Value != resolved)
+        {
+            if (logSuspicion)
+                Debug.Log($"[{nameof(PlayerSuspicion)}] '{name}' {replicatedActions.Value} -> {resolved}");
+
+            replicatedActions.Value = resolved;
+        }
+    }
+
+    /// <summary>Server: chamado pelo Enemy ao entrar/sair de Chase ou RaiseAlarm com este jogador como alvo.</summary>
+    public void SetReactingEnemyServer(Enemy enemy, bool reacting)
+    {
+        if (enemy == null)
+            return;
+
+        if (reacting)
+            reactingEnemies.Add(enemy);
+        else
+            reactingEnemies.Remove(enemy);
+
+        reactingEnemies.RemoveWhere(reactor => reactor == null);
+
+        if (IsSpawned && IsServer)
+            replicatedIsBeingReactedTo.Value = reactingEnemies.Count > 0;
+    }
+
+    /// <summary>Server: NPC em Investigate passou a ver / deixou de ver este jogador (só HUD; não muda a regra de Patrol).</summary>
+    public void SetInvestigateSpotterServer(Enemy enemy, bool spotting)
+    {
+        if (enemy == null)
+            return;
+
+        if (spotting)
+            investigateSpotters.Add(enemy);
+        else
+            investigateSpotters.Remove(enemy);
+
+        investigateSpotters.RemoveWhere(spotter => spotter == null);
+
+        if (IsSpawned && IsServer)
+            replicatedIsSpottedByInvestigatingNpc.Value = investigateSpotters.Count > 0;
+    }
+
+    #region Local (controlling client)
+
+    public void ReportActivity(SuspiciousInteraction target, InteractionNoisePhase phase)
+    {
+        if (target == null || !IsSpawned || !networkController.IsLocallyControlled)
+            return;
+
+        if (!target.IsSpawned)
+        {
+            Debug.LogError($"[{nameof(PlayerSuspicion)}] {nameof(SuspiciousInteraction)} on '{target.name}' is not spawned. It needs a {nameof(NetworkObject)} on its GameObject or a parent.");
+            return;
+        }
+
+        ReportActivityRpc(new NetworkBehaviourReference(target), phase);
+    }
+
+    public void BeginActivity(SuspiciousInteraction target) => ReportActivity(target, InteractionNoisePhase.Begin);
+
+    public void EndActivity(SuspiciousInteraction target, bool completed) =>
+        ReportActivity(target, completed ? InteractionNoisePhase.Complete : InteractionNoisePhase.Cancel);
+
+    public void ReportClimb(bool climbing)
+    {
+        if (!IsSpawned || !networkController.IsLocallyControlled || climbing == lastReportedClimb)
+            return;
+
+        lastReportedClimb = climbing;
+        ReportClimbRpc(climbing);
+    }
+
+    #endregion
+    #region Server
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void ReportActivityRpc(NetworkBehaviourReference targetRef, InteractionNoisePhase phase, RpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+        if (networkController.ControllingClientId != senderClientId)
+            return;
+
+        if (!targetRef.TryGet(out SuspiciousInteraction target) || target.Action == SuspiciousAction.None)
+            return;
+
+        switch (phase)
+        {
+            case InteractionNoisePhase.Begin:
+                if (!IsWithinDistance(target))
+                    return;
+
+                activeInteraction = target;
+                activeInteractionClientId = senderClientId;
+                activeInteractionElapsed = 0f;
+                break;
+
+            case InteractionNoisePhase.Cancel:
+            case InteractionNoisePhase.Complete:
+                if (activeInteraction == target)
+                    EndActivityServer();
+                break;
+
+            case InteractionNoisePhase.Instant:
+                if (IsWithinDistance(target))
+                    MarkLingering(target.Action);
+                break;
+        }
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    private void ReportClimbRpc(bool climbing, RpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+        if (networkController.ControllingClientId != senderClientId)
+            return;
+
+        if (!climbing && isClimbing)
+            MarkLingering(SuspiciousAction.Climbing);
+
+        isClimbing = climbing;
+        climbingClientId = senderClientId;
+    }
+
+    private void TickServerActivity(float deltaTime)
+    {
+        if (isClimbing && networkController.ControllingClientId != climbingClientId)
+            isClimbing = false;
+
+        if (activeInteraction == null)
+            return;
+
+        if (networkController.ControllingClientId != activeInteractionClientId)
+        {
+            EndActivityServer();
+            return;
+        }
+
+        activeInteractionElapsed += deltaTime;
+        if (activeInteractionElapsed > activeInteraction.MaxActivityDuration || !IsWithinDistance(activeInteraction))
+            EndActivityServer();
+    }
+
+    private SuspiciousAction ResolveServerActions()
+    {
+        SuspiciousAction live = SuspiciousAction.None;
+
+        if (activeInteraction != null)
+            live |= activeInteraction.Action;
+
+        if (isClimbing)
+            live |= SuspiciousAction.Climbing;
+
+        if (IsCarryingSuspiciousObject())
+            live |= SuspiciousAction.Carrying;
+
+        if (isTrespassing)
+            live |= SuspiciousAction.Trespassing;
+
+        if (live != SuspiciousAction.None)
+        {
+            lingeringActions = live;
+            lastSuspiciousTime = Time.time;
+            return live;
+        }
+
+        return Time.time - lastSuspiciousTime <= suspicionLinger ? lingeringActions : SuspiciousAction.None;
+    }
+
+    private bool IsCarryingSuspiciousObject()
+    {
+        if (playerCarry == null || !playerCarry.IsCarrying())
+            return false;
+
+        Carryable carryable = playerCarry.GetCarriedObject();
+        return carryable == null || carryable.IsSuspiciousToCarry;
+    }
+
+    private void EndActivityServer()
+    {
+        if (activeInteraction != null)
+            MarkLingering(activeInteraction.Action);
+
+        activeInteraction = null;
+        activeInteractionElapsed = 0f;
+    }
+
+    private void MarkLingering(SuspiciousAction action)
+    {
+        if (Time.time - lastSuspiciousTime > suspicionLinger)
+            lingeringActions = SuspiciousAction.None;
+
+        lingeringActions |= action;
+        lastSuspiciousTime = Time.time;
+    }
+
+    private void ClearServerState()
+    {
+        activeInteraction = null;
+        activeInteractionElapsed = 0f;
+        isClimbing = false;
+        isTrespassing = false;
+        lastReportedClimb = false;
+        reactingEnemies.Clear();
+        investigateSpotters.Clear();
+        lingeringActions = SuspiciousAction.None;
+        lastSuspiciousTime = float.NegativeInfinity;
+    }
+
+    private bool IsWithinDistance(SuspiciousInteraction target)
+    {
+        float maxDistance = target.MaxDistance;
+        return (target.transform.position - transform.position).sqrMagnitude <= maxDistance * maxDistance;
+    }
+
+    #endregion
+}

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4277446527005168101}
   - component: {fileID: 7237127480480668569}
   - component: {fileID: -4735078213479988803}
+  - component: {fileID: -8395276303571037958}
   m_Layer: 0
   m_Name: HackablePoint
   m_TagString: Untagged
@@ -174,5 +175,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractionNoise
   ShowTopMostFoldoutHeaderGroup: 1
   profile: {fileID: 11400000, guid: 2a6f1d8e4b9c47a3b8e0f1a2c3d4e5f6, type: 2}
+  maxDistance: 6
+  maxActivityDurationOverride: 0
+--- !u!114 &-8395276303571037958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8516977799440351460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e8197693cd742d4381e817ced465cb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SuspiciousInteraction
+  ShowTopMostFoldoutHeaderGroup: 1
+  action: 1
   maxDistance: 6
   maxActivityDurationOverride: 0

@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class InvestigateStateHandler : IEnemyStateHandler
 {
+    private readonly HashSet<ulong> spottedClientIds = new();
+
     public void Enter(Enemy enemy, object context)
     {
         if (enemy.Investigate == null || enemy.Hearing == null)
@@ -26,10 +29,14 @@ public class InvestigateStateHandler : IEnemyStateHandler
 
     public void Tick(Enemy enemy)
     {
-        if (enemy.Detection != null
-            && enemy.Detection.TryDetectPlayer(out ulong clientId, out _)
-            && EnemyReaction.TryReact(enemy, clientId))
-            return;
+        if (enemy.Detection != null)
+        {
+            enemy.Detection.RefreshInvestigateSpotters(enemy, spottedClientIds);
+
+            if (enemy.Detection.TryDetectPlayer(out ulong clientId, out _, PlayerDetectionFilter.Alerted)
+                && EnemyReaction.TryReact(enemy, clientId))
+                return;
+        }
 
         if (enemy.Investigate.Tick(Time.deltaTime) == InvestigateTickResult.Finished)
             enemy.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
@@ -37,6 +44,7 @@ public class InvestigateStateHandler : IEnemyStateHandler
 
     public void Exit(Enemy enemy)
     {
+        enemy.Detection?.ClearInvestigateSpotters(enemy, spottedClientIds);
         enemy.Investigate?.Stop();
         enemy.Hearing?.ResetNoise();
     }

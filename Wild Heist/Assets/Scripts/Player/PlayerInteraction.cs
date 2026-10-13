@@ -19,6 +19,8 @@ public class PlayerInteraction : NetworkBehaviour
     private IHoldInteractable activeHoldInteractable;
     private PlayerNoiseEmitter noiseEmitter;
     private InteractionNoise activeHoldNoise;
+    private PlayerSuspicion suspicion;
+    private SuspiciousInteraction activeHoldSuspicion;
 
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
@@ -39,6 +41,7 @@ public class PlayerInteraction : NetworkBehaviour
         playerCarry = GetComponent<PlayerCarry>();
         playerController = GetComponent<PlayerController>();
         noiseEmitter = GetComponent<PlayerNoiseEmitter>();
+        suspicion = GetComponent<PlayerSuspicion>();
 
         if (playerController != null && playerController.IsLocallyControlled)
             EnableInput();
@@ -249,10 +252,14 @@ public class PlayerInteraction : NetworkBehaviour
 
             activeHoldNoise = ResolveInteractionNoise(holdInteractable);
             SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
+
+            activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
+            SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
         }
         else
         {
             SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
+            SendSuspicion(ResolveSuspiciousInteraction(currentInteractable), InteractionNoisePhase.Instant);
             currentInteractable.Interact(gameObject);
         }
     }
@@ -271,6 +278,9 @@ public class PlayerInteraction : NetworkBehaviour
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Cancel);
         activeHoldNoise = null;
 
+        SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Cancel);
+        activeHoldSuspicion = null;
+
         isHoldingInteract = false;
         activeHoldInteractable = null;
         holdTimer = 0f;
@@ -286,6 +296,9 @@ public class PlayerInteraction : NetworkBehaviour
 
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Complete);
         activeHoldNoise = null;
+
+        SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Complete);
+        activeHoldSuspicion = null;
 
         OnHoldProgressChanged?.Invoke(1f, false);
 
@@ -308,6 +321,28 @@ public class PlayerInteraction : NetworkBehaviour
 
         if (noiseEmitter != null)
             noiseEmitter.SendInteractionNoise(target, phase);
+    }
+
+    private static SuspiciousInteraction ResolveSuspiciousInteraction(IInteractable interactable)
+    {
+        return interactable is Component component ? component.GetComponent<SuspiciousInteraction>() : null;
+    }
+
+    private void SendSuspicion(SuspiciousInteraction target, InteractionNoisePhase phase)
+    {
+        if (target == null)
+            return;
+
+        if (suspicion == null)
+            suspicion = GetComponent<PlayerSuspicion>();
+
+        if (suspicion == null)
+        {
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}' interacted with suspicious '{target.name}' but has no {nameof(PlayerSuspicion)}.");
+            return;
+        }
+
+        suspicion.ReportActivity(target, phase);
     }
 
     #endregion

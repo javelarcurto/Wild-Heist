@@ -30,6 +30,10 @@ public class Carryable : NetworkBehaviour
     [Tooltip("Opcional. Vazio = perfil padrão de carga do PlayerNoiseEmitter.")]
     [SerializeField] private NoiseProfile carryNoiseProfile;
 
+    [Header("Suspicion")]
+    [Tooltip("Carregar este objeto conta como ação suspeita para os NPCs.")]
+    [SerializeField] private bool isSuspiciousToCarry = true;
+
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public bool IsCarried => carrierNetworkObjectId.Value != 0;
@@ -40,6 +44,7 @@ public class Carryable : NetworkBehaviour
     public bool CanBeCarried => canBeCarried;
     public float ObjectMass => objectMass;
     public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
+    public bool IsSuspiciousToCarry => isSuspiciousToCarry;
     private PlayerCarry currentCarrier;
     private Coroutine safeDropCoroutine;
 

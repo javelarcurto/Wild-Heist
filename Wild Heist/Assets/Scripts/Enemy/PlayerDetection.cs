@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -5,6 +6,12 @@ public enum DetectionShapeType
 {
     Cone = 0,
     Circle = 1
+}
+
+public enum PlayerDetectionFilter
+{
+    Standard,
+    Alerted
 }
 
 public class PlayerDetection : MonoBehaviour
@@ -22,6 +29,7 @@ public class PlayerDetection : MonoBehaviour
 
     private readonly ConeDetectionShape coneShape = new ConeDetectionShape();
     private readonly CircleDetectionShape circleShape = new CircleDetectionShape();
+    private readonly HashSet<ulong> visibleThisTick = new();
 
     public bool TryValidateConfiguration(out string errorMessage)
     {
@@ -35,64 +43,127 @@ public class PlayerDetection : MonoBehaviour
         return true;
     }
 
-    public bool TryDetectPlayer(out ulong clientId, out Vector3 position)
+    /// <summary>
+    /// Server: primeiro jogador visível. Standard exige DetectionRules (só suspeitos);
+    /// Alerted (Investigate) aceita qualquer jogador visível.
+    /// </summary>
+    public bool TryDetectPlayer(out ulong clientId, out Vector3 position, PlayerDetectionFilter filter = PlayerDetectionFilter.Standard)
     {
         clientId = 0;
         position = Vector3.zero;
 
-        if (NetworkManager.Singleton == null)
+        if (NetworkManager.Singleton == null || !TryGetForwardFlat(out Vector3 forwardFlat))
             return false;
-
-        Vector3 forwardFlat = transform.forward;
-        forwardFlat.y = 0f;
-        if (forwardFlat.sqrMagnitude >= 0.0001f)
-            forwardFlat.Normalize();
-        else if (detectionShape == DetectionShapeType.Cone)
-            return false;
-        else
-            forwardFlat = Vector3.forward;
-
-        IDetectionShape shape = ResolveShape(detectionShape);
-        Vector3 origin = transform.position;
 
         foreach (ulong connectedClientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
-            if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(connectedClientId, out NetworkClient client))
+            if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
                 continue;
 
-            if (client.PlayerObject == null || !client.PlayerObject.IsSpawned)
-                continue;
-
-            Transform playerTransform = client.PlayerObject.transform;
-            Vector3 playerPosition = playerTransform.position;
-
-            DetectionContext context = new DetectionContext(
-                transform,
-                playerTransform,
-                origin,
-                forwardFlat,
-                playerPosition,
-                detectionRadius,
-                viewAngleDegrees,
-                obstacleMask);
-
-            if (!shape.IsPlayerDetected(in context))
-                continue;
-
-            if (IsAllowedInArea(client.PlayerObject.gameObject, playerPosition))
+            if (filter == PlayerDetectionFilter.Standard && !DetectionRules.ShouldReact(player.gameObject))
                 continue;
 
             clientId = connectedClientId;
-            position = playerPosition;
+            position = player.transform.position;
             return true;
         }
 
         return false;
     }
 
-    private static bool IsAllowedInArea(GameObject player, Vector3 playerPosition)
+    /// <summary>
+    /// Server: marca/desmarca este NPC como "vendo em Investigate" em cada PlayerSuspicion.
+    /// trackedClientIds guarda quem estava visível no tick anterior.
+    /// </summary>
+    public void RefreshInvestigateSpotters(Enemy enemy, HashSet<ulong> trackedClientIds)
     {
-        return PlayerInfiltrator.IsInfiltrator(player) && !GameArea.IsRestricted(playerPosition);
+        visibleThisTick.Clear();
+
+        if (NetworkManager.Singleton != null && TryGetForwardFlat(out Vector3 forwardFlat))
+        {
+            foreach (ulong connectedClientId in NetworkManager.Singleton.ConnectedClientsIds)
+            {
+                if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
+                    continue;
+
+                visibleThisTick.Add(connectedClientId);
+                if (player.TryGetComponent(out PlayerSuspicion suspicion))
+                    suspicion.SetInvestigateSpotterServer(enemy, true);
+            }
+        }
+
+        foreach (ulong trackedClientId in trackedClientIds)
+        {
+            if (!visibleThisTick.Contains(trackedClientId))
+                SetInvestigateSpotter(enemy, trackedClientId, false);
+        }
+
+        trackedClientIds.Clear();
+        trackedClientIds.UnionWith(visibleThisTick);
+    }
+
+    public void ClearInvestigateSpotters(Enemy enemy, HashSet<ulong> trackedClientIds)
+    {
+        foreach (ulong trackedClientId in trackedClientIds)
+            SetInvestigateSpotter(enemy, trackedClientId, false);
+
+        trackedClientIds.Clear();
+    }
+
+    private static void SetInvestigateSpotter(Enemy enemy, ulong clientId, bool spotting)
+    {
+        if (NetworkManager.Singleton == null
+            || !NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client)
+            || client.PlayerObject == null)
+            return;
+
+        if (client.PlayerObject.TryGetComponent(out PlayerSuspicion suspicion))
+            suspicion.SetInvestigateSpotterServer(enemy, spotting);
+    }
+
+    private bool TryGetForwardFlat(out Vector3 forwardFlat)
+    {
+        forwardFlat = transform.forward;
+        forwardFlat.y = 0f;
+        if (forwardFlat.sqrMagnitude >= 0.0001f)
+        {
+            forwardFlat.Normalize();
+            return true;
+        }
+
+        if (detectionShape == DetectionShapeType.Cone)
+            return false;
+
+        forwardFlat = Vector3.forward;
+        return true;
+    }
+
+    private bool TryGetVisiblePlayer(ulong clientId, Vector3 forwardFlat, out NetworkObject player)
+    {
+        player = null;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client))
+            return false;
+
+        if (client.PlayerObject == null || !client.PlayerObject.IsSpawned)
+            return false;
+
+        Transform playerTransform = client.PlayerObject.transform;
+        DetectionContext context = new DetectionContext(
+            transform,
+            playerTransform,
+            transform.position,
+            forwardFlat,
+            playerTransform.position,
+            detectionRadius,
+            viewAngleDegrees,
+            obstacleMask);
+
+        if (!ResolveShape(detectionShape).IsPlayerDetected(in context))
+            return false;
+
+        player = client.PlayerObject;
+        return true;
     }
 
     private IDetectionShape ResolveShape(DetectionShapeType shapeType)

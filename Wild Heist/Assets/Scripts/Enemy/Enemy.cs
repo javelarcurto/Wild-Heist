@@ -42,6 +42,7 @@ public class Enemy : NetworkBehaviour
     [SerializeField] private string recoverAnimationTrigger = "";
 
     private float lastKnockoutEndTime = -100f;
+    private PlayerSuspicion reactionTarget;
 
     public EnemyKind Kind => kind;
     public bool IsDisabled => isDisabled.Value;
@@ -164,6 +165,7 @@ public class Enemy : NetworkBehaviour
             StopAllCoroutines();
             currentHandler?.Exit(this);
             currentHandler = null;
+            ReleaseReactionTarget();
             patrol.StopPatrol();
             chase?.StopChase();
             investigate?.Stop();
@@ -191,9 +193,38 @@ public class Enemy : NetworkBehaviour
         }
 
         currentHandler?.Exit(this);
+        ReleaseReactionTarget();
         replicatedState.Value = newState;
         currentHandler = nextHandler;
+
+        if (IsReactionState(newState) && context is ulong targetClientId)
+            AcquireReactionTarget(targetClientId);
+
         currentHandler.Enter(this, context);
+    }
+
+    private static bool IsReactionState(EnemyState state)
+    {
+        return state == EnemyState.Chase || state == EnemyState.RaiseAlarm;
+    }
+
+    private void AcquireReactionTarget(ulong clientId)
+    {
+        if (!NetworkManager.ConnectedClients.TryGetValue(clientId, out NetworkClient client) || client.PlayerObject == null)
+            return;
+
+        if (!client.PlayerObject.TryGetComponent(out reactionTarget))
+            return;
+
+        reactionTarget.SetReactingEnemyServer(this, true);
+    }
+
+    private void ReleaseReactionTarget()
+    {
+        if (reactionTarget != null)
+            reactionTarget.SetReactingEnemyServer(this, false);
+
+        reactionTarget = null;
     }
 
     public override void OnNetworkSpawn()
@@ -297,6 +328,8 @@ public class Enemy : NetworkBehaviour
         replicatedState.OnValueChanged -= HandleReplicatedStateChanged;
         currentHandler?.Exit(this);
         currentHandler = null;
+        if (IsServer)
+            ReleaseReactionTarget();
         patrol.StopPatrol();
         chase?.StopChase();
         investigate?.Stop();
