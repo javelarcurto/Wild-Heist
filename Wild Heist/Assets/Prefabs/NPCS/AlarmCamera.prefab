@@ -148,7 +148,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 1
@@ -186,14 +186,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2989483882
+  GlobalObjectIdHash: 1053525552
   InScenePlacedSourceGlobalObjectIdHash: 516214211
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 0
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -344,6 +344,7 @@ MonoBehaviour:
   viewMaterial: {fileID: 0}
   defaultViewColor: {r: 1, g: 0.4, b: 0.1, a: 0.28}
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
+  suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
   disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
   heightOffset: -0.9
   rayCount: 48
