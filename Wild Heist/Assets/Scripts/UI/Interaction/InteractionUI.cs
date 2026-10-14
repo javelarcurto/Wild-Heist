@@ -269,10 +269,10 @@ public class InteractionUI : MonoBehaviour
                 Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
                 
                 if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
-                    promptText.text = "<color=#FFFF00>[E]</color> Drop  |  <color=#FFFF00>[1, 2, 3]</color> Store in Slot";
+                    promptText.text = "<color=#FFFF00>[Q]</color> Drop  |  <color=#FFFF00>[1, 2, 3]</color> Store in Slot";
 
                 else
-                    promptText.text = "<color=#FFFF00>[E / X]</color> Drop";
+                    promptText.text = "<color=#FFFF00>[Q / X]</color> Drop";
                 
                 promptText.gameObject.SetActive(true);
             }

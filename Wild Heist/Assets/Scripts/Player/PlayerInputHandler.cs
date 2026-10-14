@@ -22,6 +22,7 @@ public class PlayerInputHandler : MonoBehaviour
     public bool IsHide => !isInputBlocked && isHide;
 
     private PlayerInventory playerInventory;
+    private PlayerCarry playerCarry;
 
     #endregion
     #region Public API
@@ -50,6 +51,9 @@ public class PlayerInputHandler : MonoBehaviour
 
         if (playerInventory == null)
             playerInventory = GetComponent<PlayerInventory>();
+
+        if (playerCarry == null)
+            playerCarry = GetComponent<PlayerCarry>();
 
         inputActions.Enable();
     }
@@ -95,9 +99,23 @@ public class PlayerInputHandler : MonoBehaviour
             else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
                 SelectInventorySlot(2);
 
-            else if (Keyboard.current.gKey.wasPressedThisFrame)
-                DropInventorySlot();
+            else if (Keyboard.current.qKey.wasPressedThisFrame)
+                DropItem();
         }
+    }
+
+    private void DropItem()
+    {
+        if (playerCarry == null)
+            playerCarry = GetComponent<PlayerCarry>();
+
+        if (playerCarry != null && playerCarry.IsCarrying())
+        {
+            playerCarry.Drop();
+            return;
+        }
+
+        DropInventorySlot();
     }
 
     private void SelectInventorySlot(int slotIndex)
