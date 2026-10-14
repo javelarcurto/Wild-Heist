@@ -148,6 +148,12 @@ public class PlayerDetection : MonoBehaviour
         if (client.PlayerObject == null || !client.PlayerObject.IsSpawned)
             return false;
 
+        if (client.PlayerObject.TryGetComponent<PlayerController>(out var playerController))
+        {
+            if (playerController.isHidde)
+                return false;
+        }
+
         Transform playerTransform = client.PlayerObject.transform;
         DetectionContext context = new DetectionContext(
             transform,
