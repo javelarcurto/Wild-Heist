@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ItemDatabase", menuName = "Wild Heist/Inventory/Item Database")]
+[CreateAssetMenu(fileName = "ItemDatabase", menuName = "Scriptables/Inventory/Item Database")]
 public class ItemDatabase : ScriptableObject
 {
     private static ItemDatabase instance;

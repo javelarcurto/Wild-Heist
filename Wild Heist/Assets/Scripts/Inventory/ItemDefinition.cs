@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewItemDefinition", menuName = "Wild Heist/Inventory/Item Definition")]
+[CreateAssetMenu(fileName = "NewItemDefinition", menuName = "Scriptables/Inventory/Item Definition")]
 public class ItemDefinition : ScriptableObject
 {
     [Header("Identity")]
