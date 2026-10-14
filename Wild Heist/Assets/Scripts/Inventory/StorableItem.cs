@@ -3,15 +3,41 @@ using UnityEngine;
 [RequireComponent(typeof(Carryable))]
 public class StorableItem : MonoBehaviour
 {
+    [Header("Item Definition")]
+    [SerializeField] private ItemDefinition itemDefinition;
+
     [Header("Inventory Settings")]
-    [SerializeField] private int itemId = 0;
     [SerializeField] private bool canStoreInInventory = true;
 
-    public int ItemId => itemId;
+    public ItemDefinition Definition => itemDefinition;
     public bool CanStoreInInventory => canStoreInInventory;
 
-    public void SetItemId(int id)
+    public int ItemId
     {
-        itemId = id;
+        get
+        {
+            if (itemDefinition == null)
+                return 0;
+            
+            return itemDefinition.ItemId;
+        }
     }
+
+    public void SetItemDefinition(ItemDefinition def)
+    {
+        itemDefinition = def;
+    }
+
+    public bool HasValidDefinition()
+    {
+        return itemDefinition != null && itemDefinition.ItemId > 0;
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (itemDefinition == null)
+            Debug.LogWarning($"[{nameof(StorableItem)}] '{name}' has no {nameof(ItemDefinition)} assigned", this);
+    }
+#endif
 }

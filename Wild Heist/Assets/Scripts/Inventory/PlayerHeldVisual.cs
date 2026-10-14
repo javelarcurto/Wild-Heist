@@ -82,7 +82,12 @@ public class PlayerHeldVisual : MonoBehaviour
         currentVisualInstance = Instantiate(def.HandVisualPrefab, parentTransform);
         currentVisualInstance.transform.localPosition = def.HandPositionOffset;
         currentVisualInstance.transform.localRotation = Quaternion.Euler(def.HandRotationOffset);
-        currentVisualInstance.transform.localScale = def.HandLocalScale;
+
+        Vector3 prefabScale = def.HandVisualPrefab.transform.localScale;
+        if (def.HandLocalScale != Vector3.one && def.HandLocalScale != Vector3.zero)
+            currentVisualInstance.transform.localScale = Vector3.Scale(prefabScale, def.HandLocalScale);
+        else
+            currentVisualInstance.transform.localScale = prefabScale;
 
         if (currentVisualInstance.TryGetComponent<Collider>(out var col))
             col.enabled = false;

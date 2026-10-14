@@ -163,8 +163,14 @@ public class PlayerInventory : NetworkBehaviour
         if (playerCarry != null && playerCarry.IsCarrying())
         {
             Carryable carried = playerCarry.GetCarriedObject();
-            if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.ItemId > 0)
+            if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory)
             {
+                if (!storable.HasValidDefinition() || storable.ItemId <= 0)
+                {
+                    selectedSlot.Value = targetSlotIndex;
+                    return;
+                }
+
                 int itemToStoreId = storable.ItemId;
 
                 if (IsSlotEmpty(targetSlotIndex))

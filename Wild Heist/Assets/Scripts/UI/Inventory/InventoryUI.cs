@@ -7,11 +7,11 @@ public class InventoryUI : MonoBehaviour
 {
     [Header("UI Slots")]
     [SerializeField] private Image[] slotBorders = new Image[PlayerInventory.SlotCount];
-    [SerializeField] private Image[] slotIcons   = new Image[PlayerInventory.SlotCount];
+    [SerializeField] private Image[] slotIcons = new Image[PlayerInventory.SlotCount];
     [SerializeField] private TextMeshProUGUI[] slotLabels = new TextMeshProUGUI[PlayerInventory.SlotCount];
 
     [Header("Colors")]
-    [SerializeField] private Color normalBorderColor   = new Color(1f, 1f, 1f, 0.4f);
+    [SerializeField] private Color normalBorderColor = new Color(1f, 1f, 1f, 0.4f);
     [SerializeField] private Color selectedBorderColor = new Color(1f, 0.85f, 0.2f, 1f);
 
     private CanvasGroup canvasGroup;
