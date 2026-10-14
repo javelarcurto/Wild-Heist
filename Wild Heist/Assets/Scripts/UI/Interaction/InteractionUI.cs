@@ -158,6 +158,13 @@ public class InteractionUI : MonoBehaviour
             cg.interactable = false;
         }
 
+        if (GetComponentInChildren<InventoryUI>(true) == null)
+        {
+            GameObject invObj = new GameObject("InventoryUI");
+            invObj.transform.SetParent(transform, false);
+            invObj.AddComponent<InventoryUI>();
+        }
+
         isInitialized = true;
     }
 
@@ -259,16 +266,21 @@ public class InteractionUI : MonoBehaviour
             crosshairDot.gameObject.SetActive(true);
             bool hasInteractable = (interactable != null) || isCarrying;
             crosshairDot.color = hasInteractable ? interactableColor : normalColor;
-            crosshairDot.rectTransform.sizeDelta = hasInteractable
-                ? new Vector2(interactableSize, interactableSize)
-                : new Vector2(normalSize, normalSize);
+            crosshairDot.rectTransform.sizeDelta = hasInteractable ? new Vector2(interactableSize, interactableSize) : new Vector2(normalSize, normalSize);
         }
 
         if (promptText != null)
         {
             if (isCarrying)
             {
-                promptText.text = "<color=#FFFF00>[E / X]</color> Drop";
+                Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
+                
+                if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory)
+                    promptText.text = "<color=#FFFF00>[E]</color> Drop  |  <color=#FFFF00>[1, 2, 3]</color> Store in Slot";
+
+                else
+                    promptText.text = "<color=#FFFF00>[E / X]</color> Drop";
+                
                 promptText.gameObject.SetActive(true);
             }
             else if (interactable != null)

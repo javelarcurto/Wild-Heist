@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0c0445675b41d8ace5dee96a460b5a, type: 3}
+  m_Name: Item_BaseballBat
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  itemId: 1
+  itemName: Taco de Beisebol
+  icon: {fileID: 0}
+  worldPrefab: {fileID: 9190744553683913316, guid: 88bec642e0334cdbab810f34b9add24d, type: 3}
+  handVisualPrefab: {fileID: 9190744553683913316, guid: 99a17e3109b34afcb4cb4cf5eab45386, type: 3}
+  handPositionOffset: {x: 0, y: 0.1, z: 0.3}
+  handRotationOffset: {x: 20, y: 0, z: 0}
+  handLocalScale: {x: 0.12, y: 0.5, z: 0.12}
