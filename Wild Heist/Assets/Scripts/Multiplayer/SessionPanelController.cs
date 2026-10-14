@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class SessionPanelController : MonoBehaviour
 {
@@ -13,6 +12,7 @@ public class SessionPanelController : MonoBehaviour
 
     [Header("UI References")]
     [SerializeField] private GameObject sessionPanel;
+    [SerializeField] private GameObject sessionCodeChip;
     [SerializeField] private TextMeshProUGUI sessionCodeText;
     [SerializeField] private Transform playerListContainer;
     [SerializeField] private GameObject playerListItemPrefab;
@@ -29,7 +29,6 @@ public class SessionPanelController : MonoBehaviour
         }
 
         Instance = this;
-        SetupSessionCodeClick();
 
         if (sessionPanel != null)
             sessionPanel.SetActive(false);
@@ -102,6 +101,9 @@ public class SessionPanelController : MonoBehaviour
 
         if (sessionCodeText != null && !string.IsNullOrEmpty(sessionCode))
             sessionCodeText.text = sessionCode;
+
+        if (sessionCodeChip != null)
+            sessionCodeChip.SetActive(!string.IsNullOrEmpty(sessionCode));
 
         if (sessionPanel != null)
             sessionPanel.SetActive(true);
@@ -192,27 +194,7 @@ public class SessionPanelController : MonoBehaviour
     #endregion
     #region Session Code Copy
 
-    private void SetupSessionCodeClick()
-    {
-        if (sessionCodeText == null)
-            return;
-
-        EventTrigger trigger = sessionCodeText.GetComponent<EventTrigger>();
-        if (trigger == null)
-            trigger = sessionCodeText.gameObject.AddComponent<EventTrigger>();
-
-        trigger.triggers.Clear();
-
-        EventTrigger.Entry clickEntry = new EventTrigger.Entry
-        {
-            eventID = EventTriggerType.PointerClick
-        };
-
-        clickEntry.callback.AddListener((eventData) => CopySessionCode());
-        trigger.triggers.Add(clickEntry);
-    }
-
-    private void CopySessionCode()
+    public void CopySessionCode()
     {
         if (string.IsNullOrEmpty(currentSessionCode))
             return;
