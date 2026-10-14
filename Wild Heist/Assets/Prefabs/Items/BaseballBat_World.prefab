@@ -290,5 +290,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86ad211e45ef4f8dbeb17f534d932522, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorableItem
-  itemId: 1
+  itemDefinition: {fileID: 11400000, guid: b0c6ec4fc4e443049bb80df19024f4d3, type: 2}
   canStoreInInventory: 1

@@ -11,12 +11,20 @@ public class ItemDatabase : ScriptableObject
         {
             if (instance == null)
             {
-                instance = Resources.Load<ItemDatabase>("ItemDatabase");
-                if (instance == null)
+                var provider = Object.FindAnyObjectByType<ItemDatabaseProvider>();
+                if (provider != null && provider.Database != null)
                 {
-                    var allDatabases = Resources.FindObjectsOfTypeAll<ItemDatabase>();
-                    if (allDatabases != null && allDatabases.Length > 0)
-                        instance = allDatabases[0];
+                    instance = provider.Database;
+                }
+                else
+                {
+                    instance = Resources.Load<ItemDatabase>("ItemDatabase");
+                    if (instance == null)
+                    {
+                        var allDatabases = Resources.FindObjectsOfTypeAll<ItemDatabase>();
+                        if (allDatabases != null && allDatabases.Length > 0)
+                            instance = allDatabases[0];
+                    }
                 }
             }
             return instance;
@@ -43,12 +51,18 @@ public class ItemDatabase : ScriptableObject
         for (int i = 0; i < items.Count; i++)
         {
             ItemDefinition item = items[i];
-            if (item != null && item.ItemId != 0)
-            {
-                if (!itemLookup.ContainsKey(item.ItemId))
-                    itemLookup.Add(item.ItemId, item);
-            }
+            if (item == null)
+                continue;
+
+            if (item.ItemId == 0)
+                continue;
+
+            if (itemLookup.TryGetValue(item.ItemId, out var existing))
+                continue;
+
+            itemLookup.Add(item.ItemId, item);
         }
+
         isLookupInitialized = true;
     }
 
@@ -57,7 +71,7 @@ public class ItemDatabase : ScriptableObject
         if (itemId <= 0)
             return null;
 
-        if (!isLookupInitialized || itemLookup.Count != items.Count)
+        if (!isLookupInitialized)
             InitializeLookup();
 
         if (itemLookup.TryGetValue(itemId, out ItemDefinition def))
@@ -67,4 +81,12 @@ public class ItemDatabase : ScriptableObject
     }
 
     public IReadOnlyList<ItemDefinition> GetAllItems() => items;
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        isLookupInitialized = false;
+        InitializeLookup();
+    }
+#endif
 }

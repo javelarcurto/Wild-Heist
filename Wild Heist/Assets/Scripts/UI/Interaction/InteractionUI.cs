@@ -158,13 +158,6 @@ public class InteractionUI : MonoBehaviour
             cg.interactable = false;
         }
 
-        if (GetComponentInChildren<InventoryUI>(true) == null)
-        {
-            GameObject invObj = new GameObject("InventoryUI");
-            invObj.transform.SetParent(transform, false);
-            invObj.AddComponent<InventoryUI>();
-        }
-
         isInitialized = true;
     }
 
@@ -275,7 +268,7 @@ public class InteractionUI : MonoBehaviour
             {
                 Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
                 
-                if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory)
+                if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
                     promptText.text = "<color=#FFFF00>[E]</color> Drop  |  <color=#FFFF00>[1, 2, 3]</color> Store in Slot";
 
                 else
