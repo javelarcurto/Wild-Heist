@@ -234,12 +234,6 @@ public class PlayerInteraction : NetworkBehaviour
 
     public void InteractPressed()
     {
-        if (playerCarry != null && playerCarry.IsCarrying())
-        {
-            playerCarry.Drop();
-            return;
-        }
-
         if (currentInteractable == null || !currentInteractable.CanInteract(gameObject))
             return;
 

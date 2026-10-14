@@ -19,8 +19,10 @@ public class PlayerInputHandler : MonoBehaviour
     public bool IsSprinting => !isInputBlocked && isSprinting;
     public bool IsSneak => !isInputBlocked && isSneak;
     public bool IsInputBlocked => isInputBlocked;
-
     public bool IsHide => !isInputBlocked && isHide;
+
+    private PlayerInventory playerInventory;
+    private PlayerCarry playerCarry;
 
     #endregion
     #region Public API
@@ -46,6 +48,12 @@ public class PlayerInputHandler : MonoBehaviour
 
 
         inputActions.Player.Jump.performed += OnJumpPerformed;
+
+        if (playerInventory == null)
+            playerInventory = GetComponent<PlayerInventory>();
+
+        if (playerCarry == null)
+            playerCarry = GetComponent<PlayerCarry>();
 
         inputActions.Enable();
     }
@@ -74,6 +82,58 @@ public class PlayerInputHandler : MonoBehaviour
         }
 
         ResetInputValues();
+    }
+
+    private void Update()
+    {
+        if (isInputBlocked) return;
+
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                SelectInventorySlot(0);
+
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                SelectInventorySlot(1);
+
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+                SelectInventorySlot(2);
+
+            else if (Keyboard.current.qKey.wasPressedThisFrame)
+                DropItem();
+        }
+    }
+
+    private void DropItem()
+    {
+        if (playerCarry == null)
+            playerCarry = GetComponent<PlayerCarry>();
+
+        if (playerCarry != null && playerCarry.IsCarrying())
+        {
+            playerCarry.Drop();
+            return;
+        }
+
+        DropInventorySlot();
+    }
+
+    private void SelectInventorySlot(int slotIndex)
+    {
+        if (playerInventory == null)
+            playerInventory = GetComponent<PlayerInventory>();
+
+        if (playerInventory != null)
+            playerInventory.SelectSlot(slotIndex);
+    }
+
+    private void DropInventorySlot()
+    {
+        if (playerInventory == null)
+            playerInventory = GetComponent<PlayerInventory>();
+
+        if (playerInventory != null)
+            playerInventory.DropSelectedItem();
     }
 
     public void SetInputBlocked(bool blocked)
