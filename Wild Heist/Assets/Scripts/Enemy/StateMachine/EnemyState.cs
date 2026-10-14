@@ -3,5 +3,7 @@ public enum EnemyState
     Patrol,
     Chase,
     RaiseAlarm,
-    KnockedOut
+    KnockedOut,
+    Investigate,
+    Talk
 }

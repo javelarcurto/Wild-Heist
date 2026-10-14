@@ -17,6 +17,10 @@ public class PlayerInteraction : NetworkBehaviour
     private bool isHoldingInteract;
     private float holdTimer;
     private IHoldInteractable activeHoldInteractable;
+    private PlayerNoiseEmitter noiseEmitter;
+    private InteractionNoise activeHoldNoise;
+    private PlayerSuspicion suspicion;
+    private SuspiciousInteraction activeHoldSuspicion;
 
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
@@ -36,6 +40,8 @@ public class PlayerInteraction : NetworkBehaviour
 
         playerCarry = GetComponent<PlayerCarry>();
         playerController = GetComponent<PlayerController>();
+        noiseEmitter = GetComponent<PlayerNoiseEmitter>();
+        suspicion = GetComponent<PlayerSuspicion>();
 
         if (playerController != null && playerController.IsLocallyControlled)
             EnableInput();
@@ -243,9 +249,19 @@ public class PlayerInteraction : NetworkBehaviour
             activeHoldInteractable = holdInteractable;
             holdTimer = 0f;
             OnHoldProgressChanged?.Invoke(0f, true);
+
+            activeHoldNoise = ResolveInteractionNoise(holdInteractable);
+            SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
+
+            activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
+            SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
         }
         else
+        {
+            SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
+            SendSuspicion(ResolveSuspiciousInteraction(currentInteractable), InteractionNoisePhase.Instant);
             currentInteractable.Interact(gameObject);
+        }
     }
 
     public void InteractReleased()
@@ -258,6 +274,12 @@ public class PlayerInteraction : NetworkBehaviour
     {
         if (!isHoldingInteract && activeHoldInteractable == null)
             return;
+
+        SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Cancel);
+        activeHoldNoise = null;
+
+        SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Cancel);
+        activeHoldSuspicion = null;
 
         isHoldingInteract = false;
         activeHoldInteractable = null;
@@ -272,10 +294,55 @@ public class PlayerInteraction : NetworkBehaviour
         activeHoldInteractable = null;
         holdTimer = 0f;
 
+        SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Complete);
+        activeHoldNoise = null;
+
+        SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Complete);
+        activeHoldSuspicion = null;
+
         OnHoldProgressChanged?.Invoke(1f, false);
 
         if (completedTarget != null && completedTarget.CanInteract(gameObject))
             completedTarget.Interact(gameObject);
+    }
+
+    private static InteractionNoise ResolveInteractionNoise(IInteractable interactable)
+    {
+        return interactable is Component component ? component.GetComponent<InteractionNoise>() : null;
+    }
+
+    private void SendInteractionNoise(InteractionNoise target, InteractionNoisePhase phase)
+    {
+        if (target == null)
+            return;
+
+        if (noiseEmitter == null)
+            noiseEmitter = GetComponent<PlayerNoiseEmitter>();
+
+        if (noiseEmitter != null)
+            noiseEmitter.SendInteractionNoise(target, phase);
+    }
+
+    private static SuspiciousInteraction ResolveSuspiciousInteraction(IInteractable interactable)
+    {
+        return interactable is Component component ? component.GetComponent<SuspiciousInteraction>() : null;
+    }
+
+    private void SendSuspicion(SuspiciousInteraction target, InteractionNoisePhase phase)
+    {
+        if (target == null)
+            return;
+
+        if (suspicion == null)
+            suspicion = GetComponent<PlayerSuspicion>();
+
+        if (suspicion == null)
+        {
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}' interacted with suspicious '{target.name}' but has no {nameof(PlayerSuspicion)}.");
+            return;
+        }
+
+        suspicion.ReportActivity(target, phase);
     }
 
     #endregion

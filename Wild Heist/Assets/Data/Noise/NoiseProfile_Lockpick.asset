@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e9a41b2d84f6e9a5b1c0d2e3f4a51, type: 3}
+  m_Name: NoiseProfile_Lockpick
+  m_EditorClassIdentifier: Assembly-CSharp::NoiseProfile
+  pulseNoise: 6
+  pulseInterval: 0.4
+  completeNoise: 10
+  footstepMultiplier: 1
+  footstepMultiplierPerWeight: 0
+  maxFootstepMultiplier: 1

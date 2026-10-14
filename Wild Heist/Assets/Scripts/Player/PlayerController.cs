@@ -2,6 +2,14 @@ using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
 
+public enum PlayerMoveMode
+{
+    Idle,
+    Sneak,
+    Walk,
+    Run
+}
+
 public class PlayerController : NetworkBehaviour
 {
     #region References & Settings
@@ -43,9 +51,17 @@ public class PlayerController : NetworkBehaviour
     private PlayerInputHandler inputHandler;
     private PlayerStamina playerStamina;
     private PlayerNameController nameController;
+    private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
+    private float airborneTime;
 
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
+    public bool IsGrounded => isGrounded;
+    public bool IsHidden => isHidden;
+    public PlayerMoveMode CurrentMoveMode => currentMoveMode;
+
+    /// <summary>Parâmetro: segundos no ar antes de tocar o chão.</summary>
+    public event System.Action<float> OnLanded;
     public Vector2 MoveInput => inputHandler != null ? inputHandler.MoveInput : Vector2.zero;
 
     public ulong ControllingClientId => networkController != null ? networkController.ControllingClientId : ulong.MaxValue;
@@ -170,6 +186,8 @@ public class PlayerController : NetworkBehaviour
 
         if (movementOverride != null && movementOverride.IsOverridingMovement)
         {
+            currentMoveMode = PlayerMoveMode.Idle;
+
             if (playerStamina != null)
                 playerStamina.SetSprinting(false);
 
@@ -210,6 +228,8 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleMovement(float cameraYaw)
     {
+        currentMoveMode = PlayerMoveMode.Idle;
+
         if (isInputBlocked)
         {
             if (playerStamina != null)
@@ -257,12 +277,23 @@ public class PlayerController : NetworkBehaviour
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
 
         if (isSneak && isGrounded)
+        {
             currentSpeed = sneakSpeed;
-
+            currentMoveMode = PlayerMoveMode.Sneak;
+        }
         else if (isActuallySprinting)
+        {
             currentSpeed = sprintSpeed;
+            currentMoveMode = PlayerMoveMode.Run;
+        }
         else
+        {
             currentSpeed = walkSpeed;
+            currentMoveMode = PlayerMoveMode.Walk;
+        }
+
+        if (!hasMovementInput)
+            currentMoveMode = PlayerMoveMode.Idle;
 
         if (playerStamina != null)
         {
@@ -415,7 +446,19 @@ public class PlayerController : NetworkBehaviour
 
         Vector3 origin = playerCollider.bounds.center;
         float castDistance = playerCollider.bounds.extents.y + groundCheckDistance;
+        bool wasGrounded = isGrounded;
         isGrounded = Physics.SphereCast(origin, groundCheckRadius, Vector3.down, out _, castDistance, groundLayerMask, QueryTriggerInteraction.Ignore);
+
+        if (!isGrounded)
+        {
+            airborneTime += Time.fixedDeltaTime;
+            return;
+        }
+
+        if (!wasGrounded)
+            OnLanded?.Invoke(airborneTime);
+
+        airborneTime = 0f;
     }
 
     #endregion

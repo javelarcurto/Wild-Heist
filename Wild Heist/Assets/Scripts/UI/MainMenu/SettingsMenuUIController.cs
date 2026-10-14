@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace WildHeist.UI
@@ -16,9 +17,11 @@ namespace WildHeist.UI
         {
             [SerializeField] private GameObject page;
             [SerializeField] private JuicyUIButton button;
+            [SerializeField] private Selectable firstOption;
 
             public GameObject Page => page;
             public JuicyUIButton Button => button;
+            public Selectable FirstOption => firstOption;
         }
 
         [Header("Tabs")]
@@ -34,6 +37,14 @@ namespace WildHeist.UI
 
         [Header("Functional Audio Options")]
         [SerializeField] private Slider masterVolumeSlider;
+
+        private TabView[] tabs;
+        private TabView currentTab;
+
+        private void Awake()
+        {
+            tabs = new[] { gameplayTab, graphicsTab, audioTab, controlsTab };
+        }
 
         private void OnEnable()
         {
@@ -59,6 +70,43 @@ namespace WildHeist.UI
         public void ShowControls()
         {
             ShowTab(controlsTab);
+        }
+
+        public void ShowNextTab()
+        {
+            CycleTab(1);
+        }
+
+        public void ShowPreviousTab()
+        {
+            CycleTab(-1);
+        }
+
+        public void HideOpenTabHighlight()
+        {
+            SetOpenTabHighlight(false);
+        }
+
+        public void ShowOpenTabHighlight()
+        {
+            SetOpenTabHighlight(true);
+        }
+
+        public void EnterSelectedTab()
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+                return;
+
+            GameObject selected = eventSystem.currentSelectedGameObject;
+            TabView tab = Array.Find(tabs, t => t.Button != null && t.Button.gameObject == selected) ?? currentTab;
+            if (tab == null)
+                return;
+
+            ShowTab(tab);
+
+            if (tab.FirstOption != null && tab.FirstOption.IsActive())
+                eventSystem.SetSelectedGameObject(tab.FirstOption.gameObject);
         }
 
         public void SetVSync(bool enabled)
@@ -109,8 +157,25 @@ namespace WildHeist.UI
             resolutionDropdown.RefreshShownValue();
         }
 
+        private void CycleTab(int direction)
+        {
+            int currentIndex = Array.IndexOf(tabs, currentTab);
+            TabView nextTab = tabs[(currentIndex + direction + tabs.Length) % tabs.Length];
+            ShowTab(nextTab);
+
+            if (nextTab.Button != null && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(nextTab.Button.gameObject);
+        }
+
+        private void SetOpenTabHighlight(bool visible)
+        {
+            if (currentTab != null && currentTab.Button != null)
+                currentTab.Button.SetSelected(visible);
+        }
+
         private void ShowTab(TabView selectedTab)
         {
+            currentTab = selectedTab;
             SetTabState(gameplayTab, gameplayTab == selectedTab);
             SetTabState(graphicsTab, graphicsTab == selectedTab);
             SetTabState(audioTab, audioTab == selectedTab);
