@@ -1,0 +1,174 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(CanvasGroup))]
+public class InventoryUI : MonoBehaviour
+{
+    [Header("UI Slots")]
+    [SerializeField] private Image[] slotBorders = new Image[PlayerInventory.SlotCount];
+    [SerializeField] private Image[] slotIcons = new Image[PlayerInventory.SlotCount];
+    [SerializeField] private TextMeshProUGUI[] slotLabels = new TextMeshProUGUI[PlayerInventory.SlotCount];
+
+    [Header("Colors")]
+    [SerializeField] private Color normalBorderColor = new Color(1f, 1f, 1f, 0.4f);
+    [SerializeField] private Color selectedBorderColor = new Color(1f, 0.85f, 0.2f, 1f);
+
+    private CanvasGroup canvasGroup;
+    private PlayerInventory localInventory;
+    private bool isVisible;
+
+    private void Awake()
+    {
+        canvasGroup = GetComponent<CanvasGroup>();
+        SetVisibility(false, force: true);
+    }
+
+    private void Update()
+    {
+        UpdateLocalPlayerReference();
+
+        bool shouldShow = localInventory != null && !IsCharacterSetupActive();
+        SetVisibility(shouldShow);
+    }
+
+    private void OnDestroy()
+    {
+        UnbindInventory();
+    }
+
+    private void SetVisibility(bool visible, bool force = false)
+    {
+        if (!force && isVisible == visible)
+            return;
+
+        isVisible = visible;
+        canvasGroup.alpha = visible ? 1f : 0f;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+    }
+
+    private static bool IsCharacterSetupActive()
+    {
+        if (SessionSetupController.Instance != null &&
+            SessionSetupController.Instance.IsSetupActive)
+            return true;
+
+        if (CharacterSelectionUI.Instance != null &&
+            CharacterSelectionUI.Instance.IsOpen)
+            return true;
+
+        return false;
+    }
+
+    private void UpdateLocalPlayerReference()
+    {
+        PlayerController local = PlayerController.LocalInstance;
+        PlayerInventory expected = local != null ? local.GetComponent<PlayerInventory>() : null;
+
+        if (expected == localInventory)
+            return;
+
+        UnbindInventory();
+
+        if (expected != null)
+            BindInventory(expected);
+    }
+
+    private void BindInventory(PlayerInventory inv)
+    {
+        localInventory = inv;
+        localInventory.OnSlotChanged += HandleSlotChanged;
+        localInventory.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+        RefreshAll();
+    }
+
+    private void UnbindInventory()
+    {
+        if (localInventory == null)
+            return;
+
+        localInventory.OnSlotChanged -= HandleSlotChanged;
+        localInventory.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
+        localInventory = null;
+    }
+
+    private void HandleSlotChanged(int slotIndex, int newItemId)
+    {
+        UpdateSlotVisual(slotIndex);
+    }
+
+    private void HandleSelectedSlotChanged(int newSelectedSlot)
+    {
+        RefreshLabelsAndBorders();
+    }
+
+    private void RefreshAll()
+    {
+        if (localInventory == null) return;
+
+        for (int i = 0; i < PlayerInventory.SlotCount; i++)
+            UpdateSlotIcon(i);
+
+        RefreshLabelsAndBorders();
+    }
+
+    private void RefreshLabelsAndBorders()
+    {
+        if (localInventory == null) return;
+        int selected = localInventory.SelectedSlotIndex;
+
+        for (int i = 0; i < PlayerInventory.SlotCount; i++)
+        {
+            if (slotBorders[i] != null)
+                slotBorders[i].color = (i == selected) ? selectedBorderColor : normalBorderColor;
+
+            if (slotLabels[i] != null)
+            {
+                if (i == selected)
+                {
+                    ItemDefinition def = GetItemDefinition(localInventory.GetSlotItemId(i));
+                    slotLabels[i].text = def != null ? def.ItemName : string.Empty;
+                }
+                else
+                    slotLabels[i].text = string.Empty;
+            }
+        }
+    }
+
+    private void UpdateSlotVisual(int slotIndex)
+    {
+        if (localInventory == null || slotIndex < 0 || slotIndex >= PlayerInventory.SlotCount)
+            return;
+
+        UpdateSlotIcon(slotIndex);
+        RefreshLabelsAndBorders();
+    }
+
+    private void UpdateSlotIcon(int slotIndex)
+    {
+        if (localInventory == null || slotIcons[slotIndex] == null)
+            return;
+
+        ItemDefinition def = GetItemDefinition(localInventory.GetSlotItemId(slotIndex));
+
+        if (def != null && def.Icon != null)
+        {
+            slotIcons[slotIndex].sprite  = def.Icon;
+            slotIcons[slotIndex].enabled = true;
+        }
+        else
+        {
+            slotIcons[slotIndex].sprite  = null;
+            slotIcons[slotIndex].enabled = false;
+        }
+    }
+
+    private static ItemDefinition GetItemDefinition(int itemId)
+    {
+        if (itemId <= 0 || ItemDatabase.Instance == null)
+            return null;
+
+        return ItemDatabase.Instance.GetItem(itemId);
+    }
+}

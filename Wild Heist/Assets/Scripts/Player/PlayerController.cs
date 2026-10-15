@@ -95,6 +95,17 @@ public class PlayerController : NetworkBehaviour
 
         if (nameController == null)
             nameController = GetComponentInChildren<PlayerNameController>(true);
+
+        EnsureInventoryComponents();
+    }
+
+    private void EnsureInventoryComponents()
+    {
+        if (GetComponent<PlayerInventory>() == null)
+            gameObject.AddComponent<PlayerInventory>();
+
+        if (GetComponent<PlayerHeldVisual>() == null)
+            gameObject.AddComponent<PlayerHeldVisual>();
     }
 
     public override void OnNetworkSpawn()
