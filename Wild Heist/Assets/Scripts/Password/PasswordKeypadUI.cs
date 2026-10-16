@@ -27,6 +27,7 @@ public class PasswordKeypadUI : MonoBehaviour
     private readonly StringBuilder input = new StringBuilder(DigitalPanel.MaxPasswordLength);
     private DigitalPanel activePanel;
     private bool awaitingResult;
+    private bool loggedMissingCameraFocus;
 
     public bool IsOpen => activePanel != null;
 
@@ -118,6 +119,8 @@ public class PasswordKeypadUI : MonoBehaviour
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
 
+        BeginCameraFocus(panel.transform);
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -135,11 +138,29 @@ public class PasswordKeypadUI : MonoBehaviour
         if (root != null)
             root.SetActive(false);
 
+        if (PlayerCameraFocus.Instance != null)
+            PlayerCameraFocus.Instance.EndFocus();
+
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    private void BeginCameraFocus(Transform target)
+    {
+        if (PlayerCameraFocus.Instance != null)
+        {
+            PlayerCameraFocus.Instance.BeginFocus(target);
+            return;
+        }
+
+        if (loggedMissingCameraFocus)
+            return;
+
+        loggedMissingCameraFocus = true;
+        Debug.LogError($"[{nameof(PasswordKeypadUI)}] '{name}': no {nameof(PlayerCameraFocus)} in the scene. Add it to PlayerCamera.");
     }
 
     #endregion

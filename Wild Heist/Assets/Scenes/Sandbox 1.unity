@@ -11805,20 +11805,44 @@ PrefabInstance:
     m_TransformParent: {fileID: 325727704}
     m_Modifications:
     - target: {fileID: 2718617317988814703, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2718617317988814703, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 909893033
+      objectReference: {fileID: 0}
+    - target: {fileID: 2718617317988814703, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 1190261217
       objectReference: {fileID: 0}
     - target: {fileID: 3504418439058664888, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: m_Name
       value: Panel
       objectReference: {fileID: 0}
     - target: {fileID: 4255492474354438419, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4255492474354438419, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 1277465051
+      objectReference: {fileID: 0}
+    - target: {fileID: 4255492474354438419, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 1190261217
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635185634087790296, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4635185634087790296, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2439894469
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635185634087790296, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 1190261217
       objectReference: {fileID: 0}
     - target: {fileID: 5817025118471321390, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: GlobalObjectIdHash
