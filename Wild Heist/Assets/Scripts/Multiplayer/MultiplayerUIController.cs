@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Services.Core;
@@ -42,7 +43,13 @@ public class MultiplayerUIController : MonoBehaviour
     [SerializeField] private SessionConnector joinSessionConnector;
     [SerializeField] private SessionConnectorBehaviour sessionConnectorBehaviour;
 
+    [Header("Scenes")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [SerializeField, Min(0.5f)] private float leaveShutdownTimeout = 3f;
+
     private string currentSessionCode = string.Empty;
+    private bool networkEventsBound;
+    private bool isLeavingSession;
     public string CurrentSessionCode => currentSessionCode;
 
     private void Awake()
@@ -63,6 +70,12 @@ public class MultiplayerUIController : MonoBehaviour
         SubscribeNetworkEvents();
     }
 
+    private void Start()
+    {
+        // O NetworkManager pode ser habilitado depois deste objeto
+        SubscribeNetworkEvents();
+    }
+
     private void OnDisable()
     {
         UnsubscribeConnectorEvents();
@@ -74,43 +87,9 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void InitializeUI()
     {
+        // Os cliques dos botões ficam no On Click () de cada um no Inspector.
+        // Registrar aqui de novo fazia CREATE/JOIN rodarem duas vezes por clique.
         ShowMainMenuPanel();
-
-        if (mainMenuCreateButton != null)
-        {
-            mainMenuCreateButton.onClick.RemoveAllListeners();
-            mainMenuCreateButton.onClick.AddListener(OnMainMenuCreateMatchClicked);
-        }
-
-        if (mainMenuJoinButton != null)
-        {
-            mainMenuJoinButton.onClick.RemoveAllListeners();
-            mainMenuJoinButton.onClick.AddListener(OnMainMenuJoinMatchClicked);
-        }
-
-        if (hostCreateButton != null)
-        {
-            hostCreateButton.onClick.RemoveAllListeners();
-            hostCreateButton.onClick.AddListener(OnCreateSessionButtonClicked);
-        }
-
-        if (hostBackButton != null)
-        {
-            hostBackButton.onClick.RemoveAllListeners();
-            hostBackButton.onClick.AddListener(ShowMainMenuPanel);
-        }
-
-        if (clientJoinButton != null)
-        {
-            clientJoinButton.onClick.RemoveAllListeners();
-            clientJoinButton.onClick.AddListener(OnJoinSessionButtonClicked);
-        }
-
-        if (clientBackButton != null)
-        {
-            clientBackButton.onClick.RemoveAllListeners();
-            clientBackButton.onClick.AddListener(ShowMainMenuPanel);
-        }
     }
 
     public void ShowMainMenuPanel()
@@ -180,20 +159,26 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void SubscribeNetworkEvents()
     {
-        if (NetworkManager.Singleton != null)
-        {
-            NetworkManager.Singleton.OnClientConnectedCallback += OnNGOClientConnected;
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnNGOClientDisconnected;
-        }
+        if (networkEventsBound || NetworkManager.Singleton == null)
+            return;
+
+        NetworkManager.Singleton.OnClientConnectedCallback += OnNGOClientConnected;
+        NetworkManager.Singleton.OnClientDisconnectCallback += OnNGOClientDisconnected;
+        networkEventsBound = true;
     }
 
     private void UnsubscribeNetworkEvents()
     {
+        if (!networkEventsBound)
+            return;
+
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.OnClientConnectedCallback -= OnNGOClientConnected;
             NetworkManager.Singleton.OnClientDisconnectCallback -= OnNGOClientDisconnected;
         }
+
+        networkEventsBound = false;
     }
 
     #endregion
@@ -240,6 +225,7 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void OnCreateFailedExecution(string errorMessage)
     {
+        currentSessionCode = string.Empty;
         SetButtonsInteractable(true);
     }
 
@@ -303,7 +289,7 @@ public class MultiplayerUIController : MonoBehaviour
     {
         currentSessionCode = session.Code;
         Debug.Log($"Entrou na sessão! ID: {session.Id} | Código: {session.Code}");
-        SetButtonsInteractable(true);
+        // Os botões seguem travados até o host levar o cliente para o Lobby
     }
 
     private void OnJoinFailedExecution(string errorMessage)
@@ -311,6 +297,7 @@ public class MultiplayerUIController : MonoBehaviour
         Debug.LogError($"Falha ao entrar na sessão: {errorMessage}");
         string formattedStatus = FormatErrorMessage(errorMessage);
         SetStatus(formattedStatus);
+        currentSessionCode = string.Empty;
         SetButtonsInteractable(true);
     }
 
@@ -338,9 +325,118 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void OnNGOClientDisconnected(ulong clientId)
     {
+        if (NetworkManager.Singleton == null || NetworkManager.Singleton.LocalClientId != clientId)
+            return;
+
+        if (isLeavingSession)
+            return;
+
         Debug.LogWarning($"Cliente desconectado: {clientId}. Retornando ao menu principal.");
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == clientId)
+
+        if (SceneManager.GetActiveScene().name != mainMenuSceneName)
+        {
+            LeaveSessionToMainMenu();
+        }
+        else
+        {
+            currentSessionCode = string.Empty;
+            SetButtonsInteractable(true);
             ShowMainMenuPanel();
+        }
+    }
+
+    #endregion
+    #region Leave Session
+
+    public async void LeaveSessionToMainMenu()
+    {
+        if (isLeavingSession)
+            return;
+
+        isLeavingSession = true;
+
+        await LeaveActiveSessionsAsync();
+
+        // Saiu do Play Mode no meio da saída: não tem cena para carregar
+        if (!Application.isPlaying || this == null)
+            return;
+
+        NetworkManager networkManager = NetworkManager.Singleton;
+        if (networkManager != null && (networkManager.IsListening || networkManager.ShutdownInProgress))
+        {
+            networkManager.Shutdown();
+
+            float timeout = Time.realtimeSinceStartup + leaveShutdownTimeout;
+            while (networkManager != null && networkManager.ShutdownInProgress && Time.realtimeSinceStartup < timeout)
+                await Task.Yield();
+        }
+
+        if (!Application.isPlaying || this == null)
+            return;
+
+        currentSessionCode = string.Empty;
+        ReturnToMainMenuScene();
+    }
+
+    private async Task LeaveActiveSessionsAsync()
+    {
+        if (UnityServices.State != ServicesInitializationState.Initialized)
+            return;
+
+        try
+        {
+            List<ISession> sessions = new List<ISession>(MultiplayerService.Instance.Sessions.Values);
+            foreach (ISession session in sessions)
+            {
+                // O host fecha a sessão para ninguém entrar com um código morto
+                if (session.IsHost)
+                    await session.AsHost().DeleteAsync();
+                else
+                    await session.LeaveAsync();
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Falha ao sair da sessão: {e.Message}");
+        }
+    }
+
+    private void ReturnToMainMenuScene()
+    {
+        // Os objetos persistentes saem junto para a cena do menu usar as próprias instâncias
+        UnsubscribeNetworkEvents();
+
+        Scene currentScene = SceneManager.GetActiveScene();
+
+        if (LobbyNetworkController.Instance != null)
+            ReleasePersistentObject(LobbyNetworkController.Instance.gameObject, currentScene);
+
+        if (SceneLoaderManager.Instance != null)
+            ReleasePersistentObject(SceneLoaderManager.Instance.gameObject, currentScene);
+
+        foreach (NetworkManager manager in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
+            ReleasePersistentObject(manager.gameObject, currentScene);
+
+        ReleasePersistentObject(gameObject, currentScene);
+        Instance = null;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    // O Destroy só acontece no fim do frame e o menu pode acordar antes disso, achando os singletons
+    // antigos e se destruindo. Voltando o objeto para a cena atual, ele some junto com ela no carregamento.
+    private static void ReleasePersistentObject(GameObject target, Scene currentScene)
+    {
+        if (target == null)
+            return;
+
+        if (target.transform.parent == null && target.scene != currentScene)
+            SceneManager.MoveGameObjectToScene(target, currentScene);
+
+        Destroy(target);
     }
 
     #endregion
@@ -377,12 +473,16 @@ public class MultiplayerUIController : MonoBehaviour
             clientStatusText.text = message;
     }
 
+    // Enquanto cria ou entra numa partida o BACK também trava (inclusive o B/Esc do controle),
+    // senão o jogador volta para o menu e a sala abre do mesmo jeito quando a conexão termina.
     private void SetButtonsInteractable(bool interactable)
     {
         if (mainMenuCreateButton != null) mainMenuCreateButton.interactable = interactable;
         if (mainMenuJoinButton != null) mainMenuJoinButton.interactable = interactable;
         if (hostCreateButton != null) hostCreateButton.interactable = interactable;
+        if (hostBackButton != null) hostBackButton.interactable = interactable;
         if (clientJoinButton != null) clientJoinButton.interactable = interactable;
+        if (clientBackButton != null) clientBackButton.interactable = interactable;
     }
 
     private string MapSessionErrorToMessage(SessionError error, string fallbackMessage)
