@@ -43,6 +43,8 @@ public class WaterSlipArea : MonoBehaviour
             col.isTrigger = true;
     }
 
+    private readonly System.Collections.Generic.HashSet<Enemy> affectedEnemies = new System.Collections.Generic.HashSet<Enemy>();
+
     private void OnTriggerEnter(Collider other)
     {
         if (NetworkManager.Singleton != null && !NetworkManager.Singleton.IsServer)
@@ -52,7 +54,7 @@ public class WaterSlipArea : MonoBehaviour
             return;
 
         Enemy enemy = other.GetComponentInParent<Enemy>();
-        if (enemy == null)
+        if (enemy == null || affectedEnemies.Contains(enemy))
             return;
 
         if (onlyWhenChasing && enemy.CurrentState != EnemyState.Chase)
@@ -60,9 +62,17 @@ public class WaterSlipArea : MonoBehaviour
 
         if (enemy.Slip(slipDuration))
         {
+            affectedEnemies.Add(enemy);
             Debug.Log($"[{nameof(WaterSlipArea)}] '{enemy.name}' pisou na água e escorregou! Incapacitado por {slipDuration} segundos.");
             PlayFeedback(enemy.transform.position);
         }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        Enemy enemy = other.GetComponentInParent<Enemy>();
+        if (enemy != null)
+            affectedEnemies.Remove(enemy);
     }
 
     private void PlayFeedback(Vector3 position)
