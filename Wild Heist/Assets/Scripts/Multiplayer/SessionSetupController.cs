@@ -4,6 +4,8 @@ using TMPro;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SessionSetupController : MonoBehaviour
@@ -20,6 +22,7 @@ public class SessionSetupController : MonoBehaviour
         public TextMeshProUGUI statusText;
         public Image backgroundOrHighlight;
         public GameObject occupiedBadge;
+        public GameObject selectedBadge;
     }
 
     #endregion
@@ -29,6 +32,8 @@ public class SessionSetupController : MonoBehaviour
 
     [Header("Panels")]
     [SerializeField] private GameObject setupPanel;
+    [SerializeField] private CanvasGroup setupCanvasGroup;
+    [SerializeField, Min(0f)] private float fadeInDuration = 0.25f;
 
     [Header("Player Name Input")]
     [SerializeField] private TMP_InputField nameInputField;
@@ -39,6 +44,15 @@ public class SessionSetupController : MonoBehaviour
     [Header("Ready Button")]
     [SerializeField] private Button readyButton;
     [SerializeField] private TextMeshProUGUI readyButtonText;
+    [SerializeField] private CanvasGroup readyButtonGroup;
+    [SerializeField, Range(0f, 1f)] private float disabledReadyAlpha = 0.45f;
+
+    [Header("Session Code")]
+    [SerializeField] private GameObject sessionCodeChip;
+    [SerializeField] private TextMeshProUGUI sessionCodeText;
+
+    [Header("Leave")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     [Header("Feedback")]
     [SerializeField] private TextMeshProUGUI statusFeedbackText;
@@ -50,6 +64,7 @@ public class SessionSetupController : MonoBehaviour
 
     private int selectedCharacterId = -1;
     private bool isReady = false;
+    private bool isLeaving = false;
     private Coroutine feedbackCoroutine;
 
     public bool IsSetupActive => setupPanel != null && setupPanel.activeSelf;
@@ -67,15 +82,6 @@ public class SessionSetupController : MonoBehaviour
     private void Start()
     {
         InitializeButtons();
-
-        if (nameInputField != null)
-            nameInputField.onValueChanged.AddListener(OnNameInputChanged);
-
-        if (readyButton != null)
-        {
-            readyButton.onClick.RemoveAllListeners();
-            readyButton.onClick.AddListener(OnReadyButtonClicked);
-        }
 
         if (setupPanel != null)
             setupPanel.SetActive(false);
@@ -113,8 +119,7 @@ public class SessionSetupController : MonoBehaviour
             LobbyNetworkController.Instance.GetPlayerData(localClientId, out NetworkPlayerData existingData) &&
             existingData.HasEnteredHideout)
         {
-            string existingCode = MultiplayerUIController.Instance != null ? MultiplayerUIController.Instance.CurrentSessionCode : string.Empty;
-            SessionPanelController.Instance?.ShowSessionPanel(existingCode);
+            SessionPanelController.Instance?.ShowSessionPanel(GetSessionCode());
             yield break;
         }
 
@@ -126,8 +131,18 @@ public class SessionSetupController : MonoBehaviour
         if (setupPanel != null)
             setupPanel.SetActive(true);
 
+        if (setupCanvasGroup != null)
+        {
+            LeanTween.cancel(setupCanvasGroup.gameObject);
+            setupCanvasGroup.alpha = 0f;
+            LeanTween.alphaCanvas(setupCanvasGroup, 1f, fadeInDuration)
+                .setEase(LeanTweenType.easeOutQuad)
+                .setIgnoreTimeScale(true);
+        }
+
         isReady = false;
         SetUIInteractable(true);
+        RefreshSessionCode();
 
         SubscribeNetworkEvents();
 
@@ -136,7 +151,7 @@ public class SessionSetupController : MonoBehaviour
             ulong localClientId = NetworkManager.Singleton.LocalClientId;
             if (nameInputField != null && string.IsNullOrWhiteSpace(nameInputField.text))
             {
-                nameInputField.text = $"Player {localClientId + 1}";
+                nameInputField.SetTextWithoutNotify($"Player {localClientId + 1}");
                 if (LobbyNetworkController.Instance != null)
                     LobbyNetworkController.Instance.RequestSetPlayerNameRpc(new FixedString64Bytes(nameInputField.text));
             }
@@ -147,6 +162,14 @@ public class SessionSetupController : MonoBehaviour
 
     public void HideSessionSetup()
     {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem != null && setupPanel != null)
+        {
+            GameObject selected = eventSystem.currentSelectedGameObject;
+            if (selected != null && selected.transform.IsChildOf(setupPanel.transform))
+                eventSystem.SetSelectedGameObject(null);
+        }
+
         if (setupPanel != null)
             setupPanel.SetActive(false);
     }
@@ -185,16 +208,10 @@ public class SessionSetupController : MonoBehaviour
 
             if (buttonUI.nameText != null && !string.IsNullOrEmpty(buttonUI.characterName))
                 buttonUI.nameText.text = buttonUI.characterName;
-
-            if (buttonUI.selectButton != null)
-            {
-                buttonUI.selectButton.onClick.RemoveAllListeners();
-                buttonUI.selectButton.onClick.AddListener(() => OnCharacterButtonClicked(buttonUI.characterId));
-            }
         }
     }
 
-    private void OnNameInputChanged(string newName)
+    public void SetPlayerName(string newName)
     {
         if (isReady || LobbyNetworkController.Instance == null) return;
 
@@ -205,7 +222,7 @@ public class SessionSetupController : MonoBehaviour
         }
     }
 
-    private void OnCharacterButtonClicked(int characterId)
+    public void SelectCharacter(int characterId)
     {
         if (isReady)
         {
@@ -243,7 +260,7 @@ public class SessionSetupController : MonoBehaviour
         RefreshUI();
     }
 
-    private void OnReadyButtonClicked()
+    public void ConfirmReady()
     {
         if (selectedCharacterId < 0)
         {
@@ -276,12 +293,44 @@ public class SessionSetupController : MonoBehaviour
         LobbyNetworkController.Instance.RequestReadyRpc(new FixedString64Bytes(playerName), selectedCharacterId);
     }
 
+    public void CopySessionCode()
+    {
+        string code = GetSessionCode();
+        if (string.IsNullOrEmpty(code))
+            return;
+
+        GUIUtility.systemCopyBuffer = code;
+        ShowFeedback("Match code copied!");
+    }
+
+    public void LeaveLobby()
+    {
+        if (isLeaving)
+            return;
+
+        isLeaving = true;
+        SetUIInteractable(false);
+        ShowFeedback("Leaving the hideout...");
+
+        if (MultiplayerUIController.Instance != null)
+        {
+            MultiplayerUIController.Instance.LeaveSessionToMainMenu();
+            return;
+        }
+
+        // Cena aberta direto no Editor (modo de teste), sem o controlador do menu.
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+            NetworkManager.Singleton.Shutdown();
+
+        SceneManager.LoadScene(mainMenuSceneName);
+    }
+
     #endregion
     #region UI Refresh & State
 
     public void RefreshUI()
     {
-        if (LobbyNetworkController.Instance == null || NetworkManager.Singleton == null)
+        if (isLeaving || LobbyNetworkController.Instance == null || NetworkManager.Singleton == null)
             return;
 
         ulong localClientId = NetworkManager.Singleton.LocalClientId;
@@ -291,8 +340,7 @@ public class SessionSetupController : MonoBehaviour
             if (myData.IsReady && myData.HasEnteredHideout)
             {
                 HideSessionSetup();
-                string code = MultiplayerUIController.Instance != null  ? MultiplayerUIController.Instance.CurrentSessionCode : string.Empty;
-                SessionPanelController.Instance?.ShowSessionPanel(code);
+                SessionPanelController.Instance?.ShowSessionPanel(GetSessionCode());
                 return;
             }
 
@@ -300,7 +348,7 @@ public class SessionSetupController : MonoBehaviour
                 selectedCharacterId = myData.CharacterId;
         }
 
-        // Atualiza cada botão de personagem.
+        // Atualiza cada card de personagem.
         if (characterButtons != null)
         {
             for (int i = 0; i < characterButtons.Length; i++)
@@ -308,6 +356,9 @@ public class SessionSetupController : MonoBehaviour
                 var btnUI = characterButtons[i];
                 bool isOccupiedByOther = LobbyNetworkController.Instance.IsCharacterOccupiedByOther(btnUI.characterId, localClientId);
                 bool isSelectedByMe = selectedCharacterId == btnUI.characterId;
+
+                if (btnUI.selectedBadge != null)
+                    btnUI.selectedBadge.SetActive(isSelectedByMe && !isOccupiedByOther);
 
                 if (isOccupiedByOther)
                 {
@@ -317,9 +368,9 @@ public class SessionSetupController : MonoBehaviour
                     if (btnUI.statusText != null)
                     {
                         if (LobbyNetworkController.Instance.TryGetOccupantName(btnUI.characterId, out string occupant, localClientId))
-                            btnUI.statusText.text = $"Occupied ({occupant})";
+                            btnUI.statusText.text = $"TAKEN BY {occupant.ToUpperInvariant()}";
                         else
-                            btnUI.statusText.text = "Occupied";
+                            btnUI.statusText.text = "TAKEN";
                         btnUI.statusText.color = occupiedColor;
                     }
 
@@ -336,7 +387,7 @@ public class SessionSetupController : MonoBehaviour
 
                     if (btnUI.statusText != null)
                     {
-                        btnUI.statusText.text = "Selected";
+                        btnUI.statusText.text = "SELECTED";
                         btnUI.statusText.color = selectedColor;
                     }
 
@@ -353,7 +404,7 @@ public class SessionSetupController : MonoBehaviour
 
                     if (btnUI.statusText != null)
                     {
-                        btnUI.statusText.text = "Available";
+                        btnUI.statusText.text = "AVAILABLE";
                         btnUI.statusText.color = normalColor;
                     }
 
@@ -370,8 +421,10 @@ public class SessionSetupController : MonoBehaviour
         {
             readyButton.interactable = !isReady && selectedCharacterId >= 0;
             if (readyButtonText != null)
-                readyButtonText.text = isReady ? "READY" : "READY";
+                readyButtonText.text = "READY";
         }
+
+        RefreshReadyVisual();
     }
 
     private void SetUIInteractable(bool interactable)
@@ -387,6 +440,31 @@ public class SessionSetupController : MonoBehaviour
                     characterButtons[i].selectButton.interactable = interactable;
             }
         }
+
+        RefreshReadyVisual();
+    }
+
+    private void RefreshReadyVisual()
+    {
+        if (readyButtonGroup != null && readyButton != null)
+            readyButtonGroup.alpha = readyButton.interactable ? 1f : disabledReadyAlpha;
+    }
+
+    private void RefreshSessionCode()
+    {
+        string code = GetSessionCode();
+        bool hasCode = !string.IsNullOrEmpty(code);
+
+        if (sessionCodeChip != null)
+            sessionCodeChip.SetActive(hasCode);
+
+        if (sessionCodeText != null && hasCode)
+            sessionCodeText.text = code;
+    }
+
+    private static string GetSessionCode()
+    {
+        return MultiplayerUIController.Instance != null ? MultiplayerUIController.Instance.CurrentSessionCode : string.Empty;
     }
 
     private void ShowFeedback(string message)
