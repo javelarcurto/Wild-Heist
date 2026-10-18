@@ -186,9 +186,6 @@ public class PlayerController : NetworkBehaviour
             if (playerStamina != null)
                 playerStamina.SetSprinting(false);
 
-            if (movementOverride != null)
-                movementOverride.OnLocalControlLost();
-
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
         }

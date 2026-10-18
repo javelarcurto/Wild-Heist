@@ -1,71 +1,79 @@
 using Unity.Cinemachine;
 using UnityEngine;
 
-/// <summary>Local: enquanto o diálogo está aberto, desliga o look do jogador e gira o PanTilt até o NPC.</summary>
-public class DialogueCameraFocus : MonoBehaviour
+/// <summary>Local: trava o look e gira o PanTilt até um alvo (diálogo, painel de senha, etc.).</summary>
+public class PlayerCameraFocus : MonoBehaviour
 {
+    public static PlayerCameraFocus Instance { get; private set; }
+
     [Header("References")]
     [SerializeField] private CinemachinePanTilt panTilt;
     [SerializeField] private CinemachineInputAxisController lookInput;
-    [SerializeField] private DialogueUI dialogueUI;
 
     [Header("Focus")]
     [SerializeField, Min(0.1f)] private float focusSpeed = 6f;
-    [Tooltip("Altura acima do pivô do NPC para onde a câmera olha.")]
+    [Tooltip("Height above the target pivot the camera looks at.")]
     [SerializeField] private float focusHeight = 1.5f;
 
     private Transform focusTarget;
     private bool lookInputWasEnabled;
+    private bool isFocusing;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogError($"[{nameof(PlayerCameraFocus)}] '{name}': another {nameof(PlayerCameraFocus)} ('{Instance.name}') is already in the scene. Keep only one.");
+            enabled = false;
+            return;
+        }
+
+        Instance = this;
+
         if (panTilt == null)
-            Debug.LogError($"[{nameof(DialogueCameraFocus)}] '{name}' has no {nameof(CinemachinePanTilt)} assigned.");
+            Debug.LogError($"[{nameof(PlayerCameraFocus)}] '{name}' has no {nameof(CinemachinePanTilt)} assigned.");
 
         if (lookInput == null)
-            Debug.LogError($"[{nameof(DialogueCameraFocus)}] '{name}' has no {nameof(CinemachineInputAxisController)} assigned.");
-
-        if (dialogueUI == null)
-            Debug.LogError($"[{nameof(DialogueCameraFocus)}] '{name}' has no {nameof(DialogueUI)} assigned.");
+            Debug.LogError($"[{nameof(PlayerCameraFocus)}] '{name}' has no {nameof(CinemachineInputAxisController)} assigned.");
     }
 
-    private void OnEnable()
+    private void OnDestroy()
     {
-        if (dialogueUI == null)
-            return;
-
-        dialogueUI.Opened += HandleOpened;
-        dialogueUI.Closed += HandleClosed;
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnDisable()
     {
-        if (dialogueUI != null)
-        {
-            dialogueUI.Opened -= HandleOpened;
-            dialogueUI.Closed -= HandleClosed;
-        }
-
-        HandleClosed();
+        EndFocus();
     }
 
-    private void HandleOpened(Transform speaker)
+    public void BeginFocus(Transform target)
     {
-        focusTarget = speaker;
+        if (target == null)
+        {
+            Debug.LogError($"[{nameof(PlayerCameraFocus)}] '{name}': {nameof(BeginFocus)} called with null target.");
+            return;
+        }
 
-        if (lookInput != null)
+        focusTarget = target;
+
+        if (!isFocusing && lookInput != null)
         {
             lookInputWasEnabled = lookInput.enabled;
             lookInput.enabled = false;
         }
+
+        isFocusing = true;
     }
 
-    private void HandleClosed()
+    public void EndFocus()
     {
-        if (focusTarget == null)
+        if (!isFocusing)
             return;
 
         focusTarget = null;
+        isFocusing = false;
 
         if (lookInput != null && lookInputWasEnabled)
             lookInput.enabled = true;

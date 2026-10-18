@@ -119,6 +119,9 @@ public class DialogueUI : MonoBehaviour
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
 
+        if (PlayerCameraFocus.Instance != null)
+            PlayerCameraFocus.Instance.BeginFocus(speaker.transform);
+
         EnableCloseInput();
 
         Cursor.lockState = CursorLockMode.None;
@@ -138,6 +141,9 @@ public class DialogueUI : MonoBehaviour
         closedFrame = Time.frameCount;
         DisableCloseInput();
         SetVisible(false);
+
+        if (PlayerCameraFocus.Instance != null)
+            PlayerCameraFocus.Instance.EndFocus();
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);

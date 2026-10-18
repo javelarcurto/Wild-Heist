@@ -136,40 +136,14 @@ public class PlayerInteraction : NetworkBehaviour
 
         RaycastHit[] hits = Physics.RaycastAll(ray, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        for (int i = 0; i < hits.Length; i++)
-        {
-            if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
-                continue;
-
-            detected = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>();
-            if (detected != null)
-                break;
-        }
+        detected = FindUsableInteractable(hits);
 
         if (detected == null)
         {
             RaycastHit[] sphereHits = Physics.SphereCastAll(ray, detectionRadius, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
             System.Array.Sort(sphereHits, (a, b) => a.distance.CompareTo(b.distance));
-            for (int i = 0; i < sphereHits.Length; i++)
-            {
-                if (sphereHits[i].collider.transform.IsChildOf(transform) || sphereHits[i].collider.gameObject == gameObject)
-                    continue;
-
-                detected = sphereHits[i].collider.GetComponentInParent<IInteractable>() ?? sphereHits[i].collider.GetComponent<IInteractable>();
-                if (detected != null)
-                    break;
-            }
+            detected = FindUsableInteractable(sphereHits);
         }
-
-        if (detected is Component detectedComponent)
-        {
-            float distanceToPlayer = Vector3.Distance(transform.position, detectedComponent.transform.position);
-            if (distanceToPlayer > interactionDistance + 1.2f)
-                detected = null;
-        }
-
-        if (detected != null && !detected.CanInteract(gameObject))
-            detected = null;
 
         currentInteractable = detected;
 
@@ -182,6 +156,30 @@ public class PlayerInteraction : NetworkBehaviour
 
             OnInteractionStateChanged?.Invoke(currentInteractable, isCarrying);
         }
+    }
+
+    private IInteractable FindUsableInteractable(RaycastHit[] hits)
+    {
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
+                continue;
+
+            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>();
+            if (candidate == null || !candidate.CanInteract(gameObject))
+                continue;
+
+            if (candidate is Component candidateComponent)
+            {
+                float distanceToPlayer = Vector3.Distance(transform.position, candidateComponent.transform.position);
+                if (distanceToPlayer > interactionDistance + 1.2f)
+                    continue;
+            }
+
+            return candidate;
+        }
+
+        return null;
     }
 
     private void UpdateHoldInteraction()
