@@ -41,6 +41,14 @@ public class PlayerController : NetworkBehaviour
     public  bool canHide { get; private set; } = false;
     public  bool isHidde { get; set; } = false;
 
+    public bool hidePlayer ;
+
+    [Header("Weight Carried")]
+    [Range(0f,5f)]
+
+    public int weightCarried;
+
+
     [Header("Others")]
     private Rigidbody playerRigidbody;
     private Collider playerCollider;
@@ -388,17 +396,21 @@ public class PlayerController : NetworkBehaviour
     }
     private void HandleHideToggle()
     {
-        if (inputHandler != null && inputHandler.ConsumeHide())
+        if(hidePlayer == true)
         {
-            if (isHidden)
+            if (inputHandler != null && inputHandler.ConsumeHide())
             {
-            SetHideState(false);
-            }
-            else if (canHide && isGrounded)
-            {
-            SetHideState(true);
+                if (isHidden)
+                {
+                    SetHideState(false);
+                }
+                else if (canHide && isGrounded)
+                {
+                    SetHideState(true);
+                }
             }
         }
+
     }
 
      private void SetHideState(bool hide)

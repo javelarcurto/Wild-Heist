@@ -489,6 +489,8 @@ MonoBehaviour:
     m_Bits: 8
   cameraTarget: {fileID: 4583925388773094310}
   meshPlayer: {fileID: 3152075469892619213}
+  hidePlayer: 1
+  weightCarried: 0
   colHide: {fileID: 0}
   characterId: -1
 --- !u!114 &1140000000000000004

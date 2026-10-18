@@ -23,6 +23,10 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private bool canBePushed = true;
     [SerializeField] private bool canBeCarried = true;
 
+    [Header("Weight Properties")]
+    [Range(0f,5f)]
+    [SerializeField] private int weightObject; 
+
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;
 
@@ -45,10 +49,13 @@ public class Carryable : NetworkBehaviour
     public float ObjectMass => objectMass;
     public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
     public bool IsSuspiciousToCarry => isSuspiciousToCarry;
+    public int WeightObject => weightObject; 
+
     private PlayerCarry currentCarrier;
     private Coroutine safeDropCoroutine;
 
     #endregion
+
     #region Network Lifecycle
 
     private void Awake()
@@ -99,6 +106,7 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
+
     #region Synchronization & Physics
 
     private void HandleCarrierChanged(ulong previousCarrierId, ulong newCarrierId)
@@ -157,6 +165,7 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
+
     #region Pickup & Drop Logic
 
     public bool Pickup(PlayerCarry carrier)
@@ -166,6 +175,14 @@ public class Carryable : NetworkBehaviour
             
         if (!canBeCarried)
             return false;
+
+        if (carrier.TryGetComponent<PlayerController>(out var playerController))
+        {
+            if (weightObject > playerController.weightCarried)
+            {
+                return false; 
+            }
+        }
 
         currentCarrier = carrier;
         carrierNetworkObjectId.Value = carrier.NetworkObjectId;
@@ -215,7 +232,7 @@ public class Carryable : NetworkBehaviour
         {
             if (carrierObj.TryGetComponent<Collider>(out var playerCol))
                 StartSafeDropWindow(playerCol);
-        }
+            }
     }
 
     public void StartSafeDropWindow(Collider playerCollider)
@@ -249,6 +266,7 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
+
     #region Follow Carrier Transform
 
     private void LateUpdate()
