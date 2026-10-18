@@ -71,6 +71,8 @@ public class PlayerController : NetworkBehaviour
         false,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
+    private bool wasKinematicBeforeImprison;
+    private bool hasStoredKinematicState;
 
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
@@ -161,6 +163,8 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleImprisonedChanged(bool previous, bool current)
     {
+        ApplyImprisonedPhysics(current);
+
         if (!current || !IsLocallyControlled)
             return;
 
@@ -172,9 +176,38 @@ public class PlayerController : NetworkBehaviour
 
         if (playerStamina != null)
             playerStamina.SetSprinting(false);
+    }
 
-        if (playerRigidbody != null && !playerRigidbody.isKinematic)
-            playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
+    private void ApplyImprisonedPhysics(bool imprisoned)
+    {
+        if (playerRigidbody == null)
+            return;
+
+        if (imprisoned)
+        {
+            if (!hasStoredKinematicState)
+            {
+                wasKinematicBeforeImprison = playerRigidbody.isKinematic;
+                hasStoredKinematicState = true;
+            }
+
+            playerRigidbody.linearVelocity = Vector3.zero;
+            playerRigidbody.angularVelocity = Vector3.zero;
+            playerRigidbody.isKinematic = true;
+            return;
+        }
+
+        if (hasStoredKinematicState)
+        {
+            playerRigidbody.isKinematic = wasKinematicBeforeImprison;
+            hasStoredKinematicState = false;
+        }
+
+        if (!playerRigidbody.isKinematic)
+        {
+            playerRigidbody.linearVelocity = Vector3.zero;
+            playerRigidbody.angularVelocity = Vector3.zero;
+        }
     }
 
     public void SetControllingClientServer(ulong clientId)

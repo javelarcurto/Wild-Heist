@@ -13,6 +13,9 @@ public class PrisonCage : NetworkBehaviour, IHoldInteractable
     [Header("Server Validation")]
     [SerializeField] private float maxReleaseDistance = 4f;
 
+    [Header("Pin")]
+    [SerializeField, Min(0.05f)] private float resnapDistance = 0.35f;
+
     private NetworkObject prisonerObject;
     private Enemy assignedGuard;
     private PatrolPath patrolPath;
@@ -39,6 +42,20 @@ public class PrisonCage : NetworkBehaviour, IHoldInteractable
         isReleased = false;
     }
 
+    /// <summary>Server: teleporta o preso para o centro da jaula.</summary>
+    public void PinPrisonerServer()
+    {
+        if (!IsServer || prisonerObject == null || !prisonerObject.IsSpawned)
+            return;
+
+        Vector3 pinPosition = ResolvePinPosition();
+
+        if (prisonerObject.TryGetComponent(out PlayerController prisonerController))
+            prisonerController.Teleport(pinPosition, prisonerObject.transform.rotation);
+        else
+            prisonerObject.transform.position = pinPosition;
+    }
+
     public void AssignGuard(Enemy guard)
     {
         if (!IsServer)
@@ -53,6 +70,28 @@ public class PrisonCage : NetworkBehaviour, IHoldInteractable
             return;
 
         assignedGuard = null;
+    }
+
+    private void Update()
+    {
+        if (!IsServer || isReleased || prisonerObject == null || !prisonerObject.IsSpawned)
+            return;
+
+        Vector3 pinPosition = ResolvePinPosition();
+        Vector3 delta = prisonerObject.transform.position - pinPosition;
+        delta.y = 0f;
+        if (delta.sqrMagnitude <= resnapDistance * resnapDistance)
+            return;
+
+        PinPrisonerServer();
+    }
+
+    private Vector3 ResolvePinPosition()
+    {
+        Vector3 pinPosition = transform.position;
+        if (prisonerObject != null)
+            pinPosition.y = prisonerObject.transform.position.y;
+        return pinPosition;
     }
 
     public bool TryBuildPatrolPath(float radius, float sampleRadius)

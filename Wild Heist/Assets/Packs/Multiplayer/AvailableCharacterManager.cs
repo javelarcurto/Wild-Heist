@@ -253,6 +253,9 @@ public class AvailableCharacterManager : NetworkBehaviour
         if (newCharacterObj == null || !newCharacterObj.IsSpawned)
             return;
 
+        if (newCharacterObj.TryGetComponent(out PlayerController targetController) && targetController.IsImprisoned)
+            return;
+
         ExecuteCharacterSwitchServer(senderClientId, senderData, currentCharacterId, targetCharacterId, oldCharacterObj, newCharacterObj);
     }
 
@@ -324,6 +327,34 @@ public class AvailableCharacterManager : NetworkBehaviour
 
     #endregion
     #region Helpers
+
+    /// <summary>Server: true se os quatro corpos (0..3) estão spawnados e IsImprisoned.</summary>
+    public bool AreAllCharactersImprisoned()
+    {
+        for (int characterId = 0; characterId < characterObjects.Length; characterId++)
+        {
+            NetworkObject netObj = characterObjects[characterId];
+            if (netObj == null || !netObj.IsSpawned)
+                return false;
+
+            if (!netObj.TryGetComponent(out PlayerController playerController) || !playerController.IsImprisoned)
+                return false;
+        }
+
+        return true;
+    }
+
+    public bool IsCharacterImprisoned(int characterId)
+    {
+        if (characterId < 0 || characterId >= characterObjects.Length)
+            return false;
+
+        NetworkObject netObj = characterObjects[characterId];
+        if (netObj == null || !netObj.IsSpawned)
+            return false;
+
+        return netObj.TryGetComponent(out PlayerController playerController) && playerController.IsImprisoned;
+    }
 
     public bool IsCharacterAvailable(int characterId, ulong localClientId)
     {

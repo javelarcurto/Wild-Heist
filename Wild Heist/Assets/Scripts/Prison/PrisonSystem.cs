@@ -103,6 +103,7 @@ public class PrisonSystem : NetworkBehaviour
 
         DetachGuardFromCurrentPost(guard);
         cage.InitializeServer(playerObject, guard);
+        cage.PinPrisonerServer();
 
         bool hasPost = cage.TryBuildPatrolPath(patrolRadius, NavMeshSampleRadius);
         if (!hasPost)
@@ -111,11 +112,13 @@ public class PrisonSystem : NetworkBehaviour
             cage.DetachGuard();
             ClearGuardPost(guard);
             guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
+            TryTriggerDefeatIfAllImprisoned();
             return true;
         }
 
         AssignGuardPost(guard, cage);
         guard.ChangeState(EnemyState.CagePatrol);
+        TryTriggerDefeatIfAllImprisoned();
         return true;
     }
 
@@ -154,5 +157,25 @@ public class PrisonSystem : NetworkBehaviour
             return;
 
         cage.ReleaseServer();
+    }
+
+    private void TryTriggerDefeatIfAllImprisoned()
+    {
+        if (AvailableCharacterManager.Instance == null)
+        {
+            Debug.LogError($"[{nameof(PrisonSystem)}] Cannot check all-characters defeat: no {nameof(AvailableCharacterManager)} in the scene.");
+            return;
+        }
+
+        if (!AvailableCharacterManager.Instance.AreAllCharactersImprisoned())
+            return;
+
+        if (NpcDefeatTransition.Instance == null)
+        {
+            Debug.LogError($"[{nameof(PrisonSystem)}] All characters are imprisoned but no {nameof(NpcDefeatTransition)} is in the scene. Add one and assign LobbyData.");
+            return;
+        }
+
+        NpcDefeatTransition.Instance.TriggerDefeat("all characters imprisoned");
     }
 }
