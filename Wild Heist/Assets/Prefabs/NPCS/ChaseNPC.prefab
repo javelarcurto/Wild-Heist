@@ -264,7 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3247759231
+  GlobalObjectIdHash: 1787297152
   InScenePlacedSourceGlobalObjectIdHash: 516214211
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -402,8 +402,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetection
   detectionShape: 0
-  detectionRadius: 6
-  viewAngleDegrees: 75
+  detectionRadius: 10
+  viewAngleDegrees: 65
   obstacleMask:
     serializedVersion: 2
     m_Bits: 128
@@ -478,8 +478,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35a8cf1d8f247ab42ab75dc68e91d0bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
   info: {fileID: 11400000, guid: f5eb579ea28ee014d8b4d187ac5e998a, type: 2}
+  turnSpeed: 360
+  maxTalkDistance: 5
+  maxTalkDuration: 60
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
