@@ -26,7 +26,11 @@ public class KnockedOutStateHandler : IEnemyStateHandler
         if (remainingDuration <= 0f)
         {
             enemy.TriggerRecoverAnimation();
-            enemy.ChangeState(EnemyState.Patrol);
+
+            if (enemy.HasAssignedPost)
+                enemy.ChangeState(EnemyState.CagePatrol);
+            else
+                enemy.ChangeState(EnemyState.Patrol);
         }
     }
 

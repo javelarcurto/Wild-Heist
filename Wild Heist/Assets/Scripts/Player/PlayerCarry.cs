@@ -112,11 +112,19 @@ public class PlayerCarry : NetworkBehaviour
     private void RequestDropServerRpc(ServerRpcParams rpcParams = default)
     {
         if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
-        if (!IsCarrying()) return;
+        ForceDropServer();
+    }
+
+    /// <summary>Server: solta o item carregado sem RPC do dono (ex.: captura pelo guarda).</summary>
+    public void ForceDropServer()
+    {
+        if (!IsServer || !IsCarrying())
+            return;
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carriedNetworkObjectId.Value, out var targetNetObj))
         {
-            carriedNetworkObjectId.Value = 0; return;
+            carriedNetworkObjectId.Value = 0;
+            return;
         }
 
         if (targetNetObj.TryGetComponent<Carryable>(out var carryable))

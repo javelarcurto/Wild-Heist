@@ -6,5 +6,6 @@ public enum SuspiciousAction : byte
     Climbing = 1 << 1,
     Lockpicking = 1 << 2,
     Carrying = 1 << 3,
-    Trespassing = 1 << 4
+    Trespassing = 1 << 4,
+    Freeing = 1 << 5
 }

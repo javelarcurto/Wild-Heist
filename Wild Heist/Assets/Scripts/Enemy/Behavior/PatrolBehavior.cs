@@ -22,8 +22,13 @@ public class PatrolBehavior : MonoBehaviour
     private bool waiting;
     private bool isPatrolling;
     private bool hasStartedPatrol;
+    private PatrolPath originalPath;
+    private int originalIndex;
+    private int originalDirection = 1;
+    private bool hasTemporaryPath;
 
     public PatrolMode Mode => patrolMode;
+    public bool HasTemporaryPath => hasTemporaryPath;
 
     private void Awake()
     {
@@ -118,6 +123,60 @@ public class PatrolBehavior : MonoBehaviour
 
     public void StopPatrol()
     {
+        isPatrolling = false;
+    }
+
+    /// <summary>Server: troca a rota pela ronda temporária da jaula, preservando índice/direção da rota original.</summary>
+    public void BeginTemporaryPatrol(PatrolPath temporaryPath)
+    {
+        if (temporaryPath == null)
+        {
+            Debug.LogError($"[{nameof(PatrolBehavior)}] '{name}' BeginTemporaryPatrol called with a null path.");
+            return;
+        }
+
+        if (!hasTemporaryPath)
+        {
+            originalPath = patrolPath;
+            originalIndex = currentIndex;
+            originalDirection = travelDirection;
+            hasTemporaryPath = true;
+        }
+
+        patrolPath = temporaryPath;
+        temporaryPath.CollectChildWaypoints();
+        CacheWaypointsFromPath();
+
+        if (!temporaryPath.TryValidate(out string errorMessage))
+        {
+            Debug.LogError(errorMessage);
+            return;
+        }
+
+        isPatrolling = true;
+        hasStartedPatrol = true;
+        waiting = false;
+        currentIndex = 0;
+        travelDirection = 1;
+        MoveToCurrentWaypoint();
+
+        if (HasArrivedAtCurrentPositionTarget())
+            BeginWaitAtCurrentWaypoint();
+    }
+
+    /// <summary>Server: restaura a rota original salva em BeginTemporaryPatrol.</summary>
+    public void EndTemporaryPatrol()
+    {
+        if (!hasTemporaryPath)
+            return;
+
+        patrolPath = originalPath;
+        currentIndex = originalIndex;
+        travelDirection = originalDirection;
+        hasTemporaryPath = false;
+        originalPath = null;
+        CacheWaypointsFromPath();
+        waiting = false;
         isPatrolling = false;
     }
 

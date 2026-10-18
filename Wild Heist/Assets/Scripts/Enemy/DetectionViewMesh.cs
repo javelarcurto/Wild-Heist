@@ -205,7 +205,7 @@ public class DetectionViewMesh : MonoBehaviour
                 return disabledViewColor;
 
             EnemyState state = enemy.CurrentState;
-            if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm)
+            if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm || state == EnemyState.CagePatrol)
                 return alertViewColor;
 
             if (state == EnemyState.Investigate)

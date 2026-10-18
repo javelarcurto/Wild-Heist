@@ -150,7 +150,7 @@ public class PlayerDetection : MonoBehaviour
 
         if (client.PlayerObject.TryGetComponent<PlayerController>(out var playerController))
         {
-            if (playerController.isHidde)
+            if (playerController.isHidde || playerController.IsImprisoned)
                 return false;
         }
 

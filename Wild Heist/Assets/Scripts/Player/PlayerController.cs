@@ -67,9 +67,14 @@ public class PlayerController : NetworkBehaviour
     private PlayerNameController nameController;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
+    private readonly NetworkVariable<bool> isImprisoned = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
 
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
+    public bool IsImprisoned => isImprisoned.Value;
     public bool IsGrounded => isGrounded;
     public bool IsHidden => isHidden;
     public PlayerMoveMode CurrentMoveMode => currentMoveMode;
@@ -139,6 +144,37 @@ public class PlayerController : NetworkBehaviour
 
         if (cameraTarget == null)
             cameraTarget = transform;
+
+        isImprisoned.OnValueChanged += HandleImprisonedChanged;
+        if (isImprisoned.Value)
+            HandleImprisonedChanged(false, true);
+    }
+
+    /// <summary>Server: prende ou libera o jogador (incapacitado, sem SetInputBlocked).</summary>
+    public void SetImprisonedServer(bool imprisoned)
+    {
+        if (!IsServer)
+            return;
+
+        isImprisoned.Value = imprisoned;
+    }
+
+    private void HandleImprisonedChanged(bool previous, bool current)
+    {
+        if (!current || !IsLocallyControlled)
+            return;
+
+        if (movementOverride is PlayerClimb climb && climb.IsClimbing)
+            climb.ExitClimb();
+
+        if (TryGetComponent(out PlayerInteraction interaction))
+            interaction.CancelHoldFromExternal();
+
+        if (playerStamina != null)
+            playerStamina.SetSprinting(false);
+
+        if (playerRigidbody != null && !playerRigidbody.isKinematic)
+            playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
     }
 
     public void SetControllingClientServer(ulong clientId)
@@ -204,6 +240,19 @@ public class PlayerController : NetworkBehaviour
     {
         if (!IsLocallyControlled)
             return;
+
+        if (isImprisoned.Value)
+        {
+            currentMoveMode = PlayerMoveMode.Idle;
+
+            if (playerStamina != null)
+                playerStamina.SetSprinting(false);
+
+            if (playerRigidbody != null && !playerRigidbody.isKinematic)
+                playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
+
+            return;
+        }
 
         float cameraYaw = (mainCameraTransform != null) ? mainCameraTransform.eulerAngles.y : transform.eulerAngles.y;
 
@@ -393,7 +442,10 @@ public class PlayerController : NetworkBehaviour
     }
     private void HandleHideToggle()
     {
-        if(hidePlayer == true)
+        if (isImprisoned.Value)
+            return;
+
+        if (hidePlayer == true)
         {
             if (inputHandler != null && inputHandler.ConsumeHide())
             {
@@ -407,7 +459,6 @@ public class PlayerController : NetworkBehaviour
                 }
             }
         }
-
     }
 
      private void SetHideState(bool hide)
@@ -541,6 +592,8 @@ public class PlayerController : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        isImprisoned.OnValueChanged -= HandleImprisonedChanged;
+
         if (playerStamina != null)
             playerStamina.SetSprinting(false);
 
