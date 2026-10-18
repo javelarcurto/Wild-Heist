@@ -6,11 +6,11 @@ public class Interactable : MonoBehaviour, IInteractable
     #region Settings & Events
 
     [Header("Settings")]
-    [SerializeField] private string promptMessage = "Pegar Caixa";
+    [SerializeField] protected string promptMessage = "Pegar Caixa";
     [SerializeField] private bool isInteractable = true;
 
     [Header("Events")]
-    [SerializeField] private UnityEvent<GameObject> onInteracted;
+    [SerializeField] protected UnityEvent<GameObject> onInteracted;
 
     public string PromptMessage
     {
