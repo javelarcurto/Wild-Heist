@@ -13,6 +13,15 @@ public class ChaseStateHandler : IEnemyStateHandler
 
         if (context is ulong clientId)
         {
+            if (enemy.HasAssignedPost && PrisonSystem.Instance != null)
+            {
+                enemy.Chase.StartChase(
+                    clientId,
+                    enemy.AssignedPost.transform.position,
+                    PrisonSystem.Instance.LeashDistance);
+                return;
+            }
+
             enemy.Chase.StartChase(clientId);
             return;
         }
@@ -35,10 +44,13 @@ public class ChaseStateHandler : IEnemyStateHandler
         switch (result)
         {
             case ChaseTickResult.LostTarget:
-                enemy.ChangeState(EnemyState.Patrol);
+                if (enemy.HasAssignedPost)
+                    enemy.ChangeState(EnemyState.CagePatrol);
+                else
+                    enemy.ChangeState(EnemyState.Patrol);
                 break;
             case ChaseTickResult.Caught:
-                RequestDefeatTransition(enemy);
+                RequestImprison(enemy);
                 break;
             case ChaseTickResult.Continue:
                 break;
@@ -50,14 +62,17 @@ public class ChaseStateHandler : IEnemyStateHandler
         enemy.Chase?.StopChase();
     }
 
-    private static void RequestDefeatTransition(Enemy enemy)
+    private static void RequestImprison(Enemy enemy)
     {
-        if (NpcDefeatTransition.Instance == null)
+        if (PrisonSystem.Instance == null)
         {
-            Debug.LogError($"[{nameof(ChaseStateHandler)}] '{enemy.name}' caught a player but no {nameof(NpcDefeatTransition)} is in the scene. Add one and assign LobbyData.");
+            Debug.LogError($"[{nameof(ChaseStateHandler)}] '{enemy.name}' caught a player but no {nameof(PrisonSystem)} is in the scene. Add one and assign the cage prefab.");
+            enemy.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
             return;
         }
 
-        NpcDefeatTransition.Instance.TriggerDefeat($"caught by '{enemy.name}'");
+        ulong targetClientId = enemy.Chase.TargetClientId;
+        if (!PrisonSystem.Instance.Imprison(enemy, targetClientId))
+            enemy.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
     }
 }

@@ -292,6 +292,13 @@ public class CharacterSelectionUI : MonoBehaviour
             }
         }
 
+        if (AvailableCharacterManager.Instance != null &&
+            AvailableCharacterManager.Instance.IsCharacterImprisoned(targetCharacterId))
+        {
+            ShowFeedback("Character is imprisoned!");
+            return;
+        }
+
         if (AvailableCharacterManager.Instance != null)
             AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId);
 

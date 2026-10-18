@@ -111,7 +111,7 @@ public class PlayerInteraction : NetworkBehaviour
         if (playerController == null || !playerController.IsLocallyControlled)
             return;
 
-        if (playerController.IsInputBlocked)
+        if (playerController.IsInputBlocked || playerController.IsImprisoned)
         {
             if (isHoldingInteract)
                 CancelHold();
@@ -213,7 +213,7 @@ public class PlayerInteraction : NetworkBehaviour
         if (playerController == null)
             playerController = GetComponent<PlayerController>();
 
-        if (playerController == null || !playerController.IsLocallyControlled || playerController.IsInputBlocked)
+        if (playerController == null || !playerController.IsLocallyControlled || playerController.IsInputBlocked || playerController.IsImprisoned)
             return;
 
         InteractPressed();
@@ -260,6 +260,11 @@ public class PlayerInteraction : NetworkBehaviour
     {
         if (isHoldingInteract)
             CancelHold();
+    }
+
+    public void CancelHoldFromExternal()
+    {
+        CancelHold();
     }
 
     private void CancelHold()

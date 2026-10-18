@@ -36,6 +36,6 @@ public class SuspiciousInteraction : NetworkBehaviour
         holdInteractable = GetComponent<IHoldInteractable>();
 
         if (action == SuspiciousAction.None)
-            Debug.LogError($"[{nameof(SuspiciousInteraction)}] '{name}' has Action = None. Pick Hacking or Lockpicking.");
+            Debug.LogError($"[{nameof(SuspiciousInteraction)}] '{name}' has Action = None. Pick Hacking, Lockpicking, or Freeing.");
     }
 }

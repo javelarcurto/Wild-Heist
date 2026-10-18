@@ -15,14 +15,18 @@ public class PlayerInputHandler : MonoBehaviour
     private bool jumpRequested;
     private bool isInputBlocked;
 
-    public Vector2 MoveInput => isInputBlocked ? Vector2.zero : moveInput;
-    public bool IsSprinting => !isInputBlocked && isSprinting;
-    public bool IsSneak => !isInputBlocked && isSneak;
+    public Vector2 MoveInput => isInputBlocked || IsPlayerImprisoned ? Vector2.zero : moveInput;
+    public bool IsSprinting => !isInputBlocked && !IsPlayerImprisoned && isSprinting;
+    public bool IsSneak => !isInputBlocked && !IsPlayerImprisoned && isSneak;
     public bool IsInputBlocked => isInputBlocked;
-    public bool IsHide => !isInputBlocked && isHide;
+    public bool IsHide => !isInputBlocked && !IsPlayerImprisoned && isHide;
 
     private PlayerInventory playerInventory;
     private PlayerCarry playerCarry;
+    private PlayerController playerController;
+
+    private bool IsPlayerImprisoned =>
+        playerController != null && playerController.IsImprisoned;
 
     #endregion
     #region Public API
@@ -55,6 +59,9 @@ public class PlayerInputHandler : MonoBehaviour
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
 
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
         inputActions.Enable();
     }
 
@@ -86,7 +93,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void Update()
     {
-        if (isInputBlocked) return;
+        if (isInputBlocked || IsPlayerImprisoned)
+            return;
 
         if (Keyboard.current != null)
         {
@@ -153,7 +161,7 @@ public class PlayerInputHandler : MonoBehaviour
     }
     public bool ConsumeJump()
     {
-        if (isInputBlocked || !jumpRequested)
+        if (isInputBlocked || IsPlayerImprisoned || !jumpRequested)
             return false;
 
         jumpRequested = false;

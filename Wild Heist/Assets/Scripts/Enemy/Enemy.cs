@@ -43,6 +43,7 @@ public class Enemy : NetworkBehaviour
 
     private float lastKnockoutEndTime = -100f;
     private PlayerSuspicion reactionTarget;
+    private PrisonCage assignedPost;
 
     public EnemyKind Kind => kind;
     public bool IsDisabled => isDisabled.Value;
@@ -59,6 +60,8 @@ public class Enemy : NetworkBehaviour
     public float DefaultKnockoutDuration => defaultKnockoutDuration;
     public float SlipCooldown => slipCooldown;
     public bool CanSlip => !isDisabled.Value && replicatedState.Value != EnemyState.KnockedOut && Time.time >= lastKnockoutEndTime + slipCooldown;
+    public PrisonCage AssignedPost => assignedPost;
+    public bool HasAssignedPost => assignedPost != null;
 
     /// <summary>Todos os peers: estado replicado mudou (anterior, novo).</summary>
     public event System.Action<EnemyState, EnemyState> OnStateChanged;
@@ -95,6 +98,34 @@ public class Enemy : NetworkBehaviour
             stateHandlers[EnemyState.Talk] = new TalkStateHandler();
 
         stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
+        stateHandlers[EnemyState.CagePatrol] = new CagePatrolStateHandler();
+    }
+
+    public void SetAssignedPost(PrisonCage cage)
+    {
+        assignedPost = cage;
+    }
+
+    public void ClearAssignedPost()
+    {
+        assignedPost = null;
+        patrol?.EndTemporaryPatrol();
+    }
+
+    /// <summary>Server: jaula liberada ou destruída — volta à rota original se este posto ainda era o dele.</summary>
+    public void ReturnFromPrisonPost(PrisonCage cage)
+    {
+        if (!IsServer)
+            return;
+
+        if (assignedPost != null && assignedPost != cage)
+            return;
+
+        assignedPost = null;
+        patrol?.EndTemporaryPatrol();
+
+        if (replicatedState.Value == EnemyState.CagePatrol || replicatedState.Value == EnemyState.Chase)
+            ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
     }
 
     public bool Slip(float duration = 0f)
@@ -166,6 +197,15 @@ public class Enemy : NetworkBehaviour
             currentHandler?.Exit(this);
             currentHandler = null;
             ReleaseReactionTarget();
+
+            if (assignedPost != null)
+            {
+                PrisonCage post = assignedPost;
+                assignedPost = null;
+                post.DetachGuard();
+                patrol.EndTemporaryPatrol();
+            }
+
             patrol.StopPatrol();
             chase?.StopChase();
             investigate?.Stop();

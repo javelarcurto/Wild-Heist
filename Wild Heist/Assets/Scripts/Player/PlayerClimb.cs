@@ -76,7 +76,7 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
 
     private void OnClimbPerformed(InputAction.CallbackContext context)
     {
-        if (playerController != null && playerController.IsInputBlocked)
+        if (playerController != null && (playerController.IsInputBlocked || playerController.IsImprisoned))
             return;
 
         isClimbHeld = true;
@@ -92,7 +92,7 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
         if (playerController == null || !playerController.IsLocallyControlled)
             return;
 
-        if (playerController.IsInputBlocked)
+        if (playerController.IsInputBlocked || playerController.IsImprisoned)
         {
             if (IsClimbing)
                 ExitClimb();
