@@ -158,7 +158,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9190744553683913316}
   serializedVersion: 5
-  m_Mass: 1
+  m_Mass: 5000
   m_LinearDamping: 0.5
   m_AngularDamping: 0.5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -304,7 +304,7 @@ MonoBehaviour:
   objectMass: 50
   canBePushed: 1
   canBeCarried: 1
-  weightObject: 0
+  weightObject: 5
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
