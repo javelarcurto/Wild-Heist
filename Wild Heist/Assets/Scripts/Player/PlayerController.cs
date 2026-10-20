@@ -27,6 +27,7 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 7f;
+    [SerializeField, Range(1f, 3f)] private float jumpReleaseVelocityMultiplier = 1f;
     [SerializeField] private float groundCheckDistance = 0.15f;
     [SerializeField] private float groundCheckRadius = 0.25f;
 
@@ -311,6 +312,7 @@ public class PlayerController : NetworkBehaviour
 
         CheckGrounded();
         HandleJump();
+        ApplyJumpReleaseCut();
         HandleMovement(cameraYaw);
         HandleRotation(cameraYaw);
         ClampUnintendedUpwardVelocity();
@@ -528,15 +530,35 @@ public class PlayerController : NetworkBehaviour
     }
     private void HandleJump()
     {
-        if (inputHandler == null || !inputHandler.ConsumeJump() || isInputBlocked) return;
+        if (inputHandler == null || isInputBlocked || !inputHandler.ConsumeJump()) return;
         if (movementOverride != null && !movementOverride.CanJump) return;
         if (!isGrounded) return;
 
         lastJumpTime = Time.time;
 
         if (playerRigidbody != null)
-            playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
-            animator.SetTrigger("Jump");
+        {
+            playerRigidbody.linearVelocity = new Vector3(
+                playerRigidbody.linearVelocity.x,
+                jumpForce,
+                playerRigidbody.linearVelocity.z);
+            if (animator != null)
+                animator.SetTrigger("Jump");
+        }
+
+    }
+
+    private void ApplyJumpReleaseCut()
+    {
+        if (isGrounded || playerRigidbody == null)
+            return;
+
+        if (inputHandler != null && Time.time < lastJumpTime + 0.5f && !inputHandler.IsHoldingJump)
+        {
+            Vector3 velocity = playerRigidbody.linearVelocity;
+            velocity.y += Physics.gravity.y * jumpReleaseVelocityMultiplier * Time.fixedDeltaTime;
+            playerRigidbody.linearVelocity = velocity;
+        }
     }
 
     private void ClampUnintendedUpwardVelocity()
@@ -568,8 +590,11 @@ public class PlayerController : NetworkBehaviour
         }
 
         if (!wasGrounded)
+        {
+            if (animator != null)
+                animator.SetTrigger("Landing");
             OnLanded?.Invoke(airborneTime);
-
+        }
         airborneTime = 0f;
     }
 

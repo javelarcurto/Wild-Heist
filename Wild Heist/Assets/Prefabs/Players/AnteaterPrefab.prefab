@@ -481,6 +481,7 @@ MonoBehaviour:
   sprintSpeed: 20
   sneakSpeed: 5
   jumpForce: 7
+  jumpReleaseVelocityMultiplier: 2
   groundCheckDistance: 0.15
   groundCheckRadius: 0.25
   groundLayerMask:

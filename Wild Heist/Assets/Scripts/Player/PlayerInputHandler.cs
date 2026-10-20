@@ -12,6 +12,7 @@ public class PlayerInputHandler : MonoBehaviour
     private bool isSprinting;
     private bool isSneak;
     private bool isHide;
+    private bool isHoldingJump;
     private bool jumpRequested;
     private bool isInputBlocked;
 
@@ -20,6 +21,7 @@ public class PlayerInputHandler : MonoBehaviour
     public bool IsSneak => !isInputBlocked && !IsPlayerImprisoned && isSneak;
     public bool IsInputBlocked => isInputBlocked;
     public bool IsHide => !isInputBlocked && !IsPlayerImprisoned && isHide;
+    public bool IsHoldingJump => !isInputBlocked && !IsPlayerImprisoned && isHoldingJump;
 
     private PlayerInventory playerInventory;
     private PlayerCarry playerCarry;
@@ -52,6 +54,7 @@ public class PlayerInputHandler : MonoBehaviour
 
 
         inputActions.Player.Jump.performed += OnJumpPerformed;
+        inputActions.Player.Jump.canceled += OnJumpCanceled;
 
         if (playerInventory == null)
             playerInventory = GetComponent<PlayerInventory>();
@@ -82,6 +85,7 @@ public class PlayerInputHandler : MonoBehaviour
             inputActions.Player.Hide.canceled -= OnHideCanceled;
 
             inputActions.Player.Jump.performed -= OnJumpPerformed;
+            inputActions.Player.Jump.canceled -= OnJumpCanceled;
 
             inputActions.Disable();
             inputActions.Dispose();
@@ -208,6 +212,11 @@ public class PlayerInputHandler : MonoBehaviour
     {
         if (isInputBlocked) return;
         jumpRequested = true;
+        isHoldingJump = true;
+    }
+    private void OnJumpCanceled(InputAction.CallbackContext context)
+    {
+        isHoldingJump = false;
     }
 
     private void OnHidePerformed(InputAction.CallbackContext context)
