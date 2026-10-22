@@ -14,6 +14,7 @@ public sealed class PauseMenuController : MonoBehaviour
     [Header("Panels")]
     [SerializeField] private GameObject pauseMenuPanel;
     [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private GameObject leaveConfirmPanel;
 
     [Header("Juice")]
     [SerializeField] private CanvasGroup pauseCanvasGroup;
@@ -57,8 +58,8 @@ public sealed class PauseMenuController : MonoBehaviour
 
         if (!escapePressed && !gamepadStartPressed) return;
 
-        // Nas configuracoes o B / Esc volta pro pause pelo MenuPanelNavigation (e cancela rebind)
-        if (IsSettingsOpen()) return;
+        // Nas configuracoes e na confirmacao o B / Esc volta pro pause pelo MenuPanelNavigation
+        if (IsOpen(settingsPanel) || IsOpen(leaveConfirmPanel)) return;
         if (!isPaused && IsAnotherUIOpen()) return;
 
         if (isPaused)
@@ -105,6 +106,7 @@ public sealed class PauseMenuController : MonoBehaviour
     public void ShowPauseMenu()
     {
         SetActive(settingsPanel, false);
+        SetActive(leaveConfirmPanel, false);
         SetActive(pauseMenuPanel, true);
         PlayOpenAnimation();
     }
@@ -113,6 +115,12 @@ public sealed class PauseMenuController : MonoBehaviour
     {
         SetActive(pauseMenuPanel, false);
         SetActive(settingsPanel, true);
+    }
+
+    public void ShowLeaveConfirm()
+    {
+        SetActive(pauseMenuPanel, false);
+        SetActive(leaveConfirmPanel, true);
     }
 
     #endregion
@@ -200,6 +208,7 @@ public sealed class PauseMenuController : MonoBehaviour
 
         SetActive(pauseMenuPanel, false);
         SetActive(settingsPanel, false);
+        SetActive(leaveConfirmPanel, false);
     }
 
     private void EnsureMenuClosed()
@@ -218,9 +227,9 @@ public sealed class PauseMenuController : MonoBehaviour
         EnableCameraLook();
     }
 
-    private bool IsSettingsOpen()
+    private static bool IsOpen(GameObject panel)
     {
-        return settingsPanel != null && settingsPanel.activeInHierarchy;
+        return panel != null && panel.activeInHierarchy;
     }
 
     private static void SetActive(GameObject target, bool active)
