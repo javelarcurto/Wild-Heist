@@ -176,6 +176,7 @@ public class DialogueUI : MonoBehaviour
             return;
 
         inputActions = new PlayerInputActions();
+        PlayerInputBindings.Register(inputActions);
         inputActions.Player.Interact.performed += HandleInteractPerformed;
         inputActions.Player.Interact.Enable();
     }

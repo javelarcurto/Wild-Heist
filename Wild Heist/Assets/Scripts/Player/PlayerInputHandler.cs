@@ -39,6 +39,7 @@ public class PlayerInputHandler : MonoBehaviour
             return;
 
         inputActions = new PlayerInputActions();
+        PlayerInputBindings.Register(inputActions);
 
         inputActions.Player.Move.performed += OnMovePerformed;
         inputActions.Player.Move.canceled += OnMoveCanceled;
