@@ -24,6 +24,11 @@ public class InteractionUI : MonoBehaviour
     private PlayerCarry localPlayerCarry;
     private bool isInitialized = false;
 
+    private int keyLabelsVersion = -1;
+    private string storeOrDropPrompt;
+    private string dropPrompt;
+    private string interactKeys;
+
     #endregion
     #region Lifecycle
 
@@ -252,6 +257,27 @@ public class InteractionUI : MonoBehaviour
     #endregion
     #region Visual State Updates
 
+    // Monta os textos com os atalhos atuais (podem ter sido trocados na tela de controles)
+    private void RefreshKeyLabels()
+    {
+        if (keyLabelsVersion == PlayerInputBindings.Version && interactKeys != null)
+            return;
+
+        keyLabelsVersion = PlayerInputBindings.Version;
+        PlayerInputActions.PlayerActions actions = PlayerInputBindings.Editable.Player;
+
+        string dropKey = PlayerInputBindings.GetDisplayString(actions.Drop, PlayerInputBindings.KeyboardGroup);
+        string dropButton = PlayerInputBindings.GetDisplayString(actions.Drop, PlayerInputBindings.GamepadGroup);
+        string slotKeys = string.Join(", ",
+            PlayerInputBindings.GetDisplayString(actions.InventorySlot1, PlayerInputBindings.KeyboardGroup),
+            PlayerInputBindings.GetDisplayString(actions.InventorySlot2, PlayerInputBindings.KeyboardGroup),
+            PlayerInputBindings.GetDisplayString(actions.InventorySlot3, PlayerInputBindings.KeyboardGroup));
+
+        interactKeys = $"{PlayerInputBindings.GetDisplayString(actions.Interact, PlayerInputBindings.KeyboardGroup)} / {PlayerInputBindings.GetDisplayString(actions.Interact, PlayerInputBindings.GamepadGroup)}";
+        storeOrDropPrompt = $"<color=#FFFF00>[{dropKey}]</color> Drop  |  <color=#FFFF00>[{slotKeys}]</color> Store in Slot";
+        dropPrompt = $"<color=#FFFF00>[{dropKey} / {dropButton}]</color> Drop";
+    }
+
     private void UpdateVisualState(IInteractable interactable, bool isCarrying, bool isHolding, float holdProgress)
     {
         if (crosshairDot != null)
@@ -264,15 +290,17 @@ public class InteractionUI : MonoBehaviour
 
         if (promptText != null)
         {
+            RefreshKeyLabels();
+
             if (isCarrying)
             {
                 Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
                 
                 if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
-                    promptText.text = "<color=#FFFF00>[Q]</color> Drop  |  <color=#FFFF00>[1, 2, 3]</color> Store in Slot";
+                    promptText.text = storeOrDropPrompt;
 
                 else
-                    promptText.text = "<color=#FFFF00>[Q / X]</color> Drop";
+                    promptText.text = dropPrompt;
                 
                 promptText.gameObject.SetActive(true);
             }
@@ -282,10 +310,10 @@ public class InteractionUI : MonoBehaviour
                 if (!string.IsNullOrEmpty(prompt))
                 {
                     if (interactable is IHoldInteractable)
-                        promptText.text = $"<color=#FFFF00>[Hold E / X]</color> {prompt}";
+                        promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {prompt}";
 
                     else
-                        promptText.text = $"<color=#FFFF00>[E / X]</color> {prompt}";
+                        promptText.text = $"<color=#FFFF00>[{interactKeys}]</color> {prompt}";
 
                     promptText.gameObject.SetActive(true);
                 }
