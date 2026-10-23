@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "NewLootTable", menuName = "Scriptables/Loot/Loot Table")]
 public class LootTableData : ScriptableObject
@@ -9,7 +10,7 @@ public class LootTableData : ScriptableObject
     public struct LootTableEntry
     {
         public TreasureItemData itemData;
-        [Range(0f, 100f)] public float weight;
+        [Range(0f, 100f)] public float dropChance;
     }
 
     [SerializeField] private List<LootTableEntry> entries = new List<LootTableEntry>();
@@ -24,8 +25,8 @@ public class LootTableData : ScriptableObject
         float totalWeight = 0f;
         for (int i = 0; i < entries.Count; i++)
         {
-            if (entries[i].itemData != null && entries[i].weight > 0f)
-                totalWeight += entries[i].weight;
+            if (entries[i].itemData != null && entries[i].dropChance > 0f)
+                totalWeight += entries[i].dropChance;
         }
 
         if (totalWeight <= 0f)
@@ -43,10 +44,10 @@ public class LootTableData : ScriptableObject
 
         for (int i = 0; i < entries.Count; i++)
         {
-            if (entries[i].itemData == null || entries[i].weight <= 0f)
+            if (entries[i].itemData == null || entries[i].dropChance <= 0f)
                 continue;
 
-            cumulative += entries[i].weight;
+            cumulative += entries[i].dropChance;
             if (randomWeight <= cumulative)
                 return entries[i].itemData;
         }

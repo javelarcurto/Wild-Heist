@@ -1,3 +1,4 @@
+using UnityEngine.Serialization;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -23,9 +24,8 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private bool canBePushed = true;
     [SerializeField] private bool canBeCarried = true;
 
-    [Header("Weight Properties")]
-    [Range(0f,5f)]
-    [SerializeField] private int weightObject; 
+    [Header("Pickup Capacity Requirement")]
+    [SerializeField, Range(0f,5f)] private int pickupWeightRequirement; 
 
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;
@@ -49,14 +49,15 @@ public class Carryable : NetworkBehaviour
     public float ObjectMass => objectMass;
     public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
     public bool IsSuspiciousToCarry => isSuspiciousToCarry;
-    public int WeightObject => weightObject; 
+    public int PickupWeightRequirement => pickupWeightRequirement;
 
     private PlayerCarry currentCarrier;
     private Coroutine safeDropCoroutine;
 
     #endregion
-
     #region Network Lifecycle
+
+    private TreasureItem cachedTreasureItem;
 
     private void Awake()
     {
@@ -65,12 +66,17 @@ public class Carryable : NetworkBehaviour
 
         if (objectCollider == null)
             objectCollider = GetComponent<Collider>();
+
+        cachedTreasureItem = GetComponent<TreasureItem>();
     }
 
     public float ResolveMass()
     {
-        if (TryGetComponent<TreasureItem>(out var treasureItem) && treasureItem.ItemData != null)
-            return Mathf.Max(treasureItem.ItemData.Weight, 0.1f);
+        if (cachedTreasureItem == null)
+            cachedTreasureItem = GetComponent<TreasureItem>();
+
+        if (cachedTreasureItem != null && cachedTreasureItem.ItemData != null)
+            return Mathf.Max(cachedTreasureItem.ItemData.Weight, 0.1f);
 
         return Mathf.Max(objectMass, 0.1f);
     }
@@ -106,7 +112,6 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
-
     #region Synchronization & Physics
 
     private void HandleCarrierChanged(ulong previousCarrierId, ulong newCarrierId)
@@ -165,7 +170,6 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
-
     #region Pickup & Drop Logic
 
     public bool Pickup(PlayerCarry carrier)
@@ -178,7 +182,7 @@ public class Carryable : NetworkBehaviour
 
         if (carrier.TryGetComponent<PlayerController>(out var playerController))
         {
-            if (weightObject > playerController.weightCarried)
+            if (pickupWeightRequirement > playerController.weightCarried)
             {
                 return false; 
             }
@@ -266,7 +270,6 @@ public class Carryable : NetworkBehaviour
     }
 
     #endregion
-
     #region Follow Carrier Transform
 
     private void LateUpdate()

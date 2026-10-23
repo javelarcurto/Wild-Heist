@@ -4660,9 +4660,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 380107052}
     m_Modifications:
+    - target: {fileID: 2302558533010788469, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2311393800658478274, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 2823120328101790036, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
       propertyPath: m_Name
       value: DialogueUI
+      objectReference: {fileID: 0}
+    - target: {fileID: 5784014125264616250, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7478586865440503075, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 2583691263
+      objectReference: {fileID: 0}
+    - target: {fileID: 7478586865440503075, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8562024124394625989, guid: 8de3a23e8271914478356fc01473bc1c, type: 3}
       propertyPath: m_Pivot.x
