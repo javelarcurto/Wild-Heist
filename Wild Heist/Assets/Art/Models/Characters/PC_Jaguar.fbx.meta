@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Body
+    second: {fileID: 2100000, guid: b9279c333d559c24b9b1419e5c67cb65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Clothes
+    second: {fileID: 2100000, guid: 0d44b9a0d6d875845959f14e229d188d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Head
+    second: {fileID: 2100000, guid: b818987ef3bc7c8418d303c5c02acd29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: uv_checker_material_uv_grid_4096x4096
     second: {fileID: 2100000, guid: b818987ef3bc7c8418d303c5c02acd29, type: 2}
   materials:
