@@ -100,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 977657024
+  GlobalObjectIdHash: 2247009852
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -212,9 +212,10 @@ MonoBehaviour:
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: 7209376790087082866}
   objectCollider: {fileID: 2653777842763800003}
-  objectMass: 1
+  objectMass: 10
   canBePushed: 1
   canBeCarried: 1
+  weightObject: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
@@ -336,7 +337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2384694380
+  GlobalObjectIdHash: 2834911832
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0

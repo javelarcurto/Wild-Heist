@@ -192,7 +192,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1303766023
+  GlobalObjectIdHash: 558300467
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -304,9 +304,10 @@ MonoBehaviour:
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: -5984412581028894863}
   objectCollider: {fileID: 3888803517479130303}
-  objectMass: 1
+  objectMass: 3
   canBePushed: 1
   canBeCarried: 1
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
@@ -323,5 +324,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItem
   ShowTopMostFoldoutHeaderGroup: 1
-  itemData: {fileID: 11400000, guid: 1942c429f87ae9f44b76f0b5e0bf02d5, type: 2}
+  itemData: {fileID: 11400000, guid: 2586793e49219d84e92fd98c8200fce8, type: 2}
   showValueInPrompt: 1

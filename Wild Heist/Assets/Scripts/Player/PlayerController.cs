@@ -31,6 +31,11 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float groundCheckDistance = 0.15f;
     [SerializeField] private float groundCheckRadius = 0.25f;
 
+    
+    [Header("Weight Settings")]
+    private float maxItemWeight = 10f;
+    private float minWeightSpeedMultiplier = 0.5f;
+
     [Header("Ground Layer")]
     [SerializeField] private LayerMask groundLayerMask;
 
@@ -44,11 +49,8 @@ public class PlayerController : NetworkBehaviour
 
     public bool hidePlayer ;
 
-    [Header("Weight Carried")]
-    [Range(0f,5f)]
-
-    public int weightCarried;
-
+    [Header("Character Carry Capacity")]
+    [Range(0f,5f)] public int weightCarried;
 
     [Header("Others")]
     private Rigidbody playerRigidbody;
@@ -66,6 +68,7 @@ public class PlayerController : NetworkBehaviour
     private PlayerInputHandler inputHandler;
     private PlayerStamina playerStamina;
     private PlayerNameController nameController;
+    private PlayerCarry playerCarry;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
     private readonly NetworkVariable<bool> isImprisoned = new(
@@ -113,6 +116,7 @@ public class PlayerController : NetworkBehaviour
         networkController = GetComponent<PlayerNetworkController>();
         inputHandler = GetComponent<PlayerInputHandler>();
         playerStamina = GetComponent<PlayerStamina>();
+        playerCarry = GetComponent<PlayerCarry>();
         nameController = GetComponent<PlayerNameController>();
 
         if (nameController == null)
@@ -333,6 +337,32 @@ public class PlayerController : NetworkBehaviour
         lastAppliedYaw = cameraYaw;
     }
 
+    public float GetCarriedItemWeight()
+    {
+        if (playerCarry == null)
+            playerCarry = GetComponent<PlayerCarry>();
+
+        if (playerCarry == null || !playerCarry.IsCarrying()) return 0f;
+
+        Carryable carried = playerCarry.GetCarriedObject();
+        if (carried == null) return 0f;
+
+        return carried.ResolveMass();
+    }
+
+    public float GetCarriedItemWeightModifier()
+    {
+        float itemWeight = GetCarriedItemWeight();
+        if (itemWeight <= 0f)
+            return 1f;
+
+        float normalizedWeight = Mathf.Clamp01(itemWeight / Mathf.Max(maxItemWeight, 0.001f));
+        return Mathf.Lerp(1f, minWeightSpeedMultiplier, normalizedWeight);
+    }
+
+    public float CurrentWeightModifier => GetCarriedItemWeightModifier();
+    public float CurrentCarriedWeight => GetCarriedItemWeight();
+
     private void HandleMovement(float cameraYaw)
     {
         currentMoveMode = PlayerMoveMode.Idle;
@@ -412,6 +442,9 @@ public class PlayerController : NetworkBehaviour
             if (isActuallySprinting)
                 playerStamina.ConsumeSprintStamina();
         }
+
+        float weightModifier = GetCarriedItemWeightModifier();
+        currentSpeed *= weightModifier;
 
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
