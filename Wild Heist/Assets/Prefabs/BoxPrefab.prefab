@@ -158,7 +158,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9190744553683913316}
   serializedVersion: 5
-  m_Mass: 5000
+  m_Mass: 1000
   m_LinearDamping: 0.5
   m_AngularDamping: 0.5
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -175,7 +175,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 0
+  m_Constraints: 122
   m_CollisionDetection: 0
 --- !u!114 &2420761290895552446
 MonoBehaviour:
@@ -301,10 +301,10 @@ MonoBehaviour:
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: 7584909351885567575}
   objectCollider: {fileID: 6584909351885567574}
-  objectMass: 50
+  objectMass: 1000
   canBePushed: 1
   canBeCarried: 1
-  weightObject: 5
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1

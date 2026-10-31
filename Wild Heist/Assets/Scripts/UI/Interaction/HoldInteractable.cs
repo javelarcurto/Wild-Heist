@@ -6,7 +6,7 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
 
     [Header("Hold Settings")]
     [SerializeField] private float holdDuration = 3f;
-    [SerializeField] private string promptMessage = "Activate";
+    [SerializeField] protected string promptMessage = "Activate";
     [SerializeField] private bool isInteractable = true;
 
     [Header("Events")]
