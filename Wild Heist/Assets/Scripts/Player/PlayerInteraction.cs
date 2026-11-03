@@ -73,6 +73,7 @@ public class PlayerInteraction : NetworkBehaviour
         if (inputActions == null)
         {
             inputActions = new PlayerInputActions();
+            PlayerInputBindings.Register(inputActions);
             inputActions.Player.Interact.performed += HandleInteractPerformed;
             inputActions.Player.Interact.canceled += HandleInteractCanceled;
             inputActions.Enable();

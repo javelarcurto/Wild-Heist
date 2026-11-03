@@ -39,6 +39,7 @@ public class PlayerInputHandler : MonoBehaviour
             return;
 
         inputActions = new PlayerInputActions();
+        PlayerInputBindings.Register(inputActions);
 
         inputActions.Player.Move.performed += OnMovePerformed;
         inputActions.Player.Move.canceled += OnMoveCanceled;
@@ -100,18 +101,18 @@ public class PlayerInputHandler : MonoBehaviour
         if (isInputBlocked || IsPlayerImprisoned)
             return;
 
-        if (Keyboard.current != null)
+        if (inputActions != null)
         {
-            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+            if (inputActions.Player.InventorySlot1.WasPressedThisFrame())
                 SelectInventorySlot(0);
 
-            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+            else if (inputActions.Player.InventorySlot2.WasPressedThisFrame())
                 SelectInventorySlot(1);
 
-            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+            else if (inputActions.Player.InventorySlot3.WasPressedThisFrame())
                 SelectInventorySlot(2);
 
-            else if (Keyboard.current.qKey.wasPressedThisFrame)
+            else if (inputActions.Player.Drop.WasPressedThisFrame())
                 DropItem();
         }
     }

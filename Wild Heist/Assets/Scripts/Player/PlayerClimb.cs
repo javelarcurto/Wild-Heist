@@ -53,6 +53,7 @@ public class PlayerClimb : MonoBehaviour, IPlayerMovementOverride
         if (inputActions == null)
         {
             inputActions = new PlayerInputActions();
+            PlayerInputBindings.Register(inputActions);
             inputActions.Player.Climb.performed += OnClimbPerformed;
             inputActions.Player.Climb.canceled += OnClimbCanceled;
             inputActions.Enable();

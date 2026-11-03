@@ -1,23 +1,33 @@
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
+/// <summary>
+/// Esc / Start abre o menu de pause. Como o jogo e coop, o tempo continua correndo:
+/// o pause so trava o input do jogador local e da acesso as configuracoes.
+/// Os botoes chamam os metodos publicos pelo Inspector.
+/// </summary>
 public sealed class PauseMenuController : MonoBehaviour
 {
     #region References & State
 
-    [Header("UI References")]
+    [Header("Panels")]
     [SerializeField] private GameObject pauseMenuPanel;
-    [SerializeField] private Button resumeButton;
-    [SerializeField] private Button quitButton;
+    [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private GameObject leaveConfirmPanel;
+
+    [Header("Juice")]
+    [SerializeField] private CanvasGroup pauseCanvasGroup;
+    [SerializeField] private RectTransform menuContent;
+    [SerializeField, Min(0.01f)] private float openDuration = 0.2f;
+    [SerializeField] private float slideDistance = 60f;
 
     [Header("Camera Control")]
     [SerializeField] private CinemachineInputAxisController lookInput;
 
     private bool isPaused;
-    private bool buttonsInitialized;
     private bool lookInputWasEnabled;
+    private float menuContentBaseX;
 
     public static bool IsPaused { get; private set; }
 
@@ -26,14 +36,14 @@ public sealed class PauseMenuController : MonoBehaviour
 
     private void Awake()
     {
-        BindButtons();
+        if (menuContent != null)
+            menuContentBaseX = menuContent.anchoredPosition.x;
+
         EnsureMenuClosed();
     }
 
     private void OnDestroy()
     {
-        UnbindButtons();
-
         if (IsPaused)
         {
             IsPaused = false;
@@ -47,6 +57,9 @@ public sealed class PauseMenuController : MonoBehaviour
         bool gamepadStartPressed = Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame;
 
         if (!escapePressed && !gamepadStartPressed) return;
+
+        // Nas configuracoes e na confirmacao o B / Esc volta pro pause pelo MenuPanelNavigation
+        if (IsOpen(settingsPanel) || IsOpen(leaveConfirmPanel)) return;
         if (!isPaused && IsAnotherUIOpen()) return;
 
         if (isPaused)
@@ -66,10 +79,7 @@ public sealed class PauseMenuController : MonoBehaviour
         isPaused = true;
         IsPaused = true;
 
-        if (pauseMenuPanel != null)
-            pauseMenuPanel.SetActive(true);
-
-        BindButtons();
+        ShowPauseMenu();
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
@@ -85,13 +95,32 @@ public sealed class PauseMenuController : MonoBehaviour
         isPaused = false;
         IsPaused = false;
 
-        if (pauseMenuPanel != null)
-            pauseMenuPanel.SetActive(false);
+        HidePanels();
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
 
         EnableCameraLook();
+    }
+
+    public void ShowPauseMenu()
+    {
+        SetActive(settingsPanel, false);
+        SetActive(leaveConfirmPanel, false);
+        SetActive(pauseMenuPanel, true);
+        PlayOpenAnimation();
+    }
+
+    public void ShowSettings()
+    {
+        SetActive(pauseMenuPanel, false);
+        SetActive(settingsPanel, true);
+    }
+
+    public void ShowLeaveConfirm()
+    {
+        SetActive(pauseMenuPanel, false);
+        SetActive(leaveConfirmPanel, true);
     }
 
     #endregion
@@ -128,8 +157,7 @@ public sealed class PauseMenuController : MonoBehaviour
         isPaused = false;
         IsPaused = false;
 
-        if (pauseMenuPanel != null)
-            pauseMenuPanel.SetActive(false);
+        HidePanels();
 
         EnableCameraLook();
 
@@ -146,36 +174,41 @@ public sealed class PauseMenuController : MonoBehaviour
     #endregion
     #region Helpers
 
-    private void BindButtons()
+    private void PlayOpenAnimation()
     {
-        if (buttonsInitialized)
-            return;
-
-        if (resumeButton != null)
+        if (pauseCanvasGroup != null)
         {
-            resumeButton.onClick.RemoveListener(Resume);
-            resumeButton.onClick.AddListener(Resume);
+            LeanTween.cancel(pauseCanvasGroup.gameObject);
+            pauseCanvasGroup.alpha = 0f;
+            LeanTween.alphaCanvas(pauseCanvasGroup, 1f, openDuration)
+                .setEase(LeanTweenType.easeOutQuad)
+                .setIgnoreTimeScale(true);
         }
 
-        if (quitButton != null)
+        if (menuContent != null)
         {
-            quitButton.onClick.RemoveListener(QuitToMainMenu);
-            quitButton.onClick.AddListener(QuitToMainMenu);
+            LeanTween.cancel(menuContent.gameObject);
+            menuContent.anchoredPosition = new Vector2(menuContentBaseX - slideDistance, menuContent.anchoredPosition.y);
+            LeanTween.moveX(menuContent, menuContentBaseX, openDuration * 1.5f)
+                .setEase(LeanTweenType.easeOutBack)
+                .setIgnoreTimeScale(true);
         }
-
-        if (resumeButton != null && quitButton != null)
-            buttonsInitialized = true;
     }
 
-    private void UnbindButtons()
+    private void HidePanels()
     {
-        if (resumeButton != null)
-            resumeButton.onClick.RemoveListener(Resume);
+        if (pauseCanvasGroup != null)
+            LeanTween.cancel(pauseCanvasGroup.gameObject);
 
-        if (quitButton != null)
-            quitButton.onClick.RemoveListener(QuitToMainMenu);
+        if (menuContent != null)
+        {
+            LeanTween.cancel(menuContent.gameObject);
+            menuContent.anchoredPosition = new Vector2(menuContentBaseX, menuContent.anchoredPosition.y);
+        }
 
-        buttonsInitialized = false;
+        SetActive(pauseMenuPanel, false);
+        SetActive(settingsPanel, false);
+        SetActive(leaveConfirmPanel, false);
     }
 
     private void EnsureMenuClosed()
@@ -183,8 +216,7 @@ public sealed class PauseMenuController : MonoBehaviour
         isPaused = false;
         IsPaused = false;
 
-        if (pauseMenuPanel != null)
-            pauseMenuPanel.SetActive(false);
+        HidePanels();
     }
 
     private void RestorePlayerState()
@@ -193,6 +225,17 @@ public sealed class PauseMenuController : MonoBehaviour
             PlayerController.LocalInstance.SetInputBlocked(false);
 
         EnableCameraLook();
+    }
+
+    private static bool IsOpen(GameObject panel)
+    {
+        return panel != null && panel.activeInHierarchy;
+    }
+
+    private static void SetActive(GameObject target, bool active)
+    {
+        if (target != null)
+            target.SetActive(active);
     }
 
     private static bool IsAnotherUIOpen()
