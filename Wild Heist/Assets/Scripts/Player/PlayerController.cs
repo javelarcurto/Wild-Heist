@@ -19,7 +19,7 @@ public class PlayerController : NetworkBehaviour
     private int inputYHash = Animator.StringToHash("InputY");
     [SerializeField] private Animator animator;
     [SerializeField] private float animationDampTime = 0.1f;
-
+    [SerializeField] SyncPhysicsObject [] syncPhysicsObjects;
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 10f;
     [SerializeField] private float sprintSpeed = 20f;
@@ -114,7 +114,7 @@ public class PlayerController : NetworkBehaviour
         inputHandler = GetComponent<PlayerInputHandler>();
         playerStamina = GetComponent<PlayerStamina>();
         nameController = GetComponent<PlayerNameController>();
-
+        syncPhysicsObjects = GetComponentsInChildren<SyncPhysicsObject>();
         if (nameController == null)
             nameController = GetComponentInChildren<PlayerNameController>(true);
 
@@ -309,7 +309,10 @@ public class PlayerController : NetworkBehaviour
 
             return;
         }
-
+        for (int i = 0; i < syncPhysicsObjects.Length; i++)
+        {   Debug.Log("FUNFANDOOOOOOO");
+            syncPhysicsObjects[i].UpdateJointFromAnimation();
+        }
         CheckGrounded();
         HandleJump();
         ApplyJumpReleaseCut();
