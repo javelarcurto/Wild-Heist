@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: 1271823998644791544}
   - component: {fileID: 1435877700042515491}
   - component: {fileID: 4151550851065444259}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: DoorModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -320,7 +320,7 @@ GameObject:
   - component: {fileID: 7106495517617864474}
   - component: {fileID: 8185465929670335876}
   - component: {fileID: 5777499917423947056}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: DoorConstrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -401,7 +401,7 @@ GameObject:
   - component: {fileID: 8333133857488961790}
   - component: {fileID: 5813359661590024331}
   - component: {fileID: 1603072065939234117}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: HingeModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -489,7 +489,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3664065110666837541}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Lock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -520,7 +520,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2241656085785985026}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: LockedKeyDoor
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: -9189833584895294578}
   - component: {fileID: -2651448092509682004}
   - component: {fileID: -2723313406075404909}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Painting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -273,7 +273,7 @@ MonoBehaviour:
   objectMass: 5
   canBePushed: 1
   canBeCarried: 1
-  weightObject: 0
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1

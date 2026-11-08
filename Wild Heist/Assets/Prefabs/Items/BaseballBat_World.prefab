@@ -19,7 +19,7 @@ GameObject:
   - component: {fileID: 1140000000000000001}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: BaseballBat_World
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -275,6 +275,7 @@ MonoBehaviour:
   objectMass: 2
   canBePushed: 1
   canBeCarried: 1
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
