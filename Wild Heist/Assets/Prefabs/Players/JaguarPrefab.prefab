@@ -477,7 +477,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   ShowTopMostFoldoutHeaderGroup: 1
-  animator: {fileID: 0}
+  animator: {fileID: 629127523679983013}
   animationDampTime: 0.1
   walkSpeed: 10
   sprintSpeed: 20
@@ -823,6 +823,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1823213111080068945, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
       propertyPath: m_Layer
       value: 10
@@ -850,10 +854,40 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 629127523679983013}
   m_SourcePrefab: {fileID: 100100000, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
 --- !u!4 &5121614575423980713 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
   m_PrefabInstance: {fileID: 4654778281518785346}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5501272283759271443 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
+  m_PrefabInstance: {fileID: 4654778281518785346}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &629127523679983013
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5501272283759271443}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0f5d4b3e26db34645bba29780eca0543, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
