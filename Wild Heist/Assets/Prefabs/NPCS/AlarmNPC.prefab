@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7890099270706080056}
   - component: {fileID: 963969946537890412}
   - component: {fileID: 754614884192771747}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 6586339490530292341}
   - component: {fileID: 5803526474361870024}
   - component: {fileID: 2084014457411570985}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: NoiseMeterCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -212,7 +212,7 @@ GameObject:
   - component: {fileID: 2042410798532562896}
   - component: {fileID: 2364450953179807018}
   - component: {fileID: 3816988062660521879}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: AlarmNPC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -590,8 +590,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35a8cf1d8f247ab42ab75dc68e91d0bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
+  ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
   info: {fileID: 11400000, guid: c5284390eab4a8a4498cff3d4fb92382, type: 2}
+  turnSpeed: 360
+  maxTalkDistance: 5
+  maxTalkDuration: 60
 --- !u!1 &4236859966185612535
 GameObject:
   m_ObjectHideFlags: 0
@@ -603,7 +607,7 @@ GameObject:
   - component: {fileID: 3662891316097325441}
   - component: {fileID: 1874018284609859736}
   - component: {fileID: 8623916074573252255}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}

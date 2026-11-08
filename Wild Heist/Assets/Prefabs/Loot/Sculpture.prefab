@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: -2687495007730825593}
   - component: {fileID: 5280205790329143588}
   - component: {fileID: -4706627809783636382}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Sculpture
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -215,7 +215,7 @@ MonoBehaviour:
   objectMass: 10
   canBePushed: 1
   canBeCarried: 1
-  weightObject: 0
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
@@ -246,7 +246,7 @@ GameObject:
   - component: {fileID: 7751788629881904719}
   - component: {fileID: 3118609562489979798}
   - component: {fileID: 4158917979896892539}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}

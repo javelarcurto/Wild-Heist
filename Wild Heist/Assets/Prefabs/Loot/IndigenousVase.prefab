@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5746886186799503854}
   - component: {fileID: 3299652645237635154}
   - component: {fileID: 9098371497027701092}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -107,7 +107,7 @@ GameObject:
   - component: {fileID: 554383204111398664}
   - component: {fileID: -995416552129000832}
   - component: {fileID: -4490861355202109974}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: IndigenousVase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -307,7 +307,7 @@ MonoBehaviour:
   objectMass: 2
   canBePushed: 1
   canBeCarried: 1
-  weightObject: 0
+  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1

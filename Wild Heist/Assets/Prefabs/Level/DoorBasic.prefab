@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7531323545858523730}
   - component: {fileID: 7254502690245584622}
   - component: {fileID: 1111243652109091291}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: HingeModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7003498134038907646}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DoorBasic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -140,7 +140,7 @@ GameObject:
   - component: {fileID: 7385402789186985342}
   - component: {fileID: 3783178711403455565}
   - component: {fileID: 8658665650891206750}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DoorModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -318,14 +318,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 272593412
+  GlobalObjectIdHash: 227733530
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1

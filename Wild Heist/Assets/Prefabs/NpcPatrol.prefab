@@ -22,7 +22,7 @@ GameObject:
   - component: {fileID: 7828926795412087230}
   - component: {fileID: 8100000000000000012}
   - component: {fileID: 8100000000000000013}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: NpcPatrol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -185,7 +185,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 923978157
+  GlobalObjectIdHash: 516214211
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -272,6 +272,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   ShowTopMostFoldoutHeaderGroup: 1
+  kind: 0
+  defaultKnockoutDuration: 5
+  slipCooldown: 1.5
+  animator: {fileID: 0}
+  slipAnimationTrigger: 
+  recoverAnimationTrigger: 
 --- !u!114 &8100000000000000010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -285,7 +291,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PatrolBehavior
   patrolPath: {fileID: 0}
+  patrolMode: 0
   waitTimeAtWaypoint: 1
+  lookAngularSpeed: 90
+  lookArriveAngle: 3
 --- !u!114 &7828926795412087230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -334,6 +343,8 @@ MonoBehaviour:
   viewMaterial: {fileID: 0}
   defaultViewColor: {r: 1, g: 0.4, b: 0.1, a: 0.28}
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
+  suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
+  disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
   heightOffset: -0.9
   rayCount: 48
   raycastBufferSize: 16

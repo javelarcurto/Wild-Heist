@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8079612883602207059}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DoorPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 3836154353447821688}
   - component: {fileID: 8019324150883393126}
   - component: {fileID: 7773810888043490165}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: HingeModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -142,7 +142,7 @@ GameObject:
   - component: {fileID: 1130990924175336857}
   - component: {fileID: 7154387954830888570}
   - component: {fileID: 7392754499435193323}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: DoorModel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -435,6 +435,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Panel
       objectReference: {fileID: 0}
+    - target: {fileID: 3504418439058664888, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_Layer
+      value: 13
+      objectReference: {fileID: 0}
     - target: {fileID: 4255492474354438419, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -459,6 +463,10 @@ PrefabInstance:
       propertyPath: InScenePlacedSourceGlobalObjectIdHash
       value: 1190261217
       objectReference: {fileID: 0}
+    - target: {fileID: 5524276341869288095, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_Layer
+      value: 13
+      objectReference: {fileID: 0}
     - target: {fileID: 5817025118471321390, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 139822834
@@ -471,6 +479,10 @@ PrefabInstance:
       propertyPath: targetDoor
       value: 
       objectReference: {fileID: 7392754499435193323}
+    - target: {fileID: 7553821701971779182, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
+      propertyPath: m_Layer
+      value: 13
+      objectReference: {fileID: 0}
     - target: {fileID: 8151310104619715826, guid: d21a6ec0dd30abf4bb9b5bce881d6c11, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.5000005
