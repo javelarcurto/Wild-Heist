@@ -298,6 +298,7 @@ GameObject:
   - component: {fileID: 6236726653474985069}
   - component: {fileID: 5034687287362253787}
   - component: {fileID: 4606055404606372444}
+  - component: {fileID: 4199657888500057448}
   m_Layer: 9
   m_Name: OpossumPrefab
   m_TagString: Opossum
@@ -670,6 +671,21 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   suspicionLinger: 0.5
   logSuspicion: 0
+--- !u!114 &4199657888500057448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c368652d8ca21034db561c128ed57a1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FallDamage
+  ShowTopMostFoldoutHeaderGroup: 1
+  safeHeight: 3
+  upDelay: 2
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
