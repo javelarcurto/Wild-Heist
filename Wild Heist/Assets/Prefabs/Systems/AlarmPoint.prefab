@@ -14,7 +14,8 @@ GameObject:
   - component: {fileID: 7895022014964382529}
   - component: {fileID: 8280782192620701681}
   - component: {fileID: 3924677864857037061}
-  m_Layer: 0
+  - component: {fileID: 7123456789012345678}
+  m_Layer: 13
   m_Name: AlarmPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -154,3 +155,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlarmPoint
   interactDuration: 1.5
+  activationClip: {fileID: 0}
+  activationAudioSource: {fileID: 0}
+--- !u!114 &7123456789012345678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2333899223016531794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c4a8f2e91b3d4c5a6e7f8091a2b3c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlarmPointPlayerInteract
+  ShowTopMostFoldoutHeaderGroup: 1
+  alarmPoint: {fileID: 3924677864857037061}
+  promptMessage: Pull alarm
+  holdTimeMultiplier: 3
+  maxActivationDistance: 4

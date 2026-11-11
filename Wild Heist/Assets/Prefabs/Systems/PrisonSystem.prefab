@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1485545789978350931}
   - component: {fileID: 8338416874560910738}
   - component: {fileID: 898396340070921318}
+  - component: {fileID: 3228264577754029583}
   m_Layer: 0
   m_Name: PrisonSystem
   m_TagString: Untagged
@@ -45,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3599793199
+  GlobalObjectIdHash: 2219633947
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -76,3 +77,41 @@ MonoBehaviour:
   cagePrefab: {fileID: 1328047454346324754, guid: 999b274695665aa4c90d80d9ae43fed5, type: 3}
   patrolRadius: 4
   leashDistance: 12
+--- !u!114 &3228264577754029583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1189724474574192389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eafd458815b2e6439a201feba0ef726, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlarmSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  levels:
+  - consequences:
+    - rid: 783987226800029897
+  - consequences:
+    - rid: 783987226800029898
+  - consequences:
+    - rid: 783987226800029899
+  references:
+    version: 2
+    RefIds:
+    - rid: 783987226800029897
+      type: {class: PhaseTimerConsequence, ns: , asm: Assembly-CSharp}
+      data:
+        action: 0
+        seconds: 900
+    - rid: 783987226800029898
+      type: {class: PhaseTimerConsequence, ns: , asm: Assembly-CSharp}
+      data:
+        action: 1
+        seconds: 300
+    - rid: 783987226800029899
+      type: {class: PhaseTimerConsequence, ns: , asm: Assembly-CSharp}
+      data:
+        action: 2
+        seconds: 60

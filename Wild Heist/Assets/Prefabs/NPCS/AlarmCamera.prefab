@@ -346,7 +346,11 @@ MonoBehaviour:
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
   suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
   disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
-  heightOffset: -0.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  heightOffset: 0.1
+  raycastOriginLift: 0.25
   rayCount: 48
   raycastBufferSize: 16
 --- !u!114 &1647138887734347916
