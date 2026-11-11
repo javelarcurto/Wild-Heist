@@ -298,6 +298,7 @@ GameObject:
   - component: {fileID: 9020015400574494579}
   - component: {fileID: 2715080670627036217}
   - component: {fileID: -7681030178132380800}
+  - component: {fileID: 7388070297626971885}
   m_Layer: 10
   m_Name: ParrotPrefab
   m_TagString: Player
@@ -670,6 +671,21 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   suspicionLinger: 0.5
   logSuspicion: 0
+--- !u!114 &7388070297626971885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c368652d8ca21034db561c128ed57a1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FallDamage
+  ShowTopMostFoldoutHeaderGroup: 1
+  safeHeight: 3
+  upDelay: 2
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

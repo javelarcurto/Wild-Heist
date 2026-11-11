@@ -6896,6 +6896,10 @@ PrefabInstance:
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 988422871}
+    - target: {fileID: 5611532360500230686, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: obstacleLayer.m_Bits
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 5723060937044798315, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1

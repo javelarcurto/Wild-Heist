@@ -399,3 +399,7 @@ MonoBehaviour:
   player: {fileID: 0}
   panTilt: {fileID: 0}
   isFocusing: 0
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  isBlockedByWall: 0

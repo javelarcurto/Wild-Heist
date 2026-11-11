@@ -14,6 +14,10 @@ public class PanTiltFocusTarget : MonoBehaviour
 
     private PlayerController seekerInside;
 
+    [Header("Obstacle Check")]
+    [SerializeField] private LayerMask obstacleLayer;
+    [SerializeField] private bool isBlockedByWall = false;
+
     #endregion
     #region "Look"
      void Start()
@@ -34,7 +38,31 @@ public class PanTiltFocusTarget : MonoBehaviour
 
      void Update()
     {
-        isFocusing = seekerInside != null && seekerInside.IsLocallyControlled;
+        bool isInsideArea = seekerInside != null && seekerInside.IsLocallyControlled;
+        
+        if (isInsideArea)
+        {
+            // Faz um Raycast do objeto/câmera até o player para checar se há paredes no meio
+            Vector3 origin = transform.position;
+            Vector3 targetPos = seekerInside.transform.position;
+            Vector3 directionToPlayer = targetPos - origin;
+            float distanceToPlayer = directionToPlayer.magnitude;
+
+            if (Physics.Raycast(origin, directionToPlayer.normalized, out RaycastHit hit, distanceToPlayer, obstacleLayer))
+            {
+                isBlockedByWall = true;
+            }
+            else
+            {
+                isBlockedByWall = false;
+            }
+        }
+        else
+        {
+            isBlockedByWall = false;
+        }
+
+        isFocusing = isInsideArea && !isBlockedByWall;
         player = isFocusing ? seekerInside.gameObject : null;
 
         if (!isFocusing || panTilt == null || targetObject == null)
@@ -49,22 +77,24 @@ public class PanTiltFocusTarget : MonoBehaviour
         panTilt.PanAxis.Value = Mathf.LerpAngle(panTilt.PanAxis.Value, targetPan, Time.deltaTime * panSpeed);
         panTilt.TiltAxis.Value = Mathf.LerpAngle(panTilt.TiltAxis.Value, targetTilt, Time.deltaTime * panSpeed);
     }
+
     public void Look()
     {
-            Vector3 look = transform.position - player.transform.position;
+        if (player == null) return;
 
-            if(look != Vector3.zero)
-            {
-                Quaternion target = Quaternion.LookRotation(look);
-                transform.rotation = Quaternion.Lerp(player.transform.rotation, target, Time.deltaTime *5);
-                player.transform.rotation = Quaternion.Lerp(player.transform.rotation, target, Time.deltaTime *5);
-            }
-        
+        Vector3 look = transform.position - player.transform.position;
+
+        if(look != Vector3.zero)
+        {
+            Quaternion target = Quaternion.LookRotation(look);
+            transform.rotation = Quaternion.Lerp(player.transform.rotation, target, Time.deltaTime * 5);
+            player.transform.rotation = Quaternion.Lerp(player.transform.rotation, target, Time.deltaTime * 5);
+        }
     }
 
     #endregion
     #region "Trigger"
-    public  void OnTriggerEnter(Collider other)
+    public void OnTriggerEnter(Collider other)
     {
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null)
@@ -88,5 +118,4 @@ public class PanTiltFocusTarget : MonoBehaviour
     }
 
     #endregion
-
 }

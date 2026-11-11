@@ -8772,6 +8772,28 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &1584391153 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3797431315765530894, guid: 34f7de7a5e3a2c742afba0d2fcc0d25b, type: 3}
+  m_PrefabInstance: {fileID: 4870771166656054556}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1584391171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584391153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6c0be61502bb534f922ebb746851216, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkRigidbody
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkRigidbodyBaseExpanded: 0
+  UseRigidBodyForMotion: 0
+  AutoUpdateKinematicState: 1
+  AutoSetKinematicOnDespawn: 1
 --- !u!1 &1615764470
 GameObject:
   m_ObjectHideFlags: 0
@@ -10545,6 +10567,10 @@ MonoBehaviour:
   player: {fileID: 0}
   panTilt: {fileID: 0}
   isFocusing: 0
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  isBlockedByWall: 0
 --- !u!135 &1993582409
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -12089,7 +12115,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1572398548914927781, guid: 34f7de7a5e3a2c742afba0d2fcc0d25b, type: 3}
       insertIndex: 7
       addedObject: {fileID: 1082766417}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3797431315765530894, guid: 34f7de7a5e3a2c742afba0d2fcc0d25b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1584391171}
   m_SourcePrefab: {fileID: 100100000, guid: 34f7de7a5e3a2c742afba0d2fcc0d25b, type: 3}
 --- !u!4 &4870771166656054557 stripped
 Transform:
