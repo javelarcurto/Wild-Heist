@@ -34,6 +34,11 @@ public class PlayerInteraction : NetworkBehaviour
     #endregion
     #region Network & Lifecycle
 
+    private void Awake()
+    {
+        EnsureInteractLayers();
+    }
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
@@ -99,6 +104,21 @@ public class PlayerInteraction : NetworkBehaviour
         currentInteractable = null;
 
         base.OnNetworkDespawn();
+    }
+
+    private void EnsureInteractLayers()
+    {
+        int enemiesLayer = LayerMask.NameToLayer("Enemies");
+        if (enemiesLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Enemies' is missing. NPC dialogue and guards will not be interactable.");
+        else
+            interactLayer |= 1 << enemiesLayer;
+
+        int interactablesLayer = LayerMask.NameToLayer("Interactables");
+        if (interactablesLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Interactables' is missing.");
+        else
+            interactLayer |= 1 << interactablesLayer;
     }
 
     #endregion

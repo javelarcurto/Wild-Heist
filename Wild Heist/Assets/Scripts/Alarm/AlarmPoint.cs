@@ -7,6 +7,10 @@ public class AlarmPoint : MonoBehaviour
 
     [SerializeField, Min(0f)] private float interactDuration = 0.75f;
 
+    [Header("Activation Sound")]
+    [SerializeField] private AudioClip activationClip;
+    [SerializeField] private AudioSource activationAudioSource;
+
     private bool hasStarted;
     private bool isRegistered;
 
@@ -55,7 +59,30 @@ public class AlarmPoint : MonoBehaviour
             return false;
         }
 
-        return AlarmSystem.Instance.Raise(source);
+        bool raised = AlarmSystem.Instance.Raise(source);
+        if (raised)
+            NotifyActivationEffects();
+
+        return raised;
+    }
+
+    public void PlayActivationSoundLocal()
+    {
+        if (activationClip == null)
+            return;
+
+        if (activationAudioSource != null)
+            activationAudioSource.PlayOneShot(activationClip);
+        else
+            AudioSource.PlayClipAtPoint(activationClip, transform.position);
+    }
+
+    private void NotifyActivationEffects()
+    {
+        if (TryGetComponent(out AlarmPointPlayerInteract playerInteract))
+            playerInteract.ServerPlayActivationEffects();
+        else
+            PlayActivationSoundLocal();
     }
 
     private void Register()

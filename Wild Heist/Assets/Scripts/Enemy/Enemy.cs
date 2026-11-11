@@ -21,6 +21,7 @@ public class Enemy : NetworkBehaviour
     private NoiseHearing hearing;
     private PlayerDetection detection;
     private NpcDialogue dialogue;
+    private EnemyPatrolPolicy patrolPolicy;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
     private readonly NetworkVariable<EnemyState> replicatedState = new(
@@ -54,6 +55,7 @@ public class Enemy : NetworkBehaviour
     public NoiseHearing Hearing => hearing;
     public PlayerDetection Detection => detection;
     public NpcDialogue Dialogue => dialogue;
+    public EnemyPatrolPolicy PatrolPolicy => patrolPolicy;
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
     public EnemyState CurrentState => replicatedState.Value;
@@ -79,6 +81,11 @@ public class Enemy : NetworkBehaviour
         hearing = GetComponent<NoiseHearing>();
         detection = GetComponent<PlayerDetection>();
         dialogue = GetComponent<NpcDialogue>();
+        patrolPolicy = GetComponent<EnemyPatrolPolicy>();
+        if (patrolPolicy == null)
+            patrolPolicy = gameObject.AddComponent<EnemyPatrolPolicy>();
+
+        patrolPolicy.ApplyAutomaticDefaults(chase, alarm, investigate, hearing);
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -174,7 +181,10 @@ public class Enemy : NetworkBehaviour
 
         if (hearing != null)
         {
-            bool canTrigger = currentHandler != null && investigate != null && replicatedState.Value == EnemyState.Patrol;
+            bool canTrigger = currentHandler != null
+                && investigate != null
+                && replicatedState.Value == EnemyState.Patrol
+                && (patrolPolicy == null || patrolPolicy.InvestigateNoise);
             hearing.Tick(Time.deltaTime, canTrigger);
         }
 
@@ -290,6 +300,9 @@ public class Enemy : NetworkBehaviour
             if (investigate != null && hearing == null)
                 Debug.LogError($"[{nameof(Enemy)}] '{name}' has {nameof(InvestigateBehavior)} but no {nameof(NoiseHearing)}. Add {nameof(NoiseHearing)} or remove the investigate reaction.");
 
+            if (patrolPolicy != null && patrolPolicy.RegisterAsDispatchableGuard && investigate != null)
+                GuardDispatchSystem.RegisterGuard(this);
+
             if (!isDisabled.Value)
                 StartBehavior();
         }
@@ -369,7 +382,11 @@ public class Enemy : NetworkBehaviour
         currentHandler?.Exit(this);
         currentHandler = null;
         if (IsServer)
+        {
+            GuardDispatchSystem.UnregisterGuard(this);
             ReleaseReactionTarget();
+        }
+
         patrol.StopPatrol();
         chase?.StopChase();
         investigate?.Stop();

@@ -9,6 +9,9 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
     [SerializeField] private string promptMessage = "Talk";
     [SerializeField] private NpcDialogueInfo info;
 
+    [Tooltip("Optional: all dialogue assets this NPC may use (default + rest/awake). Enables client sync after ServerApplyDialogueInfo.")]
+    [SerializeField] private NpcDialogueInfo[] clientDialogueSyncPool;
+
     [Header("Talk (server)")]
     [Tooltip("Graus/s que o NPC gira para olhar o Infiltrado.")]
     [SerializeField, Min(1f)] private float turnSpeed = 360f;
@@ -28,6 +31,21 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
     public float TurnSpeed => turnSpeed;
     public float MaxTalkDistance => maxTalkDistance;
     public float MaxTalkDuration => maxTalkDuration;
+    public NpcDialogueInfo DefaultDialogueInfo => info;
+
+    /// <summary>Server: swap line pool (e.g. rest vs awake) and reset rotation.</summary>
+    public void ServerApplyDialogueInfo(NpcDialogueInfo newInfo)
+    {
+        if (!IsServer || newInfo == null)
+            return;
+
+        info = newInfo;
+        sequence.ResetProgress();
+
+        int syncIndex = ResolveDialogueSyncIndex(newInfo);
+        if (syncIndex >= 0)
+            SyncDialogueInfoClientRpc(syncIndex);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -73,7 +91,7 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
 
     public bool CanInteract(GameObject interactor)
     {
-        if (!enabled || !gameObject.activeInHierarchy || !IsSpawned)
+        if (!enabled || !gameObject.activeInHierarchy || !IsInteractionNetworkReady)
             return false;
 
         if (info == null || !info.HasAnyLine)
@@ -86,8 +104,13 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
         if (state != EnemyState.Patrol && state != EnemyState.Investigate)
             return false;
 
-        if (!PlayerInfiltrator.IsInfiltrator(interactor))
-            return false;
+        return PlayerInfiltrator.IsInfiltrator(interactor);
+    }
+
+    public void Interact(GameObject interactor)
+    {
+        if (!CanInteract(interactor))
+            return;
 
         DialogueUI dialogueUI = DialogueUI.Instance;
         if (dialogueUI == null)
@@ -98,15 +121,10 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
                 hasLoggedMissingDialogueUI = true;
             }
 
-            return false;
+            return;
         }
 
-        return dialogueUI.CanOpen;
-    }
-
-    public void Interact(GameObject interactor)
-    {
-        if (!CanInteract(interactor))
+        if (!dialogueUI.CanOpen)
             return;
 
         if (!interactor.TryGetComponent(out NetworkObject interactorNetObj))
@@ -118,7 +136,6 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
         if (!sequence.TryNext(info, out string line))
             return;
 
-        DialogueUI dialogueUI = DialogueUI.Instance;
         isLocalDialogueOpen = true;
         localSawTalk = false;
         dialogueUI.Open(this, info.NpcName, line);
@@ -188,6 +205,43 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
 
     #endregion
     #region Server
+
+    private bool IsInteractionNetworkReady =>
+        !IsMultiplayerActive || IsSpawned;
+
+    private static bool IsMultiplayerActive =>
+        NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
+
+    private int ResolveDialogueSyncIndex(NpcDialogueInfo candidate)
+    {
+        if (clientDialogueSyncPool == null || clientDialogueSyncPool.Length == 0)
+            return -1;
+
+        for (int i = 0; i < clientDialogueSyncPool.Length; i++)
+        {
+            if (clientDialogueSyncPool[i] == candidate)
+                return i;
+        }
+
+        return -1;
+    }
+
+    [ClientRpc]
+    private void SyncDialogueInfoClientRpc(int poolIndex)
+    {
+        if (IsServer)
+            return;
+
+        if (clientDialogueSyncPool == null || poolIndex < 0 || poolIndex >= clientDialogueSyncPool.Length)
+            return;
+
+        NpcDialogueInfo resolved = clientDialogueSyncPool[poolIndex];
+        if (resolved == null)
+            return;
+
+        info = resolved;
+        sequence.ResetProgress();
+    }
 
     public void ServerSetTalker(ulong clientId)
     {

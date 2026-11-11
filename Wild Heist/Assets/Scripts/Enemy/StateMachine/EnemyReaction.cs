@@ -3,11 +3,13 @@ using UnityEngine;
 public static class EnemyReaction
 {
     private static bool hasLoggedMissingAlarmSystem;
+    private static bool hasLoggedMissingGuardCall;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         hasLoggedMissingAlarmSystem = false;
+        hasLoggedMissingGuardCall = false;
     }
 
     /// <summary>Retorna true se o NPC trocou de estado (Chase ou RaiseAlarm).</summary>
@@ -39,5 +41,20 @@ public static class EnemyReaction
 
         enemy.ChangeState(EnemyState.RaiseAlarm, clientId);
         return true;
+    }
+
+    /// <summary>Passive NPCs: call nearest dispatchable guard (implemented with <see cref="GuardDispatchSystem"/>).</summary>
+    public static bool TryCallGuard(Enemy enemy, ulong clientId, Vector3 playerPosition)
+    {
+        if (GuardDispatchSystem.TryDispatchNearest(playerPosition, out _))
+            return true;
+
+        if (!hasLoggedMissingGuardCall)
+        {
+            Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' uses {EnemySightReaction.CallGuard} but dispatch failed. Add {nameof(GuardDispatchSystem)} to the scene and dispatchable guards.");
+            hasLoggedMissingGuardCall = true;
+        }
+
+        return false;
     }
 }

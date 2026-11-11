@@ -8,7 +8,10 @@ public class DetectionViewMesh : MonoBehaviour
     [SerializeField] private Color alertViewColor = new Color(1f, 0.1f, 0.1f, 0.4f);
     [SerializeField] private Color suspiciousViewColor = new Color(1f, 0.85f, 0.1f, 0.35f);
     [SerializeField] private Color disabledViewColor = new Color(0.5f, 0.5f, 0.5f, 0.03f);
+    [SerializeField] private LayerMask groundMask;
     [SerializeField] private float heightOffset = 0.05f;
+    [Tooltip("Horizontal obstacle rays for the view mesh start this far above the sampled ground.")]
+    [SerializeField, Min(0.05f)] private float raycastOriginLift = 0.25f;
     [SerializeField] [Min(8)] private int rayCount = 48;
     [SerializeField] [Min(1)] private int raycastBufferSize = 16;
 
@@ -25,13 +28,29 @@ public class DetectionViewMesh : MonoBehaviour
     private readonly CircleDetectionViewShape circleView = new CircleDetectionViewShape();
     private bool loggedMissingDetection;
     private bool loggedMissingMaterial;
+    private bool loggedMissingGroundMask;
     private Color lastAppliedColor;
+
+#if UNITY_EDITOR
+    private void Reset()
+    {
+        groundMask = LayerMask.GetMask("Ground");
+    }
+#endif
 
     private void Awake()
     {
         enemy = GetComponent<Enemy>();
         detection = GetComponent<PlayerDetection>();
         hitsBuffer = new RaycastHit[Mathf.Max(1, raycastBufferSize)];
+
+        if (groundMask.value == 0)
+        {
+            int ground = LayerMask.GetMask("Ground");
+            if (ground != 0)
+                groundMask = ground;
+        }
+
         CreateMeshObject();
     }
 
@@ -73,9 +92,22 @@ public class DetectionViewMesh : MonoBehaviour
         else
             forwardFlat = Vector3.forward;
 
+        if (groundMask.value == 0 && !loggedMissingGroundMask)
+        {
+            Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no {nameof(groundMask)}. Assign the floor layers (e.g. Ground) so the FOV projects onto the ground.");
+            loggedMissingGroundMask = true;
+        }
+
         IDetectionViewShape viewShape = ResolveViewShape(detection.DetectionShape);
-        Vector3 rayOrigin = transform.position;
-        float meshHeight = rayOrigin.y + heightOffset;
+
+        Vector3 feetPosition = transform.position;
+        float meshHeight = ResolveMeshHeight(feetPosition);
+
+        Vector3 rayOrigin = feetPosition;
+        if (DetectionViewGroundSampler.TrySampleGround(feetPosition, groundMask, out float groundY))
+            rayOrigin.y = groundY + raycastOriginLift;
+        else
+            rayOrigin.y += raycastOriginLift;
 
         DetectionViewContext context = new DetectionViewContext(
             transform,
@@ -89,7 +121,9 @@ public class DetectionViewMesh : MonoBehaviour
             hitsBuffer);
 
         viewShape.BuildPerimeter(in context, perimeter);
-        Vector3 meshOrigin = rayOrigin;
+        SnapPerimeterToGround(perimeter);
+
+        Vector3 meshOrigin = feetPosition;
         meshOrigin.y = meshHeight;
         DetectionViewMeshBuilder.BuildFan(mesh, meshOrigin, perimeter, viewShape.CloseLoop, meshTransform);
         SetVisible(perimeter.Count >= 2);
@@ -219,5 +253,32 @@ public class DetectionViewMesh : MonoBehaviour
     {
         if (meshRenderer != null && meshRenderer.enabled != visible)
             meshRenderer.enabled = visible;
+    }
+
+    private float ResolveMeshHeight(Vector3 worldPosition)
+    {
+        if (DetectionViewGroundSampler.TrySampleGround(worldPosition, groundMask, out float groundY))
+            return groundY + heightOffset;
+
+        return worldPosition.y + heightOffset;
+    }
+
+    private void SnapPerimeterToGround(List<Vector3> points)
+    {
+        if (groundMask.value == 0)
+            return;
+
+        float fallbackY = ResolveMeshHeight(transform.position);
+
+        for (int i = 0; i < points.Count; i++)
+        {
+            Vector3 point = points[i];
+            if (DetectionViewGroundSampler.TrySampleGround(point, groundMask, out float groundY))
+                point.y = groundY + heightOffset;
+            else
+                point.y = fallbackY;
+
+            points[i] = point;
+        }
     }
 }

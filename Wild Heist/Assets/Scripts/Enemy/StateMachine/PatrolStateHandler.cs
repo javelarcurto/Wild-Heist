@@ -45,7 +45,7 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (enemy.Detection == null)
             return false;
 
-        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out _))
+        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out Vector3 playerPosition))
         {
             holdUntilDetectionClears = false;
             return false;
@@ -54,12 +54,37 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (holdUntilDetectionClears)
             return false;
 
-        return EnemyReaction.TryReact(enemy, clientId);
+        EnemyPatrolPolicy policy = enemy.PatrolPolicy;
+        if (policy != null && !policy.ReactOnSight)
+            return false;
+
+        EnemySightReaction reaction = policy != null ? policy.SightReaction : EnemySightReaction.ChaseOrAlarm;
+
+        switch (reaction)
+        {
+            case EnemySightReaction.None:
+                return false;
+            case EnemySightReaction.ChaseOrAlarm:
+                return EnemyReaction.TryReact(enemy, clientId);
+            case EnemySightReaction.InvestigateOnly:
+                if (enemy.Investigate == null)
+                    return false;
+                enemy.ChangeState(EnemyState.Investigate, playerPosition);
+                return true;
+            case EnemySightReaction.CallGuard:
+                return EnemyReaction.TryCallGuard(enemy, clientId, playerPosition);
+            default:
+                return false;
+        }
     }
 
     private static void TryInvestigateNoise(Enemy enemy)
     {
         if (enemy.Investigate == null || enemy.Hearing == null)
+            return;
+
+        EnemyPatrolPolicy policy = enemy.PatrolPolicy;
+        if (policy != null && !policy.InvestigateNoise)
             return;
 
         if (enemy.Hearing.TryConsumeTrigger(out Vector3 sourcePosition))

@@ -44,6 +44,7 @@ public class NoiseHearing : NetworkBehaviour
     private float currentNoise;
     private Vector3 lastSourcePosition;
     private bool isFrozen;
+    private bool listeningEnabled = true;
     private bool hasPendingTrigger;
     private Vector3 triggerPosition;
 
@@ -82,9 +83,19 @@ public class NoiseHearing : NetworkBehaviour
         NoiseHearingRegistry.Unregister(this);
     }
 
+    public void SetListeningEnabled(bool enabled)
+    {
+        if (!IsServer)
+            return;
+
+        listeningEnabled = enabled;
+        if (!enabled)
+            ResetNoise();
+    }
+
     public void Receive(in NoiseEvent noiseEvent)
     {
-        if (!IsServer || isFrozen)
+        if (!IsServer || isFrozen || !listeningEnabled)
             return;
 
         if (enemy != null && enemy.IsDisabled)

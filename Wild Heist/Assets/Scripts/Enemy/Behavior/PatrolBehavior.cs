@@ -29,6 +29,7 @@ public class PatrolBehavior : MonoBehaviour
 
     public PatrolMode Mode => patrolMode;
     public bool HasTemporaryPath => hasTemporaryPath;
+    public PatrolPath Path => patrolPath;
 
     private void Awake()
     {
@@ -178,6 +179,53 @@ public class PatrolBehavior : MonoBehaviour
         CacheWaypointsFromPath();
         waiting = false;
         isPatrolling = false;
+    }
+
+    /// <summary>Server: troca entre rota de descanso e rota normal (não usar com rota temporária de jaula).</summary>
+    public void SetPatrolPath(PatrolPath path, bool restartFromFirstWaypoint)
+    {
+        if (path == null)
+        {
+            Debug.LogError($"[{nameof(PatrolBehavior)}] '{name}' SetPatrolPath called with a null path.");
+            return;
+        }
+
+        if (hasTemporaryPath)
+        {
+            Debug.LogError($"[{nameof(PatrolBehavior)}] '{name}' cannot swap patrol path while a prison temporary path is active.");
+            return;
+        }
+
+        patrolPath = path;
+        path.CollectChildWaypoints();
+        CacheWaypointsFromPath();
+
+        if (!path.TryValidate(out string errorMessage))
+        {
+            Debug.LogError(errorMessage);
+            return;
+        }
+
+        if (!restartFromFirstWaypoint)
+            return;
+
+        currentIndex = 0;
+        travelDirection = 1;
+        waiting = false;
+
+        if (!isPatrolling)
+            return;
+
+        if (patrolMode == PatrolMode.Rotation)
+        {
+            if (HasArrivedAtCurrentLookTarget())
+                BeginWaitAtCurrentWaypoint();
+            return;
+        }
+
+        MoveToCurrentWaypoint();
+        if (HasArrivedAtCurrentPositionTarget())
+            BeginWaitAtCurrentWaypoint();
     }
 
     public void TickPatrol(float deltaTime)
