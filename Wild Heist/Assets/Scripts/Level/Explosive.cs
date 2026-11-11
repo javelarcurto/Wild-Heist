@@ -21,7 +21,7 @@ public class Explosive : NetworkBehaviour
         if (interactable != null)
         {
             //interactable.enabled = false;
-            t.ExplosiveUpdate(1);
+            t.RequestExplosiveEnter(this);
             interactable.OnInteracted.AddListener(Detonate);
         }
 
@@ -40,7 +40,7 @@ public class Explosive : NetworkBehaviour
         if (interactable != null)
         {
             //interactable.enabled = true;
-            t.ExplosiveUpdate(-1);
+            t.RequestExplosiveExit(this);
             interactable.OnInteracted.RemoveListener(Detonate);
         }
 
@@ -58,7 +58,7 @@ public class Explosive : NetworkBehaviour
             return;
         Instantiate(explosion, transform.position, Quaternion.identity);
         Destroy(gameObject);
-        target.ExplodeTarget();
+        target.RequestDetonate();
     }
     public void OnTriggerEnter(Collider other)
     {
