@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5094589381367032889}
   - component: {fileID: 6578242182134651089}
   - component: {fileID: 4231669748213772413}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,13 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8685124492728052983}
-  m_Layer: 0
+  - component: {fileID: 7797514277340442745}
+  - component: {fileID: 7262293639319064342}
+  - component: {fileID: 3912193068419186556}
+  - component: {fileID: 1326410086524375763}
+  - component: {fileID: 3067881349397075771}
+  - component: {fileID: 4063884371877475277}
+  m_Layer: 13
   m_Name: MidiaButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -122,3 +128,114 @@ Transform:
   - {fileID: 5094589381367032889}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7797514277340442745
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 1.5, z: 0}
+--- !u!114 &7262293639319064342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3527483804
+  InScenePlacedSourceGlobalObjectIdHash: 4077972412
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &3912193068419186556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d018e887dbf6f0e439635b1b9a203fce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hackable
+  ShowTopMostFoldoutHeaderGroup: 1
+  holdDuration: 3
+  promptMessage: Hack
+  isInteractable: 1
+  hackTarget: {fileID: 4063884371877475277}
+  maxHackDistance: 6
+--- !u!114 &1326410086524375763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76938802f7bf4f944b389ee1c5d799c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionNoise
+  ShowTopMostFoldoutHeaderGroup: 1
+  profile: {fileID: 11400000, guid: 2a6f1d8e4b9c47a3b8e0f1a2c3d4e5f6, type: 2}
+  maxDistance: 6
+  maxActivityDurationOverride: 0
+--- !u!114 &3067881349397075771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e8197693cd742d4381e817ced465cb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SuspiciousInteraction
+  ShowTopMostFoldoutHeaderGroup: 1
+  action: 1
+  maxDistance: 6
+  maxActivityDurationOverride: 0
+--- !u!114 &4063884371877475277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7821671180973811217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 622cbae7bc01c6c4886a3b43d66bb85a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzleCameras
+  enemies: []
