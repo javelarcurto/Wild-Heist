@@ -2707,6 +2707,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveTarget
   ShowTopMostFoldoutHeaderGroup: 1
   target: {fileID: 485276677}
+  explosion: {fileID: 5888278641362082046, guid: beb18f7b09513bd47befd480b0c6b013, type: 3}
   explosivesToDetonate: 1
   explosivesAround: []
 --- !u!114 &960128795
@@ -4019,6 +4020,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveTarget
   ShowTopMostFoldoutHeaderGroup: 1
   target: {fileID: 1339283262}
+  explosion: {fileID: 5888278641362082046, guid: beb18f7b09513bd47befd480b0c6b013, type: 3}
   explosivesToDetonate: 1
   explosivesAround: []
 --- !u!114 &1356807419
@@ -4485,6 +4487,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveTarget
   ShowTopMostFoldoutHeaderGroup: 1
   target: {fileID: 1375752843}
+  explosion: {fileID: 5888278641362082046, guid: beb18f7b09513bd47befd480b0c6b013, type: 3}
   explosivesToDetonate: 1
   explosivesAround: []
 --- !u!135 &1451467076
@@ -8720,6 +8723,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExplosiveTarget
   ShowTopMostFoldoutHeaderGroup: 1
   target: {fileID: 7301433650782165342}
+  explosion: {fileID: 5888278641362082046, guid: beb18f7b09513bd47befd480b0c6b013, type: 3}
   explosivesToDetonate: 2
   explosivesAround: []
 --- !u!135 &8104619942210689400
