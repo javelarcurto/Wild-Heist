@@ -429,7 +429,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2179631887
+  GlobalObjectIdHash: 3542679110
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -532,11 +532,12 @@ MonoBehaviour:
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 49160
-  cameraTarget: {fileID: 4583925388773094310}
+  animalHideIndex: 2
   meshPlayer: {fileID: 3152075469892619213}
-  hidePlayer: 1
-  weightCarried: 0
   colHide: {fileID: 0}
+  hidePlayer: 1
+  cameraTarget: {fileID: 4583925388773094310}
+  weightCarried: 0
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -613,6 +614,7 @@ MonoBehaviour:
   staminaRegenRate: 2
   sneakRegenRate: 3
   staminaRegenDelay: 1
+  minStaminaToStart: 1
 --- !u!114 &1140000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0

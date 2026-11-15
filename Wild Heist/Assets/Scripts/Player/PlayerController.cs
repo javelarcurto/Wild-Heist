@@ -38,16 +38,22 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Ground Layer")]
     [SerializeField] private LayerMask groundLayerMask;
-
-    [Header("Target References")]
-    [SerializeField] private Transform cameraTarget;
+    [Header("Hide Settings")]
+    [Range(1, 4)]
+    [SerializeField] private int animalHideIndex; // 1: Jaguar, 2: Parrot, 3: Opossum, 4: Anteater
     [SerializeField] private GameObject meshPlayer;
+    [SerializeField] public Collider colHide;
+
 
     [Header("Hide Bool")]
     public  bool canHide { get; private set; } = false;
     public  bool isHidde { get; set; } = false;
 
     public bool hidePlayer ;
+
+    [Header("Target References")]
+    [SerializeField] private Transform cameraTarget;
+
 
     [Header("Character Carry Capacity")]
     [Range(0f,5f)] public int weightCarried;
@@ -93,7 +99,6 @@ public class PlayerController : NetworkBehaviour
     public bool IsControlled => networkController != null && networkController.IsControlled;
     public bool IsLocallyControlled => networkController != null && networkController.IsLocallyControlled;
 
-    public Collider colHide;
 
     [Header("Character Identity")]
     [SerializeField] private int characterId = -1;
@@ -567,46 +572,68 @@ public class PlayerController : NetworkBehaviour
             {
                 if (isHidden)
                 {
-                    SetHideState(false);
+                    SetHideState(false, 0);
                 }
                 else if (canHide && isGrounded)
                 {
-                    SetHideState(true);
+                    SetHideState(true, animalHideIndex);
                 }
             }
         }
     }
-
-     private void SetHideState(bool hide)
+private void SetHideState(bool hide, int animalIndex)
     {
-        if(hide == true)
+        if (hide == true)
         {
-            colHide.enabled = false;
-            jumpForce =0;
+            if (colHide != null)
+            {
+                colHide.enabled = false;
+                
+                if (colHide.TryGetComponent<HideDetect>(out var hideDetect))
+                {
+                    hideDetect.SetHideSpriteByIndex(animalIndex);
+                }
+            }
+            jumpForce = 0;
         }
         else
         {
-            colHide.enabled = true;
-            colHide = null;
+            if (colHide != null)
+            {
+                if (colHide.TryGetComponent<HideDetect>(out var hideDetect))
+                {
+                    hideDetect.SetHideSpriteByIndex(0);
+                }
+                
+                colHide.enabled = true;
+                colHide = null;
+            }
+            jumpForce = 7f;
         }
-  
+ 
         isHidden = hide;
         isHidde = hide;
-        SetHideStateServerRpc(hide);
+        
+        SetHideStateServerRpc(hide, animalIndex);
     }
 
     [ServerRpc]
-    private void SetHideStateServerRpc(bool hide)
+    private void SetHideStateServerRpc(bool hide, int animalIndex)
     {
-        SetHideStateClientRpc(hide);
+        SetHideStateClientRpc(hide, animalIndex);
     }
 
     [ClientRpc]
-    private void SetHideStateClientRpc(bool hide)
+    private void SetHideStateClientRpc(bool hide, int animalIndex)
     {
         if (meshPlayer != null)
         {
             meshPlayer.SetActive(!hide);
+        }
+
+        if (colHide != null && colHide.TryGetComponent<HideDetect>(out var hideDetect))
+        {
+            hideDetect.SetHideSpriteByIndex(hide ? animalIndex : 0);
         }
     }
     private void HandleJump()
