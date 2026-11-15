@@ -300,7 +300,29 @@ public class CharacterSelectionUI : MonoBehaviour
         }
 
         if (AvailableCharacterManager.Instance != null)
-            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId);
+        {
+            Vector3 currentLinearVel = Vector3.zero;
+            Vector3 currentAngularVel = Vector3.zero;
+            Vector3 currentPosition = Vector3.zero;
+            Quaternion currentRotation = Quaternion.identity;
+            bool hasTransform = false;
+
+            if (PlayerController.LocalInstance != null)
+            {
+                currentPosition = PlayerController.LocalInstance.transform.position;
+                currentRotation = PlayerController.LocalInstance.transform.rotation;
+                hasTransform = true;
+
+                if (PlayerController.LocalInstance.TryGetComponent<Rigidbody>(out var rb))
+                {
+                    currentLinearVel = rb.linearVelocity;
+                    currentAngularVel = rb.angularVelocity;
+                }
+            }
+
+            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId, currentLinearVel, 
+                currentAngularVel, currentPosition, currentRotation, hasTransform);
+        }
 
         CloseUI();
     }
