@@ -180,7 +180,10 @@ public class PlayerController : NetworkBehaviour
             interaction.CancelHoldFromExternal();
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
     }
 
     private void ApplyImprisonedPhysics(bool imprisoned)
@@ -238,7 +241,10 @@ public class PlayerController : NetworkBehaviour
             inputHandler.DisableInput();
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
     }
 
     public void OnTeleported()
@@ -258,7 +264,10 @@ public class PlayerController : NetworkBehaviour
         if (blocked)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -284,7 +293,10 @@ public class PlayerController : NetworkBehaviour
             currentMoveMode = PlayerMoveMode.Idle;
 
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -299,7 +311,10 @@ public class PlayerController : NetworkBehaviour
             currentMoveMode = PlayerMoveMode.Idle;
 
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = movementOverride.GetMovementVelocity();
@@ -370,7 +385,10 @@ public class PlayerController : NetworkBehaviour
         if (isInputBlocked)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -380,7 +398,10 @@ public class PlayerController : NetworkBehaviour
         if (isHidden)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -410,6 +431,10 @@ public class PlayerController : NetworkBehaviour
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
         bool isSprinting = inputHandler != null && inputHandler.IsSprinting;
         bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
+
+        if (playerStamina != null)
+            playerStamina.NotifySprintInput(isSprinting);
+
         bool canSprint = playerStamina != null && playerStamina.CanSprint;
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
 
@@ -440,7 +465,11 @@ public class PlayerController : NetworkBehaviour
             playerStamina.SetSneaking(isSneakGrounded);
 
             if (isActuallySprinting)
+            {
                 playerStamina.ConsumeSprintStamina();
+                if (playerStamina.IsExhausted)
+                    playerStamina.SetSprinting(false);
+            }
         }
 
         float weightModifier = GetCarriedItemWeightModifier();
@@ -686,7 +715,10 @@ public class PlayerController : NetworkBehaviour
         isImprisoned.OnValueChanged -= HandleImprisonedChanged;
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
 
         base.OnNetworkDespawn();
     }
