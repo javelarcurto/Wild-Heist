@@ -20,6 +20,9 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerNameController playerNameController;
     private PlayerInteraction playerInteraction;
     private PlayerClimb playerClimb;
+    private bool isLocalPlayerInitialized;
+
+    public bool IsLocalPlayerInitialized => isLocalPlayerInitialized;
 
     private void Awake()
     {
@@ -67,7 +70,7 @@ public class PlayerNetworkController : NetworkBehaviour
         if (IsLocallyControlled)
             InitializeAsLocalPlayer();
         else
-            CleanupLocalPlayer();
+            UpdatePhysicsState();
     }
 
     public override void OnLostOwnership()
@@ -103,11 +106,12 @@ public class PlayerNetworkController : NetworkBehaviour
 
     public void InitializeAsLocalPlayer()
     {
+        isLocalPlayerInitialized = true;
+
         if (playerController != null)
             PlayerController.LocalInstance = playerController;
 
-        if (playerRigidbody != null)
-            playerRigidbody.isKinematic = false;
+        UpdatePhysicsState();
 
         if (playerInteraction != null)
             playerInteraction.EnableInput();
@@ -123,31 +127,63 @@ public class PlayerNetworkController : NetworkBehaviour
 
     public void CleanupLocalPlayer()
     {
-        if (playerController != null && PlayerController.LocalInstance == playerController)
-            PlayerController.LocalInstance = null;
-
-        if (playerRigidbody != null)
+        if (isLocalPlayerInitialized)
         {
-            if (!playerRigidbody.isKinematic)
-            {
-                playerRigidbody.linearVelocity = Vector3.zero;
-                playerRigidbody.angularVelocity = Vector3.zero;
-                playerRigidbody.useGravity = true;
-            }
+            isLocalPlayerInitialized = false;
 
-            playerRigidbody.isKinematic = true;
+            if (playerController != null && PlayerController.LocalInstance == playerController)
+                PlayerController.LocalInstance = null;
+
+            if (playerInteraction != null)
+                playerInteraction.DisableInput();
+
+            if (playerClimb != null)
+                playerClimb.DisableInput();
+
+            if (playerController != null)
+                playerController.OnLocalPlayerCleanedUp();
+
+            MouseConfinementManager.SetGameplayActive(false);
         }
 
-        if (playerInteraction != null)
-            playerInteraction.DisableInput();
+        UpdatePhysicsState();
+    }
 
-        if (playerClimb != null)
-            playerClimb.DisableInput();
+    public void UpdatePhysicsState()
+    {
+        if (playerRigidbody == null)
+            return;
 
-        if (playerController != null)
-            playerController.OnLocalPlayerCleanedUp();
+        if (playerController != null && playerController.IsImprisoned)
+        {
+            playerRigidbody.isKinematic = true;
+            return;
+        }
 
-        MouseConfinementManager.SetGameplayActive(false);
+        if (IsLocallyControlled)
+        {
+            playerRigidbody.isKinematic = false;
+            playerRigidbody.useGravity = true;
+        }
+        else if (IsServer && !IsControlled)
+        {
+            playerRigidbody.isKinematic = false;
+            playerRigidbody.useGravity = true;
+        }
+        else
+            playerRigidbody.isKinematic = true;
+    }
+
+    public void SetVelocity(Vector3 linearVelocity, Vector3 angularVelocity)
+    {
+        if (playerRigidbody != null)
+        {
+            if (playerRigidbody.isKinematic)
+                playerRigidbody.isKinematic = false;
+
+            playerRigidbody.linearVelocity = linearVelocity;
+            playerRigidbody.angularVelocity = angularVelocity;
+        }
     }
 
     public void ForceLocalControl() => InitializeAsLocalPlayer();

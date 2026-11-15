@@ -227,7 +227,8 @@ public class AvailableCharacterManager : NetworkBehaviour
     #region Character Switching & Server Authority
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    public void RequestSwitchCharacterRpc(int targetCharacterId, RpcParams rpcParams = default)
+    public void RequestSwitchCharacterRpc(int targetCharacterId, Vector3 lastLinearVelocity = default, Vector3 lastAngularVelocity = default, 
+        Vector3 lastPosition = default, Quaternion lastRotation = default, bool hasClientTransform = false, RpcParams rpcParams = default)
     {
         ulong senderClientId = rpcParams.Receive.SenderClientId;
 
@@ -256,28 +257,62 @@ public class AvailableCharacterManager : NetworkBehaviour
         if (newCharacterObj.TryGetComponent(out PlayerController targetController) && targetController.IsImprisoned)
             return;
 
-        ExecuteCharacterSwitchServer(senderClientId, senderData, currentCharacterId, targetCharacterId, oldCharacterObj, newCharacterObj);
+        ExecuteCharacterSwitchServer(senderClientId, senderData, currentCharacterId, targetCharacterId, oldCharacterObj,
+            newCharacterObj, lastLinearVelocity, lastAngularVelocity, lastPosition, lastRotation, hasClientTransform);
     }
 
-    private void ExecuteCharacterSwitchServer(ulong clientId, NetworkPlayerData playerData, int oldCharacterId, int newCharacterId, NetworkObject oldCharacterObj, NetworkObject newCharacterObj)
+    private void ExecuteCharacterSwitchServer(ulong clientId, NetworkPlayerData playerData, int oldCharacterId, int newCharacterId, NetworkObject oldCharacterObj, NetworkObject newCharacterObj, 
+        Vector3 oldLinearVelocity = default, Vector3 oldAngularVelocity = default, Vector3 oldPosition = default, Quaternion oldRotation = default, bool hasClientTransform = false)
     {
         if (oldCharacterObj != null && oldCharacterObj.IsSpawned)
         {
             if (oldCharacterObj.TryGetComponent<PlayerCarry>(out var carry) && carry.IsCarrying())
                 carry.Drop();
 
+            if (oldCharacterObj.OwnerClientId == clientId && clientId != NetworkManager.ServerClientId)
+                oldCharacterObj.RemoveOwnership();
+
+            if (oldCharacterObj.TryGetComponent<Rigidbody>(out var oldRb))
+            {
+                if (clientId != NetworkManager.ServerClientId)
+                {
+                    if (hasClientTransform)
+                    {
+                        oldCharacterObj.transform.SetPositionAndRotation(oldPosition, oldRotation);
+                        if (oldCharacterObj.TryGetComponent<Unity.Netcode.Components.NetworkTransform>(out var netTransform))
+                        {
+                            if (netTransform.CanCommitToTransform)
+                                netTransform.Teleport(oldPosition, oldRotation, oldCharacterObj.transform.localScale);
+                        }
+                    }
+
+                    oldRb.linearVelocity = oldLinearVelocity;
+                    oldRb.angularVelocity = oldAngularVelocity;
+                }
+
+                bool isImprisoned = oldCharacterObj.TryGetComponent<PlayerController>(out var oldPcCheck) && oldPcCheck.IsImprisoned;
+                oldRb.isKinematic = isImprisoned;
+                oldRb.useGravity = true;
+            }
+
             if (oldCharacterObj.TryGetComponent<PlayerController>(out var oldPlayerController))
             {
                 oldPlayerController.SetControllingClientServer(ulong.MaxValue);
                 oldPlayerController.SetPlayerNameServer(string.Empty);
             }
-
-            if (oldCharacterObj.OwnerClientId == clientId && clientId != NetworkManager.ServerClientId)
-                oldCharacterObj.RemoveOwnership();
         }
+
+        Vector3 newLinearVelocity = Vector3.zero;
+        Vector3 newAngularVelocity = Vector3.zero;
 
         if (newCharacterObj != null && newCharacterObj.IsSpawned)
         {
+            if (newCharacterObj.TryGetComponent<Rigidbody>(out var newRb))
+            {
+                newLinearVelocity = newRb.linearVelocity;
+                newAngularVelocity = newRb.angularVelocity;
+            }
+
             if (newCharacterObj.OwnerClientId != clientId)
                 newCharacterObj.ChangeOwnership(clientId);
 
@@ -304,24 +339,27 @@ public class AvailableCharacterManager : NetworkBehaviour
             LobbyNetworkController.Instance.SetPlayerDataDirectly(playerIndex, playerData);
         }
 
-        NotifyCharacterSwitchedClientRpc(clientId, oldCharacterId, newCharacterId);
+        NotifyCharacterSwitchedClientRpc(clientId, oldCharacterId, newCharacterId, newLinearVelocity, newAngularVelocity);
     }
 
     [ClientRpc]
-    private void NotifyCharacterSwitchedClientRpc(ulong clientId, int oldCharacterId, int newCharacterId)
+    private void NotifyCharacterSwitchedClientRpc(ulong clientId, int oldCharacterId, int newCharacterId, Vector3 newLinearVelocity = default, Vector3 newAngularVelocity = default)
     {
         OnCharacterSwitched?.Invoke(clientId, oldCharacterId, newCharacterId);
 
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : ulong.MaxValue;
         if (clientId == localClientId)
         {
+            NetworkObject oldObj = GetCharacterObject(oldCharacterId);
+            if (oldObj != null && oldObj.TryGetComponent<PlayerController>(out var oldPc))
+                oldPc.ForceReleaseLocalControl();
+
             NetworkObject newObj = GetCharacterObject(newCharacterId);
             if (newObj != null && newObj.TryGetComponent<PlayerController>(out var newPc))
+            {
+                newPc.SetVelocity(newLinearVelocity, newAngularVelocity);
                 newPc.ForceLocalControl();
-
-            NetworkObject oldObj = GetCharacterObject(oldCharacterId);
-            if (oldObj != null && oldObj != newObj && oldObj.TryGetComponent<PlayerController>(out var oldPc))
-                oldPc.ForceReleaseLocalControl();
+            }
         }
     }
 

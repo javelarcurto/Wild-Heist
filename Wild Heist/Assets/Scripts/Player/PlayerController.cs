@@ -184,6 +184,12 @@ public class PlayerController : NetworkBehaviour
             playerStamina.SetSprinting(false);
             playerStamina.ResetSprintExhaustion();
         }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
+        }
     }
 
     private void ApplyImprisonedPhysics(bool imprisoned)
@@ -211,7 +217,9 @@ public class PlayerController : NetworkBehaviour
             hasStoredKinematicState = false;
         }
 
-        if (!playerRigidbody.isKinematic)
+        if (networkController != null)
+            networkController.UpdatePhysicsState();
+        else if (!playerRigidbody.isKinematic)
         {
             playerRigidbody.linearVelocity = Vector3.zero;
             playerRigidbody.angularVelocity = Vector3.zero;
@@ -244,6 +252,12 @@ public class PlayerController : NetworkBehaviour
         {
             playerStamina.SetSprinting(false);
             playerStamina.ResetSprintExhaustion();
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
         }
     }
 
@@ -286,7 +300,12 @@ public class PlayerController : NetworkBehaviour
     private void FixedUpdate()
     {
         if (!IsLocallyControlled)
+        {
+            if (IsServer && !IsControlled)
+                CheckGrounded();
+
             return;
+        }
 
         if (isImprisoned.Value)
         {
@@ -692,6 +711,20 @@ public class PlayerController : NetworkBehaviour
             networkController.ForceReleaseLocalControl();
     }
 
+    public void SetVelocity(Vector3 linearVelocity, Vector3 angularVelocity)
+    {
+        if (networkController != null)
+            networkController.SetVelocity(linearVelocity, angularVelocity);
+        else if (playerRigidbody != null)
+        {
+            if (playerRigidbody.isKinematic)
+                playerRigidbody.isKinematic = false;
+
+            playerRigidbody.linearVelocity = linearVelocity;
+            playerRigidbody.angularVelocity = angularVelocity;
+        }
+    }
+
     #endregion
     #region Player Name & Teleport
 
@@ -718,6 +751,12 @@ public class PlayerController : NetworkBehaviour
         {
             playerStamina.SetSprinting(false);
             playerStamina.ResetSprintExhaustion();
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
         }
 
         base.OnNetworkDespawn();
