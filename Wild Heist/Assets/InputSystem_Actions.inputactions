@@ -157,6 +157,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "DisguiseSlot",
+                    "type": "Button",
+                    "id": "e98df896-1c7b-4b21-995f-9e3e782c5750",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Drop",
                     "type": "Button",
                     "id": "60eb90af-ba56-457f-a6f5-66ec302ff463",
@@ -737,6 +747,39 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "InventorySlot3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a5137839-44d5-455b-b9d9-2e1d7f45c901",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "DisguiseSlot",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b7258410-63e2-463d-88b1-3f2e8a56d102",
+                    "path": "<Keyboard>/numpad4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "DisguiseSlot",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c8369521-74f3-474e-99c2-4a3f9b67e203",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "DisguiseSlot",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

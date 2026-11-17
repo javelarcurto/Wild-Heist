@@ -26,6 +26,7 @@ public class PlayerInputHandler : MonoBehaviour
     private PlayerInventory playerInventory;
     private PlayerCarry playerCarry;
     private PlayerController playerController;
+    private PlayerInfiltrator playerInfiltrator;
 
     private bool IsPlayerImprisoned =>
         playerController != null && playerController.IsImprisoned;
@@ -65,6 +66,9 @@ public class PlayerInputHandler : MonoBehaviour
 
         if (playerController == null)
             playerController = GetComponent<PlayerController>();
+
+        if (playerInfiltrator == null)
+            playerInfiltrator = GetComponent<PlayerInfiltrator>();
 
         inputActions.Enable();
     }
@@ -112,6 +116,9 @@ public class PlayerInputHandler : MonoBehaviour
             else if (inputActions.Player.InventorySlot3.WasPressedThisFrame())
                 SelectInventorySlot(2);
 
+            else if (inputActions.Player.DisguiseSlot.WasPressedThisFrame())
+                CycleDisguise();
+
             else if (inputActions.Player.Drop.WasPressedThisFrame())
                 DropItem();
         }
@@ -138,6 +145,15 @@ public class PlayerInputHandler : MonoBehaviour
 
         if (playerInventory != null)
             playerInventory.SelectSlot(slotIndex);
+    }
+
+    private void CycleDisguise()
+    {
+        if (playerInfiltrator == null)
+            playerInfiltrator = GetComponent<PlayerInfiltrator>();
+
+        if (playerInfiltrator != null)
+            playerInfiltrator.CycleNextDisguise();
     }
 
     private void DropInventorySlot()

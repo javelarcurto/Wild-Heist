@@ -115,7 +115,13 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
             return;
         }
 
-        if (!sequence.TryNext(info, out string line))
+        int disguiseId = 0;
+        if (interactor.TryGetComponent(out PlayerInfiltrator infiltrator))
+        {
+            disguiseId = infiltrator.ActiveDisguiseId;
+        }
+
+        if (!sequence.TryNext(info, disguiseId, out string line))
             return;
 
         DialogueUI dialogueUI = DialogueUI.Instance;
