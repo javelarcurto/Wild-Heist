@@ -4511,7 +4511,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DevelopmentGameBootstrap
   enableTestMode: 1
-  character: 1
+  character: 0
   playerName: Test Player
   customSpawnPoint: {fileID: 1315782281}
   framesBeforeStartHost: 1
@@ -7908,7 +7908,8 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 4111621384
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5306238960658182452, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

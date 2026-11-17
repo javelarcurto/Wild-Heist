@@ -87,6 +87,9 @@ public class PrisonSystem : NetworkBehaviour
         if (playerObject.TryGetComponent(out PlayerCarry playerCarry))
             playerCarry.ForceDropServer();
 
+        if (playerObject.TryGetComponent(out PlayerDrag playerDrag))
+            playerDrag.ForceReleaseServer();
+
         playerController.SetImprisonedServer(true);
 
         Vector3 cagePosition = playerObject.transform.position;

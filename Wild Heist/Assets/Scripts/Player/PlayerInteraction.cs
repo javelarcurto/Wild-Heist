@@ -119,6 +119,12 @@ public class PlayerInteraction : NetworkBehaviour
             Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Interactables' is missing.");
         else
             interactLayer |= 1 << interactablesLayer;
+
+        int pushableLayer = LayerMask.NameToLayer("Pushable");
+        if (pushableLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Pushable' is missing.");
+        else
+            interactLayer |= 1 << pushableLayer;
     }
 
     #endregion
