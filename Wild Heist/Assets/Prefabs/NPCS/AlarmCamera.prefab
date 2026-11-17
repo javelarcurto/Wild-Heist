@@ -23,6 +23,8 @@ GameObject:
   - component: {fileID: 1742460979981051743}
   - component: {fileID: 3111052476261205755}
   - component: {fileID: 1647138887734347916}
+  - component: {fileID: 8300000000000000001}
+  - component: {fileID: 8300000000000000002}
   m_Layer: 11
   m_Name: AlarmCamera
   m_TagString: Untagged
@@ -273,7 +275,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   ShowTopMostFoldoutHeaderGroup: 1
-  kind: 1
+  archetype: 1
   defaultKnockoutDuration: 5
   slipCooldown: 1.5
   animator: {fileID: 0}
@@ -366,3 +368,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHackTarget
   disablePermanently: 1
+--- !u!114 &8300000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8253669041413188227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131415161718191a1b1c1d1e1f202122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcRoutine
+  actions: []
+--- !u!114 &8300000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8253669041413188227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1415161718191a1b1c1d1e1f20212223, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationDriver
+  animator: {fileID: 0}
+  speedParameter: Speed
+  runParameter: Run
+  runSpeedThreshold: 4

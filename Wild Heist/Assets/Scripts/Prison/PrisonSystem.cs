@@ -76,7 +76,7 @@ public class PrisonSystem : NetworkBehaviour
 
         if (playerController.IsImprisoned)
         {
-            if (guard.HasAssignedPost)
+            if (guard.HasAssignedPost && NpcArchetypeRules.AssignsToCage(guard.Archetype))
                 guard.ChangeState(EnemyState.CagePatrol);
             else
                 guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
@@ -104,6 +104,15 @@ public class PrisonSystem : NetworkBehaviour
         DetachGuardFromCurrentPost(guard);
         cage.InitializeServer(playerObject, guard);
         cage.PinPrisonerServer();
+
+        if (!NpcArchetypeRules.AssignsToCage(guard.Archetype))
+        {
+            cage.DetachGuard();
+            ClearGuardPost(guard);
+            guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
+            TryTriggerDefeatIfAllImprisoned();
+            return true;
+        }
 
         bool hasPost = cage.TryBuildPatrolPath(patrolRadius, NavMeshSampleRadius);
         if (!hasPost)

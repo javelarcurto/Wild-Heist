@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
+[AddComponentMenu("Wild Heist/NPC/Core/Nav Mesh Movement")]
 public class NavMeshMovement : Movement
 {
     private NavMeshAgent agent;

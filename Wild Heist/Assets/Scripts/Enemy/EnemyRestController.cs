@@ -2,7 +2,8 @@ using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>Server: optional guard rest — vision stays active; no noise investigate or sight reaction until awake.</summary>
+/// <summary>Server: optional guard rest — vision stays active; noise and dispatch suppressed until awake.</summary>
+[AddComponentMenu("Wild Heist/NPC/Modifiers/Enemy Rest Controller")]
 public class EnemyRestController : NetworkBehaviour
 {
     [SerializeField] private bool startsResting;
@@ -21,16 +22,18 @@ public class EnemyRestController : NetworkBehaviour
 
     private Enemy enemy;
     private PatrolBehavior patrol;
-    private EnemyPatrolPolicy patrolPolicy;
     private NoiseHearing hearing;
     private NpcDialogue dialogue;
-    private Animator animator;
+    private EnemyAnimationDriver animationDriver;
     private bool applyRestWhenPatrolReady;
     private AlarmSystem subscribedAlarm;
 
     public bool IsResting => isResting.Value;
-
+    public bool SuppressesNoise => isResting.Value;
+    public bool SuppressesDispatch => isResting.Value;
     public bool RestEnabled => HasRestConfiguration;
+    public PatrolPath RestPatrolPath => restPatrolPath;
+    public PatrolPath AwakePatrolPath => awakePatrolPath;
 
     private bool HasRestConfiguration =>
         restPatrolPath != null && dialogueWhileResting != null;
@@ -46,10 +49,9 @@ public class EnemyRestController : NetworkBehaviour
     {
         enemy = GetComponent<Enemy>();
         patrol = GetComponent<PatrolBehavior>();
-        patrolPolicy = GetComponent<EnemyPatrolPolicy>();
         hearing = GetComponent<NoiseHearing>();
         dialogue = GetComponent<NpcDialogue>();
-        animator = GetComponentInChildren<Animator>();
+        animationDriver = GetComponent<EnemyAnimationDriver>();
 
         if (awakePatrolPath == null && patrol != null)
             awakePatrolPath = patrol.Path;
@@ -71,8 +73,11 @@ public class EnemyRestController : NetworkBehaviour
         if (!IsServer || !HasRestConfiguration)
             return;
 
-        if (patrolPolicy == null)
-            Debug.LogError($"[{nameof(EnemyRestController)}] '{name}' has no {nameof(EnemyPatrolPolicy)}.");
+        if (enemy != null && !NpcArchetypeRules.CanRest(enemy.Archetype))
+        {
+            Debug.LogError($"[{nameof(EnemyRestController)}] '{name}' archetype {enemy.Archetype} cannot rest.");
+            return;
+        }
 
         if (awakePatrolPath == null)
             Debug.LogError($"[{nameof(EnemyRestController)}] '{name}' has no {nameof(awakePatrolPath)}. Assign it or keep {nameof(PatrolBehavior.Path)} on the prefab.");
@@ -107,11 +112,25 @@ public class EnemyRestController : NetworkBehaviour
 
     private void HandleEnemyStateChanged(EnemyState previous, EnemyState current)
     {
-        if (!IsServer || !applyRestWhenPatrolReady || current != EnemyState.Patrol)
+        if (!IsServer)
             return;
 
-        applyRestWhenPatrolReady = false;
-        SetRestingServer(true);
+        if (applyRestWhenPatrolReady && current == EnemyState.Patrol)
+        {
+            applyRestWhenPatrolReady = false;
+            SetRestingServer(true);
+            return;
+        }
+
+        if (!isResting.Value)
+            return;
+
+        if (current == EnemyState.Chase
+            || current == EnemyState.RaiseAlarm
+            || current == EnemyState.Investigate)
+        {
+            SetRestingServer(false);
+        }
     }
 
     private IEnumerator SubscribeToAlarmWhenReady()
@@ -151,7 +170,6 @@ public class EnemyRestController : NetworkBehaviour
             }
 
             isResting.Value = true;
-            patrolPolicy?.SetRestOverlay(true);
             hearing?.SetListeningEnabled(false);
             dialogue?.ServerApplyDialogueInfo(dialogueWhileResting);
             patrol?.SetPatrolPath(restPatrolPath, true);
@@ -159,15 +177,23 @@ public class EnemyRestController : NetworkBehaviour
         }
 
         isResting.Value = false;
-        patrolPolicy?.SetRestOverlay(false);
         hearing?.SetListeningEnabled(true);
         ApplyAwakeDialogue();
 
         if (awakePatrolPath != null && patrol != null)
             patrol.SetPatrolPath(awakePatrolPath, true);
 
-        if (animator != null && !string.IsNullOrEmpty(wakeAnimationTrigger))
-            animator.SetTrigger(wakeAnimationTrigger);
+        if (!string.IsNullOrEmpty(wakeAnimationTrigger))
+        {
+            if (animationDriver != null)
+                animationDriver.PlayTrigger(wakeAnimationTrigger);
+            else
+            {
+                Animator animator = GetComponentInChildren<Animator>();
+                if (animator != null)
+                    animator.SetTrigger(wakeAnimationTrigger);
+            }
+        }
     }
 
     private void ApplyAwakeDialogue()

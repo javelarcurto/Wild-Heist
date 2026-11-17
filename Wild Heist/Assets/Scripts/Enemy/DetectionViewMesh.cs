@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[AddComponentMenu("Wild Heist/NPC/Presentation/Detection View Mesh")]
 public class DetectionViewMesh : MonoBehaviour
 {
     [SerializeField] private Material viewMaterial;
@@ -239,10 +240,10 @@ public class DetectionViewMesh : MonoBehaviour
                 return disabledViewColor;
 
             EnemyState state = enemy.CurrentState;
-            if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm || state == EnemyState.CagePatrol)
+            if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm || state == EnemyState.CagePatrol || state == EnemyState.ReportToGuard)
                 return alertViewColor;
 
-            if (state == EnemyState.Investigate)
+            if (state == EnemyState.Investigate || state == EnemyState.ReceiveReport)
                 return suspiciousViewColor;
         }
 

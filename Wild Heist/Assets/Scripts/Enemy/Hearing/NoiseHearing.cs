@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
+[AddComponentMenu("Wild Heist/NPC/Senses/Noise Hearing")]
 public class NoiseHearing : NetworkBehaviour
 {
     private struct PendingNoise

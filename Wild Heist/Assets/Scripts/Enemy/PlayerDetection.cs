@@ -14,6 +14,7 @@ public enum PlayerDetectionFilter
     Alerted
 }
 
+[AddComponentMenu("Wild Heist/NPC/Senses/Player Detection")]
 public class PlayerDetection : MonoBehaviour
 {
     [Header("Detection")]

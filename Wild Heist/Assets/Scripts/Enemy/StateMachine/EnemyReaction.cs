@@ -12,16 +12,40 @@ public static class EnemyReaction
         hasLoggedMissingGuardCall = false;
     }
 
-    /// <summary>Retorna true se o NPC trocou de estado (Chase ou RaiseAlarm).</summary>
+    /// <summary>Server: routes sight reaction by <see cref="NpcArchetype"/>.</summary>
+    public static bool TryReactToSight(Enemy enemy, ulong clientId, Vector3 playerPosition)
+    {
+        if (enemy == null)
+            return false;
+
+        switch (NpcArchetypeRules.SightResponse(enemy.Archetype))
+        {
+            case NpcSightResponse.Chase:
+                if (enemy.Chase == null)
+                    return false;
+                enemy.ChangeState(EnemyState.Chase, clientId);
+                return true;
+
+            case NpcSightResponse.RaiseAlarm:
+                return TryRaiseAlarm(enemy, clientId);
+
+            case NpcSightResponse.ReportToGuard:
+                return TryReportToGuard(enemy, clientId, playerPosition);
+
+            case NpcSightResponse.None:
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Server: Chase or RaiseAlarm based on components (Investigate / Talk Alerted path).</summary>
     public static bool TryReact(Enemy enemy, ulong clientId)
     {
-        if (enemy.Chase != null)
-        {
-            enemy.ChangeState(EnemyState.Chase, clientId);
-            return true;
-        }
+        return TryReactToSight(enemy, clientId, enemy != null ? enemy.transform.position : Vector3.zero);
+    }
 
-        // Sem Chase nem Alarm: o NPC não reage à detecção.
+    private static bool TryRaiseAlarm(Enemy enemy, ulong clientId)
+    {
         if (enemy.Alarm == null)
             return false;
 
@@ -43,18 +67,23 @@ public static class EnemyReaction
         return true;
     }
 
-    /// <summary>Passive NPCs: call nearest dispatchable guard (implemented with <see cref="GuardDispatchSystem"/>).</summary>
-    public static bool TryCallGuard(Enemy enemy, ulong clientId, Vector3 playerPosition)
+    private static bool TryReportToGuard(Enemy enemy, ulong clientId, Vector3 playerPosition)
     {
-        if (GuardDispatchSystem.TryDispatchNearest(playerPosition, out _))
-            return true;
+        if (enemy.GuardReport == null)
+            return false;
 
-        if (!hasLoggedMissingGuardCall)
+        if (!GuardDispatchSystem.TryFindNearestReceiver(playerPosition, enemy, out Enemy guard))
         {
-            Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' uses {EnemySightReaction.CallGuard} but dispatch failed. Add {nameof(GuardDispatchSystem)} to the scene and dispatchable guards.");
-            hasLoggedMissingGuardCall = true;
+            if (!hasLoggedMissingGuardCall)
+            {
+                Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' could not find a dispatch receiver. Add {nameof(GuardDispatchSystem)} and Patroller/Alarmist guards.");
+                hasLoggedMissingGuardCall = true;
+            }
+
+            return false;
         }
 
-        return false;
+        enemy.ChangeState(EnemyState.ReportToGuard, new GuardReportContext(guard, playerPosition, clientId));
+        return true;
     }
 }

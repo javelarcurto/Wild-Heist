@@ -9,7 +9,6 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (context is PatrolEntry entry && entry == PatrolEntry.Resume)
         {
             enemy.Patrol.ResumePatrol();
-            // Player ainda no cone ao voltar do alarme: sem isso a mesma detecção subiria vários níveis.
             holdUntilDetectionClears = true;
             return;
         }
@@ -54,28 +53,7 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (holdUntilDetectionClears)
             return false;
 
-        EnemyPatrolPolicy policy = enemy.PatrolPolicy;
-        if (policy != null && !policy.ReactOnSight)
-            return false;
-
-        EnemySightReaction reaction = policy != null ? policy.SightReaction : EnemySightReaction.ChaseOrAlarm;
-
-        switch (reaction)
-        {
-            case EnemySightReaction.None:
-                return false;
-            case EnemySightReaction.ChaseOrAlarm:
-                return EnemyReaction.TryReact(enemy, clientId);
-            case EnemySightReaction.InvestigateOnly:
-                if (enemy.Investigate == null)
-                    return false;
-                enemy.ChangeState(EnemyState.Investigate, playerPosition);
-                return true;
-            case EnemySightReaction.CallGuard:
-                return EnemyReaction.TryCallGuard(enemy, clientId, playerPosition);
-            default:
-                return false;
-        }
+        return EnemyReaction.TryReactToSight(enemy, clientId, playerPosition);
     }
 
     private static void TryInvestigateNoise(Enemy enemy)
@@ -83,8 +61,10 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (enemy.Investigate == null || enemy.Hearing == null)
             return;
 
-        EnemyPatrolPolicy policy = enemy.PatrolPolicy;
-        if (policy != null && !policy.InvestigateNoise)
+        if (!NpcArchetypeRules.ListensToNoise(enemy.Archetype))
+            return;
+
+        if (enemy.Rest != null && enemy.Rest.SuppressesNoise)
             return;
 
         if (enemy.Hearing.TryConsumeTrigger(out Vector3 sourcePosition))

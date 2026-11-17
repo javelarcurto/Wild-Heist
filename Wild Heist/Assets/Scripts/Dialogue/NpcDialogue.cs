@@ -2,6 +2,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 [RequireComponent(typeof(Enemy))]
+[AddComponentMenu("Wild Heist/NPC/Capabilities/Npc Dialogue")]
 public class NpcDialogue : NetworkBehaviour, IInteractable
 {
     private const ulong NoTalker = ulong.MaxValue;

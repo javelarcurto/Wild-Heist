@@ -6,5 +6,7 @@ public enum EnemyState
     KnockedOut,
     Investigate,
     Talk,
-    CagePatrol
+    CagePatrol,
+    ReportToGuard,
+    ReceiveReport
 }

@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>Server: one per gameplay scene; sends nearest dispatchable guard to Investigate at a world position.</summary>
+/// <summary>Server: one per gameplay scene; finds nearest dispatchable guard for passive reports.</summary>
+[AddComponentMenu("Wild Heist/NPC/Systems/Guard Dispatch System")]
 public class GuardDispatchSystem : NetworkBehaviour
 {
     public static GuardDispatchSystem Instance { get; private set; }
@@ -42,7 +43,7 @@ public class GuardDispatchSystem : NetworkBehaviour
         registeredGuards.RemoveAll(e => e == null);
     }
 
-    public static bool TryDispatchNearest(Vector3 worldPosition, out Enemy guard)
+    public static bool TryFindNearestReceiver(Vector3 worldPosition, Enemy exclude, out Enemy guard)
     {
         guard = null;
 
@@ -60,7 +61,16 @@ public class GuardDispatchSystem : NetworkBehaviour
                 continue;
             }
 
+            if (candidate == exclude)
+                continue;
+
+            if (!NpcArchetypeRules.IsDispatchReceiver(candidate.Archetype))
+                continue;
+
             if (candidate.Investigate == null)
+                continue;
+
+            if (candidate.Rest != null && candidate.Rest.SuppressesDispatch)
                 continue;
 
             if (candidate.CurrentState != EnemyState.Patrol && candidate.CurrentState != EnemyState.Investigate)
@@ -76,10 +86,6 @@ public class GuardDispatchSystem : NetworkBehaviour
             guard = candidate;
         }
 
-        if (guard == null)
-            return false;
-
-        guard.ChangeState(EnemyState.Investigate, worldPosition);
-        return true;
+        return guard != null;
     }
 }
