@@ -17,6 +17,7 @@ public class PlayerController : NetworkBehaviour
     [Header("Animations")]
     private int inputXHash = Animator.StringToHash("InputX");
     private int inputYHash = Animator.StringToHash("InputY");
+    private int isDraggingHash = Animator.StringToHash("IsDragging");
     [SerializeField] private Animator animator;
     [SerializeField] private float animationDampTime = 0.1f;
 
@@ -69,6 +70,7 @@ public class PlayerController : NetworkBehaviour
     private PlayerStamina playerStamina;
     private PlayerNameController nameController;
     private PlayerCarry playerCarry;
+    private PlayerDrag playerDrag;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
     private readonly NetworkVariable<bool> isImprisoned = new(
@@ -117,6 +119,7 @@ public class PlayerController : NetworkBehaviour
         inputHandler = GetComponent<PlayerInputHandler>();
         playerStamina = GetComponent<PlayerStamina>();
         playerCarry = GetComponent<PlayerCarry>();
+        playerDrag = GetComponent<PlayerDrag>();
         nameController = GetComponent<PlayerNameController>();
 
         if (nameController == null)
@@ -127,11 +130,26 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleAnimation()
     {
-        if (animator == null )
-        return;
+        if (animator == null)
+            return;
+
+        bool isDragging = playerDrag != null && playerDrag.IsDragging;
+        animator.SetBool(isDraggingHash, isDragging);
+
+        if (isDragging)
+        {
+            float pushPull = 0f;
+            if (MoveInput.y > 0.2f)
+                pushPull = 1f;
+            else if (MoveInput.y < -0.2f)
+                pushPull = -1f;
+
+            animator.SetFloat(inputXHash, 0f, animationDampTime, Time.deltaTime);
+            animator.SetFloat(inputYHash, pushPull, animationDampTime, Time.deltaTime);
+            return;
+        }
 
         Vector2 entrada = MoveInput;
-
         animator.SetFloat(inputXHash, entrada.x, animationDampTime, Time.deltaTime);
         animator.SetFloat(inputYHash, entrada.y, animationDampTime, Time.deltaTime);
     }

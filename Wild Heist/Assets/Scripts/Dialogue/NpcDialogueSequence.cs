@@ -56,6 +56,13 @@ public class NpcDialogueSequence
         canUndo = false;
     }
 
+    public void ResetProgress()
+    {
+        current = Start;
+        beforeLast = Start;
+        canUndo = false;
+    }
+
     private string Advance(NpcDialogueInfo info)
     {
         int crucialCount = info.CrucialCount;

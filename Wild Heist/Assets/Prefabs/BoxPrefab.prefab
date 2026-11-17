@@ -105,7 +105,7 @@ GameObject:
   - component: {fileID: 4515246625637261223}
   - component: {fileID: 5607947607771993453}
   - component: {fileID: 1140000000000000001}
-  - component: {fileID: 1140000000000000002}
+  - component: {fileID: 740792852910375812}
   m_Layer: 14
   m_Name: BoxPrefab
   m_TagString: Untagged
@@ -189,7 +189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3375286903
+  GlobalObjectIdHash: 3919290841
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -279,12 +279,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2c3d4e5f6a708192a3b4c5d6e7f8012, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Interactable
-  promptMessage: Interact with the box
+  promptMessage: Drag
   isInteractable: 1
   onInteracted:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &1140000000000000002
+--- !u!114 &740792852910375812
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -293,18 +293,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 9190744553683913316}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3d4e5f6a7b8091a2b3c4d5e6f708123, type: 3}
+  m_Script: {fileID: 11500000, guid: c65b6ca6cd166c444bb4dc0a5102033d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Carryable
+  m_EditorClassIdentifier: Assembly-CSharp::DraggableProp
   ShowTopMostFoldoutHeaderGroup: 1
-  carryPositionOffset: {x: 0, y: 0, z: 0}
-  carryRotationOffset: {x: 0, y: 0, z: 0}
-  objectRigidbody: {fileID: 7584909351885567575}
-  objectCollider: {fileID: 6584909351885567574}
-  objectMass: 1000
-  canBePushed: 1
-  canBeCarried: 1
-  pickupWeightRequirement: 0
-  safeDropIgnoreDuration: 0.35
-  carryNoiseProfile: {fileID: 0}
-  isSuspiciousToCarry: 1
+  requiredCapacity: 5
+  forwardMin: -10
+  forwardMax: 10
+  sideMin: -10
+  sideMax: 10
+  dragSpeed: 2.5
+  maxGrabDistance: 3.5
+  faceDotThreshold: 0.45
+  holdPadding: 0.35
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  boxcastSkin: 0.05

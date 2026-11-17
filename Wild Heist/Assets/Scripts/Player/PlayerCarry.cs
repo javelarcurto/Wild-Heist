@@ -94,7 +94,10 @@ public class PlayerCarry : NetworkBehaviour
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetObjectId, out var targetNetObj))
             return;
 
-        if (!targetNetObj.TryGetComponent<Carryable>(out var carryable))
+        if (!targetNetObj.TryGetComponent<Carryable>(out var carryable) || !carryable.enabled)
+            return;
+
+        if (targetNetObj.TryGetComponent<DraggableProp>(out _))
             return;
 
         if (carryable.IsCarried)

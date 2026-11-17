@@ -54,6 +54,9 @@ public class PlayerPushController : NetworkBehaviour
                                   ?? collision.gameObject.GetComponent<NetworkObject>();
         if (targetNetObj == null || targetNetObj == NetworkObject) return;
 
+        if (targetNetObj.TryGetComponent<DraggableProp>(out _))
+            return;
+
         if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
         {
             if (carryable.IsCarried) return;
@@ -146,6 +149,9 @@ public class PlayerPushController : NetworkBehaviour
 
         float distance = Vector3.Distance(transform.position, targetNetObj.transform.position);
         if (distance > 6f) return;
+
+        if (targetNetObj.TryGetComponent<DraggableProp>(out _))
+            return;
 
         if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
         {

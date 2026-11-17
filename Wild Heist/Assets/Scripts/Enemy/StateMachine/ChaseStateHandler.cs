@@ -44,12 +44,13 @@ public class ChaseStateHandler : IEnemyStateHandler
         switch (result)
         {
             case ChaseTickResult.LostTarget:
-                if (enemy.HasAssignedPost)
+                if (enemy.HasAssignedPost && NpcArchetypeRules.AssignsToCage(enemy.Archetype))
                     enemy.ChangeState(EnemyState.CagePatrol);
                 else
-                    enemy.ChangeState(EnemyState.Patrol);
+                    enemy.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
                 break;
             case ChaseTickResult.Caught:
+                enemy.AnimationDriver?.PlayAttack();
                 RequestImprison(enemy);
                 break;
             case ChaseTickResult.Continue:

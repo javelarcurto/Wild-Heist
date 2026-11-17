@@ -32,8 +32,8 @@ public class TalkStateHandler : IEnemyStateHandler
     public void Tick(Enemy enemy)
     {
         if (enemy.Detection != null
-            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out _)
-            && EnemyReaction.TryReact(enemy, detectedId))
+            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out Vector3 playerPosition)
+            && EnemyReaction.TryReactToSight(enemy, detectedId, playerPosition))
             return;
 
         NpcDialogue dialogue = enemy.Dialogue;
