@@ -6500,6 +6500,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1190918098
       objectReference: {fileID: 0}
+    - target: {fileID: 709555574392882389, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 777608629216840081, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -6860,6 +6864,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1685209977
       objectReference: {fileID: 0}
+    - target: {fileID: 3097473105050056567, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlacedDisabledByDefault
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3119028767553101671, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -7180,6 +7188,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3729575757
       objectReference: {fileID: 0}
+    - target: {fileID: 4691775109268976372, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4758456317127612912, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -7287,6 +7299,10 @@ PrefabInstance:
     - target: {fileID: 5298826978888263799, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 3563075015
+      objectReference: {fileID: 0}
+    - target: {fileID: 5298826978888263799, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlacedDisabledByDefault
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5398802044868779393, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -7479,6 +7495,10 @@ PrefabInstance:
     - target: {fileID: 6932546750884101274, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2153514841
+      objectReference: {fileID: 0}
+    - target: {fileID: 6939510322785830985, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6956057629904751385, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -7776,6 +7796,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 4112586563
       objectReference: {fileID: 0}
+    - target: {fileID: 8420317541434376020, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlacedDisabledByDefault
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8600997010534317398, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -7856,6 +7880,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 4026893715
       objectReference: {fileID: 0}
+    - target: {fileID: 8957454851079710167, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8977686946264888015, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -7910,7 +7938,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 5306238960658182452, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4691775109268976372, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+    - {fileID: 8957454851079710167, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+    - {fileID: 6939510322785830985, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
