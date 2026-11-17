@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 954753331956288830}
   - component: {fileID: -1258422752622486384}
   - component: {fileID: 8869703046252099539}
+  - component: {fileID: 3586530742774188335}
   m_Layer: 10
   m_Name: AnteaterPrefab
   m_TagString: Player
@@ -701,7 +702,7 @@ MonoBehaviour:
   detectionRadius: 0.35
   interactLayer:
     serializedVersion: 2
-    m_Bits: 24832
+    m_Bits: 26880
 --- !u!114 &1140000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -788,6 +789,22 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   safeHeight: 3
   upDelay: 2
+--- !u!114 &3586530742774188335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3682f4e7568ece6478277618ff668654, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDrag
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxGrabDistance: 3.5
+  rotationSpeed: 12
+  followLerp: 18
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
