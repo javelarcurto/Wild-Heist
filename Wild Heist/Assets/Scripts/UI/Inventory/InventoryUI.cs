@@ -10,13 +10,18 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private Image[] slotIcons = new Image[PlayerInventory.SlotCount];
     [SerializeField] private TextMeshProUGUI[] slotLabels = new TextMeshProUGUI[PlayerInventory.SlotCount];
 
+    [Header("Disguise")]
+    [SerializeField] private TextMeshProUGUI wearingLabel;
+
     [Header("Colors")]
     [SerializeField] private Color normalBorderColor = new Color(1f, 1f, 1f, 0.4f);
     [SerializeField] private Color selectedBorderColor = new Color(1f, 0.85f, 0.2f, 1f);
 
     private CanvasGroup canvasGroup;
     private PlayerInventory localInventory;
+    private PlayerDisguise localDisguise;
     private bool isVisible;
+    private bool hasLoggedMissingWearingLabel;
 
     private void Awake()
     {
@@ -80,17 +85,53 @@ public class InventoryUI : MonoBehaviour
         localInventory = inv;
         localInventory.OnSlotChanged += HandleSlotChanged;
         localInventory.OnSelectedSlotChanged += HandleSelectedSlotChanged;
+        localDisguise = inv.GetComponent<PlayerDisguise>();
+        if (localDisguise != null)
+            localDisguise.OnWornDisguiseChanged += HandleWornDisguiseChanged;
+
+        if (wearingLabel == null && localDisguise != null && !hasLoggedMissingWearingLabel)
+        {
+            hasLoggedMissingWearingLabel = true;
+            PlayerDisguise.NotifyMissingWearingLabelOnce();
+        }
+
         RefreshAll();
     }
 
     private void UnbindInventory()
     {
+        if (localDisguise != null)
+        {
+            localDisguise.OnWornDisguiseChanged -= HandleWornDisguiseChanged;
+            localDisguise = null;
+        }
+
         if (localInventory == null)
             return;
 
         localInventory.OnSlotChanged -= HandleSlotChanged;
         localInventory.OnSelectedSlotChanged -= HandleSelectedSlotChanged;
         localInventory = null;
+    }
+
+    private void HandleWornDisguiseChanged(int itemId)
+    {
+        RefreshWearingLabel();
+    }
+
+    private void RefreshWearingLabel()
+    {
+        if (wearingLabel == null)
+            return;
+
+        if (localDisguise == null || !localDisguise.IsWearing)
+        {
+            wearingLabel.text = string.Empty;
+            return;
+        }
+
+        DisguiseDefinition def = PlayerDisguise.GetDisguiseDefinition(localDisguise.WornDisguiseItemId);
+        wearingLabel.text = def != null ? $"Wearing: {def.ItemName}" : "Wearing: Disguise";
     }
 
     private void HandleSlotChanged(int slotIndex, int newItemId)
@@ -111,6 +152,7 @@ public class InventoryUI : MonoBehaviour
             UpdateSlotIcon(i);
 
         RefreshLabelsAndBorders();
+        RefreshWearingLabel();
     }
 
     private void RefreshLabelsAndBorders()

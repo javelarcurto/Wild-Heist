@@ -549,11 +549,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
   ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
-  info: {fileID: 11400000, guid: c5284390eab4a8a4498cff3d4fb92382, type: 2}
+  info: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
   clientDialogueSyncPool: []
+  specialSlot1:
+    optionId: 
+    contextVolume: {fileID: 0}
+    requireManualUnlock: 0
+    onChosen:
+      m_PersistentCalls:
+        m_Calls: []
+  specialSlot2:
+    optionId: 
+    contextVolume: {fileID: 0}
+    requireManualUnlock: 0
+    onChosen:
+      m_PersistentCalls:
+        m_Calls: []
   turnSpeed: 360
   maxTalkDistance: 5
   maxTalkDuration: 60
+  attentionSeconds: 8
+  minAttentionSeconds: 3
+  stallBonusSeconds: 4
+  silenceTailSeconds: 1.5
+  breakLineSeconds: 2
+  pissedDuration: 12
+  onPatienceBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &8200000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -582,7 +605,7 @@ MonoBehaviour:
   animator: {fileID: 5380929554973765213}
   speedParameter: Speed
   runParameter: Run
-  runSpeedThreshold: 4
+  attackParameter: Attack
 --- !u!1 &4236859966185612535
 GameObject:
   m_ObjectHideFlags: 0

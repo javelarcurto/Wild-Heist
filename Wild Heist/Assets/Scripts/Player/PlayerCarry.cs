@@ -79,6 +79,15 @@ public class PlayerCarry : NetworkBehaviour
         carriedNetworkObjectId.Value = 0;
     }
 
+    /// <summary>Server: assign an already-picked Carryable as the carried object.</summary>
+    public void SetCarriedObjectServer(ulong networkObjectId)
+    {
+        if (!IsServer)
+            return;
+
+        carriedNetworkObjectId.Value = networkObjectId;
+    }
+
     #endregion
     #region Server Validation & RPCs
 
