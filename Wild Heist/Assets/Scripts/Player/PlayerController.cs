@@ -180,7 +180,16 @@ public class PlayerController : NetworkBehaviour
             interaction.CancelHoldFromExternal();
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
+        }
     }
 
     private void ApplyImprisonedPhysics(bool imprisoned)
@@ -208,7 +217,9 @@ public class PlayerController : NetworkBehaviour
             hasStoredKinematicState = false;
         }
 
-        if (!playerRigidbody.isKinematic)
+        if (networkController != null)
+            networkController.UpdatePhysicsState();
+        else if (!playerRigidbody.isKinematic)
         {
             playerRigidbody.linearVelocity = Vector3.zero;
             playerRigidbody.angularVelocity = Vector3.zero;
@@ -238,7 +249,16 @@ public class PlayerController : NetworkBehaviour
             inputHandler.DisableInput();
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
+        }
     }
 
     public void OnTeleported()
@@ -258,7 +278,10 @@ public class PlayerController : NetworkBehaviour
         if (blocked)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -277,14 +300,22 @@ public class PlayerController : NetworkBehaviour
     private void FixedUpdate()
     {
         if (!IsLocallyControlled)
+        {
+            if (IsServer && !IsControlled)
+                CheckGrounded();
+
             return;
+        }
 
         if (isImprisoned.Value)
         {
             currentMoveMode = PlayerMoveMode.Idle;
 
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null && !playerRigidbody.isKinematic)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -299,7 +330,10 @@ public class PlayerController : NetworkBehaviour
             currentMoveMode = PlayerMoveMode.Idle;
 
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = movementOverride.GetMovementVelocity();
@@ -370,7 +404,10 @@ public class PlayerController : NetworkBehaviour
         if (isInputBlocked)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -380,7 +417,10 @@ public class PlayerController : NetworkBehaviour
         if (isHidden)
         {
             if (playerStamina != null)
+            {
                 playerStamina.SetSprinting(false);
+                playerStamina.ResetSprintExhaustion();
+            }
 
             if (playerRigidbody != null)
                 playerRigidbody.linearVelocity = new Vector3(0f, playerRigidbody.linearVelocity.y, 0f);
@@ -410,6 +450,10 @@ public class PlayerController : NetworkBehaviour
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
         bool isSprinting = inputHandler != null && inputHandler.IsSprinting;
         bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
+
+        if (playerStamina != null)
+            playerStamina.NotifySprintInput(isSprinting);
+
         bool canSprint = playerStamina != null && playerStamina.CanSprint;
         bool isActuallySprinting = isSprinting && canSprint && isGrounded && hasMovementInput && !isSneak;
 
@@ -440,7 +484,11 @@ public class PlayerController : NetworkBehaviour
             playerStamina.SetSneaking(isSneakGrounded);
 
             if (isActuallySprinting)
+            {
                 playerStamina.ConsumeSprintStamina();
+                if (playerStamina.IsExhausted)
+                    playerStamina.SetSprinting(false);
+            }
         }
 
         float weightModifier = GetCarriedItemWeightModifier();
@@ -663,6 +711,20 @@ public class PlayerController : NetworkBehaviour
             networkController.ForceReleaseLocalControl();
     }
 
+    public void SetVelocity(Vector3 linearVelocity, Vector3 angularVelocity)
+    {
+        if (networkController != null)
+            networkController.SetVelocity(linearVelocity, angularVelocity);
+        else if (playerRigidbody != null)
+        {
+            if (playerRigidbody.isKinematic)
+                playerRigidbody.isKinematic = false;
+
+            playerRigidbody.linearVelocity = linearVelocity;
+            playerRigidbody.angularVelocity = angularVelocity;
+        }
+    }
+
     #endregion
     #region Player Name & Teleport
 
@@ -686,7 +748,16 @@ public class PlayerController : NetworkBehaviour
         isImprisoned.OnValueChanged -= HandleImprisonedChanged;
 
         if (playerStamina != null)
+        {
             playerStamina.SetSprinting(false);
+            playerStamina.ResetSprintExhaustion();
+        }
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
+        }
 
         base.OnNetworkDespawn();
     }
