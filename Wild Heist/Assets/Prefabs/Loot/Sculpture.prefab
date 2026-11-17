@@ -10,16 +10,16 @@ GameObject:
   m_Component:
   - component: {fileID: 4218517086220007133}
   - component: {fileID: 7209376790087082866}
-  - component: {fileID: 2653777842763800003}
   - component: {fileID: -4010935506405579851}
   - component: {fileID: -4690686714109160312}
   - component: {fileID: 6458547420434587232}
   - component: {fileID: -2687495007730825593}
   - component: {fileID: 5280205790329143588}
   - component: {fileID: -4706627809783636382}
+  - component: {fileID: 4102021979910543419}
   m_Layer: 13
   m_Name: Sculpture
-  m_TagString: Untagged
+  m_TagString: Key
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -67,27 +67,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 1
---- !u!135 &2653777842763800003
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6037542918628131105}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 1
-  m_Center: {x: 0, y: 1, z: 0}
 --- !u!114 &-4010935506405579851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,7 +190,7 @@ MonoBehaviour:
   carryPositionOffset: {x: 0, y: 0, z: 0}
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: 7209376790087082866}
-  objectCollider: {fileID: 2653777842763800003}
+  objectCollider: {fileID: 0}
   objectMass: 10
   canBePushed: 1
   canBeCarried: 1
@@ -234,6 +213,29 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   itemData: {fileID: 11400000, guid: 88ab01f2b2a2e564385ae04b5ab00433, type: 2}
   showValueInPrompt: 1
+--- !u!136 &4102021979910543419
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6037542918628131105}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.45
+  m_Height: 1.96
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1 &6301397034199203435
 GameObject:
   m_ObjectHideFlags: 0
@@ -337,7 +339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2834911832
+  GlobalObjectIdHash: 2384694380
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0

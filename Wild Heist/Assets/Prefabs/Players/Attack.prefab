@@ -110,6 +110,8 @@ MonoBehaviour:
   attackAudioClip: {fileID: 0}
   gizmoColor: {r: 1, g: 0, b: 0, a: 1}
   gizmoWireColor: {r: 1, g: 0.2705882, b: 0, a: 1}
+  npc: {fileID: 0}
+  carry: {fileID: 0}
 --- !u!65 &2277137518280356277
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -129,5 +131,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.0000001, y: 1, z: 0.99999994}
+  m_Size: {x: 1.0000001, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}

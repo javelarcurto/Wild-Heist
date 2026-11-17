@@ -19,6 +19,7 @@ public class AttackArea : MonoBehaviour
     [SerializeField] private Color gizmoWireColor = new Color(0.1f, 0.45f, 0.9f, 0.85f);
 
     public NpcDialogue npc;
+    public Carryable carry;
 
     public float AttackDuration
     {
@@ -55,7 +56,15 @@ public class AttackArea : MonoBehaviour
 
         if (other.CompareTag("Player") || other.GetComponentInParent<PlayerController>() != null)
             return;
-
+        if(other.gameObject.layer == LayerMask.NameToLayer("Interactables"))
+        {
+            carry = other.GetComponentInParent<Carryable>();
+            if(carry != null && carry.pickupWeightRequirement <= 3)
+            {
+                Destroy(other.gameObject);
+                carry =null;
+            }
+        }
         Enemy enemy = other.GetComponentInParent<Enemy>();
         if (enemy == null || affectedEnemies.Contains(enemy))
             return;
@@ -64,12 +73,15 @@ public class AttackArea : MonoBehaviour
         if (onlyWhenChasing && enemy.CurrentState != EnemyState.Chase)
             return;
 
+
+
         if (enemy.Slip(attackDuration))
         {
             affectedEnemies.Add(enemy);
             Debug.Log($"[{nameof(WaterSlipArea)}] '{enemy.name}'foi nocalteado por {attackDuration} segundos.");
             npc = other.GetComponentInParent<NpcDialogue>();
-            Destroy(npc);
+            npc.enabled= false;
+            //Destroy(npc);
             other.gameObject.layer =LayerMask.NameToLayer("Pushable");
             PlayFeedback(enemy.transform.position);
         }
