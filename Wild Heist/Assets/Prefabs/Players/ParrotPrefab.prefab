@@ -699,6 +699,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 313dccb736288fe4cbe8c33676b9dd02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInfiltrator
+  includeNoneInCycle: 1
 --- !u!114 &-7681030178132380800
 MonoBehaviour:
   m_ObjectHideFlags: 0

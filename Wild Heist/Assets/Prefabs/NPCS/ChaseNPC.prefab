@@ -1001,3 +1001,18 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
   m_PrefabInstance: {fileID: 955693848964775413}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6292548770937917199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de6d9a4283024bc2b6cfe801ba2dec72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDisguise
+  disguiseDefinition: {fileID: 11400000, guid: 4c3e2b1a0987654321fedcba01234567, type: 2}
+  disguiseIdOverride: 10
+  promptAction: Roubar Disfarce
