@@ -2187,6 +2187,33 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 649107994}
   m_CullTransparentMesh: 1
+--- !u!1 &661527821 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5595333556665244974, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+  m_PrefabInstance: {fileID: 5908268695817079725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &661527823
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 661527821}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 8966754167182904007, guid: d156b28c3cc1dd44c8d8e41a137aa93a, type: 3}
 --- !u!1 &725306984
 GameObject:
   m_ObjectHideFlags: 0
@@ -7713,6 +7740,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 789052775
       objectReference: {fileID: 0}
+    - target: {fileID: 5595333556665244974, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_Layer
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 5611532360500230686, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
@@ -8362,7 +8393,10 @@ PrefabInstance:
     - {fileID: 8957454851079710167, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
     - {fileID: 6939510322785830985, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5595333556665244974, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 661527823}
   m_SourcePrefab: {fileID: 100100000, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
 --- !u!114 &5908268695817079726 stripped
 MonoBehaviour:
