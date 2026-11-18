@@ -13,19 +13,10 @@ public class DisguiseDatabase : ScriptableObject
             {
                 var provider = Object.FindAnyObjectByType<DisguiseDatabaseProvider>();
                 if (provider != null && provider.Database != null)
-                {
                     instance = provider.Database;
-                }
+                
                 else
-                {
-                    instance = Resources.Load<DisguiseDatabase>("DisguiseDatabase");
-                    if (instance == null)
-                    {
-                        var allDatabases = Resources.FindObjectsOfTypeAll<DisguiseDatabase>();
-                        if (allDatabases != null && allDatabases.Length > 0)
-                            instance = allDatabases[0];
-                    }
-                }
+                    Debug.LogWarning($"[{nameof(DisguiseDatabase)}] No DisguiseDatabaseProvider found in scene.");
             }
             return instance;
         }
@@ -78,6 +69,12 @@ public class DisguiseDatabase : ScriptableObject
     }
 
     public IReadOnlyList<DisguiseDefinition> GetAllDisguises() => disguises;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        instance = null;
+    }
 
 #if UNITY_EDITOR
     private void OnValidate()
