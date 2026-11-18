@@ -22,6 +22,7 @@ public class InteractionUI : MonoBehaviour
 
     private PlayerInteraction localPlayerInteraction;
     private PlayerCarry localPlayerCarry;
+    private PlayerDisguise localPlayerDisguise;
     private bool isInitialized = false;
 
     private int keyLabelsVersion = -1;
@@ -234,12 +235,17 @@ public class InteractionUI : MonoBehaviour
     {
         if (localPlayerInteraction != null && localPlayerInteraction.gameObject != null &&
             PlayerController.LocalInstance != null && localPlayerInteraction.gameObject == PlayerController.LocalInstance.gameObject)
+        {
+            if (localPlayerDisguise == null)
+                localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
             return;
+        }
 
         if (PlayerController.LocalInstance != null)
         {
             localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
             localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
+            localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
             return;
         }
 
@@ -250,6 +256,7 @@ public class InteractionUI : MonoBehaviour
             {
                 localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
                 localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
+                localPlayerDisguise = localNetObj.GetComponent<PlayerDisguise>();
             }
         }
     }
@@ -295,13 +302,12 @@ public class InteractionUI : MonoBehaviour
             if (isCarrying)
             {
                 Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
-                
+
                 if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
                     promptText.text = storeOrDropPrompt;
-
                 else
                     promptText.text = dropPrompt;
-                
+
                 promptText.gameObject.SetActive(true);
             }
             else if (interactable != null)
@@ -311,10 +317,20 @@ public class InteractionUI : MonoBehaviour
                 {
                     if (interactable is IHoldInteractable)
                         promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {prompt}";
-
                     else
                         promptText.text = $"<color=#FFFF00>[{interactKeys}]</color> {prompt}";
 
+                    promptText.gameObject.SetActive(true);
+                }
+                else
+                    promptText.gameObject.SetActive(false);
+            }
+            else if (localPlayerDisguise != null)
+            {
+                string disguisePrompt = localPlayerDisguise.GetHoldPrompt();
+                if (!string.IsNullOrEmpty(disguisePrompt))
+                {
+                    promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {disguisePrompt}";
                     promptText.gameObject.SetActive(true);
                 }
                 else
@@ -326,11 +342,22 @@ public class InteractionUI : MonoBehaviour
 
         if (holdProgressUI != null)
         {
+            bool disguiseHoldAvailable = !isCarrying
+                && interactable == null
+                && localPlayerDisguise != null
+                && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
+
             if (!isCarrying && interactable is IHoldInteractable)
             {
                 if (isHolding)
                     holdProgressUI.SetProgress(holdProgress);
-                
+                else
+                    holdProgressUI.ShowIndication();
+            }
+            else if (disguiseHoldAvailable || (localPlayerInteraction != null && localPlayerInteraction.IsHoldingDisguise))
+            {
+                if (isHolding)
+                    holdProgressUI.SetProgress(holdProgress);
                 else
                     holdProgressUI.ShowIndication();
             }

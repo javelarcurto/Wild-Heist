@@ -98,6 +98,10 @@ GameObject:
   - component: {fileID: 1715083538222695028}
   - component: {fileID: 4746959007196036332}
   - component: {fileID: 6859815267017283703}
+  - component: {fileID: 2417796052862828914}
+  - component: {fileID: 8100000000000000001}
+  - component: {fileID: 8100000000000000002}
+  - component: {fileID: 8100000000000000003}
   m_Layer: 11
   m_Name: ChaseNPC
   m_TagString: Untagged
@@ -293,7 +297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   ShowTopMostFoldoutHeaderGroup: 1
-  kind: 0
+  archetype: 0
   defaultKnockoutDuration: 5
   slipCooldown: 1.5
   animator: {fileID: 3567256285251798295}
@@ -329,7 +333,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChaseBehavior
   chaseSpeed: 6
-  loseTargetDistanceMultiplier: 4
+  chaseRadius: 12
+  legacyLoseTargetDistanceMultiplier: 4
+  loseSightGraceSeconds: 2
+  postLeashRadius: 10
   catchDistance: 1.25
 --- !u!114 &7228935450128658090
 MonoBehaviour:
@@ -366,7 +373,11 @@ MonoBehaviour:
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
   suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
   disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
-  heightOffset: -0.9
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 8
+  heightOffset: 0.1
+  raycastOriginLift: 0.25
   rayCount: 48
   raycastBufferSize: 16
 --- !u!114 &1715083538222695028
@@ -422,10 +433,112 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
   ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
-  info: {fileID: 11400000, guid: f5eb579ea28ee014d8b4d187ac5e998a, type: 2}
+  info: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
+  clientDialogueSyncPool: []
+  gates: []
+  events: []
   turnSpeed: 360
   maxTalkDistance: 5
   maxTalkDuration: 60
+  patienceTimeMultiplier:
+  - 1
+  - 0.8
+  - 0.6
+  - 0.45
+  pissedDuration: 12
+  onPatienceBreak:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &2417796052862828914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c7460ea14e80074d9c8583581666a0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyRestController
+  ShowTopMostFoldoutHeaderGroup: 1
+  startsResting: 0
+  restPatrolPath: {fileID: 0}
+  awakePatrolPath: {fileID: 0}
+  dialogueWhileResting: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
+  dialogueWhileAwake: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
+  wakeAnimationTrigger: 
+--- !u!114 &8100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131415161718191a1b1c1d1e1f202122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NpcRoutine
+  actions: []
+--- !u!114 &8100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1415161718191a1b1c1d1e1f20212223, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationDriver
+  animator: {fileID: 3567256285251798295}
+  speedParameter: Speed
+  runParameter: Run
+  attackParameter: Attack
+--- !u!114 &8100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8d0727d5ae3244e3b569694d3912374, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.Components.NetworkAnimator
+  ShowTopMostFoldoutHeaderGroup: 1
+  NetworkAnimatorExpanded: 0
+  AuthorityMode: 0
+  m_Animator: {fileID: 3567256285251798295}
+  TransitionStateInfoList:
+  - IsCrossFadeExit: 0
+    Layer: 0
+    OriginatingState: 1430129955
+    DestinationState: -1788933338
+    TransitionDuration: 0.25
+    TriggerNameHash: 1080829965
+    TransitionIndex: 0
+  - IsCrossFadeExit: 0
+    Layer: 0
+    OriginatingState: -232126360
+    DestinationState: -1788933338
+    TransitionDuration: 0.25
+    TriggerNameHash: 1080829965
+    TransitionIndex: 1
+  AnimatorParameterEntries:
+    ParameterEntries:
+    - name: Run
+      NameHash: 1748754976
+      Synchronize: 1
+      ParameterType: 4
+    - name: Attack
+      NameHash: 1080829965
+      Synchronize: 1
+      ParameterType: 9
+  AnimatorParametersExpanded: 0
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
@@ -713,6 +826,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 11
       objectReference: {fileID: 0}
+    - target: {fileID: -6758599781173392800, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d8d588685564c6e48a18b1045aab98bf, type: 2}
     - target: {fileID: -6140494867812224787, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
       propertyPath: m_Layer
       value: 11

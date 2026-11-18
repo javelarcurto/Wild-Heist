@@ -2,21 +2,19 @@ using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "NewDisguiseDefinition", menuName = "Wild Heist/Disguise/Disguise Definition")]
-public class DisguiseDefinition : ScriptableObject
+public class DisguiseDefinition : ItemDefinition
 {
-    [Header("Identity")]
+    [Header("Disguise Identity (Compatibility)")]
     [SerializeField] private int disguiseId = 0;
     [SerializeField] private string disguiseName = "Disguise";
-    [SerializeField] private Sprite icon;
     [TextArea(2, 4)]
     [SerializeField] private string description;
 
-    [Header("World Representation")]
+    [Header("World Representation (Compatibility)")]
     [SerializeField] private GameObject worldPickupPrefab;
 
-    public int DisguiseId => disguiseId;
-    public string DisguiseName => disguiseName;
-    public Sprite Icon => icon;
+    public int DisguiseId => disguiseId != 0 ? disguiseId : ItemId;
+    public string DisguiseName => !string.IsNullOrEmpty(disguiseName) ? disguiseName : ItemName;
     public string Description => description;
-    public GameObject WorldPickupPrefab => worldPickupPrefab;
+    public GameObject WorldPickupPrefab => worldPickupPrefab != null ? worldPickupPrefab : WorldPrefab;
 }

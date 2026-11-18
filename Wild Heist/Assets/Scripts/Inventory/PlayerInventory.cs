@@ -148,6 +148,28 @@ public class PlayerInventory : NetworkBehaviour
         }
     }
 
+    /// <summary>Server: clears a slot (e.g. disguise leaving inventory when worn).</summary>
+    public void ClearSlotServer(int slotIndex)
+    {
+        if (!IsServer)
+            return;
+
+        SetSlotItemIdServer(slotIndex, 0);
+    }
+
+    /// <summary>Server: stores an item id into a specific inventory slot.</summary>
+    public bool TryStoreItemServer(int slotIndex, int itemId)
+    {
+        if (!IsServer || itemId <= 0 || slotIndex < 0 || slotIndex >= SlotCount)
+            return false;
+
+        if (!IsSlotEmpty(slotIndex))
+            return false;
+
+        SetSlotItemIdServer(slotIndex, itemId);
+        return true;
+    }
+
     [ServerRpc]
     private void RequestSelectOrStoreSlotServerRpc(int targetSlotIndex, ServerRpcParams rpcParams = default)
     {

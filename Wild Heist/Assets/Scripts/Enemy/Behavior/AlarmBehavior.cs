@@ -8,8 +8,13 @@ public enum AlarmTickResult
     Aborted
 }
 
+[AddComponentMenu("Wild Heist/NPC/Capabilities/Alarm")]
 public class AlarmBehavior : MonoBehaviour
 {
+    public float ApproachSpeed => approachSpeed;
+    public float CameraActivationDelay => cameraActivationDelay;
+    public float ArriveDistance => arriveDistance;
+
     private enum AlarmPhase
     {
         Idle,

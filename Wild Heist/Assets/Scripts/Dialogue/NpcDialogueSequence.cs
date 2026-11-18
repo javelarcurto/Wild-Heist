@@ -68,10 +68,9 @@ public class NpcDialogueSequence
             return true;
         }
 
-        // 3. Fallback: sequência padrão existente (preserva 100% dos diálogos atuais)
-        if (!info.HasAnyLine)
+        // 3. Fallback: sequência padrão existente (preserva 100% dos diálogos atuais se existirem)
+        if (info.CrucialCount == 0 && info.CommonCount == 0)
         {
-            Debug.LogError($"[{nameof(NpcDialogueSequence)}] '{info.name}' has no crucial or common lines.");
             return false;
         }
 

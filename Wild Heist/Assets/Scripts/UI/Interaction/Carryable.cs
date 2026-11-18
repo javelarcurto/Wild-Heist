@@ -68,6 +68,24 @@ public class Carryable : NetworkBehaviour
             objectCollider = GetComponent<Collider>();
 
         cachedTreasureItem = GetComponent<TreasureItem>();
+        RejectIfDraggableConfigured();
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (GetComponent<DraggableProp>() != null)
+            Debug.LogError($"[{nameof(Carryable)}] '{name}' also has {nameof(DraggableProp)}. Use one or the other, never both.", this);
+    }
+#endif
+
+    private void RejectIfDraggableConfigured()
+    {
+        if (GetComponent<DraggableProp>() == null)
+            return;
+
+        Debug.LogError($"[{nameof(Carryable)}] '{name}' also has {nameof(DraggableProp)}. Carry and drag are mutually exclusive. Disabling {nameof(Carryable)}.", this);
+        enabled = false;
     }
 
     public float ResolveMass()
@@ -174,7 +192,10 @@ public class Carryable : NetworkBehaviour
 
     public bool Pickup(PlayerCarry carrier)
     {
-        if (!IsServer || IsCarried || carrier == null)
+        if (!IsServer || !enabled || IsCarried || carrier == null)
+            return false;
+
+        if (TryGetComponent<DraggableProp>(out _))
             return false;
             
         if (!canBeCarried)

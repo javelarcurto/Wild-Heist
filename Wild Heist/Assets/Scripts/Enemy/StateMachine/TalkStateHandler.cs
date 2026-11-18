@@ -32,8 +32,8 @@ public class TalkStateHandler : IEnemyStateHandler
     public void Tick(Enemy enemy)
     {
         if (enemy.Detection != null
-            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out _)
-            && EnemyReaction.TryReact(enemy, detectedId))
+            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out Vector3 playerPosition)
+            && EnemyReaction.TryReactToSight(enemy, detectedId, playerPosition))
             return;
 
         NpcDialogue dialogue = enemy.Dialogue;
@@ -53,6 +53,11 @@ public class TalkStateHandler : IEnemyStateHandler
             enemy.ChangeState(EnemyState.Patrol, PatrolEntry.ResumeAfterTalk);
             return;
         }
+
+        dialogue.ServerTickSession(Time.deltaTime);
+
+        if (enemy.CurrentState != EnemyState.Talk)
+            return;
 
         if (toTalker.sqrMagnitude < 0.0001f)
             return;

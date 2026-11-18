@@ -25,6 +25,7 @@ public class PlayerInputHandler : MonoBehaviour
 
     private PlayerInventory playerInventory;
     private PlayerCarry playerCarry;
+    private PlayerDrag playerDrag;
     private PlayerController playerController;
     private PlayerInfiltrator playerInfiltrator;
 
@@ -63,6 +64,9 @@ public class PlayerInputHandler : MonoBehaviour
 
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
+
+        if (playerDrag == null)
+            playerDrag = GetComponent<PlayerDrag>();
 
         if (playerController == null)
             playerController = GetComponent<PlayerController>();
@@ -126,6 +130,15 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void DropItem()
     {
+        if (playerDrag == null)
+            playerDrag = GetComponent<PlayerDrag>();
+
+        if (playerDrag != null && playerDrag.IsDragging)
+        {
+            playerDrag.Drop();
+            return;
+        }
+
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
 

@@ -9,7 +9,6 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (context is PatrolEntry entry && entry == PatrolEntry.Resume)
         {
             enemy.Patrol.ResumePatrol();
-            // Player ainda no cone ao voltar do alarme: sem isso a mesma detecção subiria vários níveis.
             holdUntilDetectionClears = true;
             return;
         }
@@ -45,7 +44,7 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (enemy.Detection == null)
             return false;
 
-        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out _))
+        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out Vector3 playerPosition))
         {
             holdUntilDetectionClears = false;
             return false;
@@ -54,12 +53,18 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (holdUntilDetectionClears)
             return false;
 
-        return EnemyReaction.TryReact(enemy, clientId);
+        return EnemyReaction.TryReactToSight(enemy, clientId, playerPosition);
     }
 
     private static void TryInvestigateNoise(Enemy enemy)
     {
         if (enemy.Investigate == null || enemy.Hearing == null)
+            return;
+
+        if (!NpcArchetypeRules.ListensToNoise(enemy.Archetype))
+            return;
+
+        if (enemy.Rest != null && enemy.Rest.SuppressesNoise)
             return;
 
         if (enemy.Hearing.TryConsumeTrigger(out Vector3 sourcePosition))
