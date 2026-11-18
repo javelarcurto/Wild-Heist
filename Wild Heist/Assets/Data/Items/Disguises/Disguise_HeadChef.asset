@@ -12,11 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b2de53bd4244d999fd1529affa04239, type: 3}
   m_Name: Disguise_HeadChef
   m_EditorClassIdentifier: Assembly-CSharp::DisguiseDefinition
-  itemId: 101
+  itemId: 2
   itemName: Head Chef
-  icon: {fileID: -1825931381, guid: 1201c14bb4ee74d8e99e56dc4f3f4fd1, type: 3}
-  worldPrefab: {fileID: 1156438773512479372, guid: 7b99b7c547293e34cb0275e9537975d8, type: 3}
-  handVisualPrefab: {fileID: 1156438773512479372, guid: 7b99b7c547293e34cb0275e9537975d8, type: 3}
+  icon: {fileID: 21300000, guid: e7e47b20ee6b45240bc761af6de933cc, type: 3}
+  worldPrefab: {fileID: 9190744553683913316, guid: 6b4800d99949fab4e8a1b3dd20943c98, type: 3}
+  handVisualPrefab: {fileID: 9190744553683913316, guid: 077b3f14c0d7f4a448db5662e2bb142c, type: 3}
   handPositionOffset: {x: 0, y: 0, z: 0}
   handRotationOffset: {x: 0, y: 0, z: 0}
   handLocalScale: {x: 1, y: 1, z: 1}
+  disguiseId: 1
+  disguiseName: Head Chef
+  description: 
+  worldPickupPrefab: {fileID: 0}

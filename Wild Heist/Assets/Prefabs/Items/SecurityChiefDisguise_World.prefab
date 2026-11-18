@@ -16,11 +16,9 @@ GameObject:
   - component: {fileID: 2420761290895552446}
   - component: {fileID: 4515246625637261223}
   - component: {fileID: 5607947607771993453}
-  - component: {fileID: 1140000000000000001}
-  - component: {fileID: 1140000000000000002}
-  - component: {fileID: 1140000000000000003}
+  - component: {fileID: 3898917848257114480}
   m_Layer: 13
-  m_Name: Cheif Disguise_World
+  m_Name: SecurityChiefDisguise_World
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -238,7 +236,7 @@ MonoBehaviour:
   UseRigidBodyForMotion: 0
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
---- !u!114 &1140000000000000001
+--- !u!114 &3898917848257114480
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -247,49 +245,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 9190744553683913316}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2c3d4e5f6a708192a3b4c5d6e7f8012, type: 3}
+  m_Script: {fileID: 11500000, guid: 7a80e2ba42f649878664bb3dd3fd6eca, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Interactable
-  promptMessage: Pick up disguise
-  isInteractable: 1
-  onInteracted:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &1140000000000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9190744553683913316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3d4e5f6a7b8091a2b3c4d5e6f708123, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Carryable
+  m_EditorClassIdentifier: Assembly-CSharp::DisguisePickup
   ShowTopMostFoldoutHeaderGroup: 1
-  carryPositionOffset: {x: 0, y: 0, z: 0}
-  carryRotationOffset: {x: 0, y: 0, z: 0}
-  objectRigidbody: {fileID: 7584909351885567575}
-  objectCollider: {fileID: 4190248090910196868}
-  objectMass: 2
-  canBePushed: 1
-  canBeCarried: 1
-  pickupWeightRequirement: 0
-  safeDropIgnoreDuration: 0.35
-  carryNoiseProfile: {fileID: 0}
-  isSuspiciousToCarry: 1
---- !u!114 &1140000000000000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9190744553683913316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 86ad211e45ef4f8dbeb17f534d932522, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StorableItem
-  itemDefinition: {fileID: 11400000, guid: 6931d883fbaff2345b075f5a6cbf0bc4, type: 2}
-  canStoreInInventory: 1
+  disguiseDefinition: {fileID: 11400000, guid: 6931d883fbaff2345b075f5a6cbf0bc4, type: 2}
+  disguiseIdOverride: 2
+  promptAction: Pick up disguise
