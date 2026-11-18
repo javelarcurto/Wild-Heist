@@ -54,6 +54,11 @@ public class TalkStateHandler : IEnemyStateHandler
             return;
         }
 
+        dialogue.ServerTickSession(Time.deltaTime);
+
+        if (enemy.CurrentState != EnemyState.Talk)
+            return;
+
         if (toTalker.sqrMagnitude < 0.0001f)
             return;
 

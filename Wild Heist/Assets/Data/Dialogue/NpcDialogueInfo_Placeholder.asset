@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 506bf533cc6e2604e85a492da18ca474, type: 3}
+  m_Name: NpcDialogueInfo_Placeholder
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogueInfo
+  npcName: Guard
+  openingLines:
+  - text: Move along.
+    seconds: 8
+  - text: You lost?
+    seconds: 8
+  - text: Can I help?
+    seconds: 8
+  stallTiers:
+  - entries:
+    - parrotLine: Just a moment.
+      guardReply: Make it quick.
+      replySeconds: 1.5
+      patienceDelta: 1
+    - parrotLine: Where is the washroom?
+      guardReply: Down the hall. Don't wander.
+      replySeconds: 1.5
+      patienceDelta: 1
+  - entries:
+    - parrotLine: One more question.
+      guardReply: You're pushing it.
+      replySeconds: 1.5
+      patienceDelta: 1
+    - parrotLine: Could you wait here?
+      guardReply: Make it the last thing.
+      replySeconds: 1.5
+      patienceDelta: 1
+  - entries:
+    - parrotLine: "Hold on\u2014"
+      guardReply: Waste my time again and you're done.
+      replySeconds: 2
+      patienceDelta: 1
+    - parrotLine: Just checking something.
+      guardReply: One more word and I drag you in.
+      replySeconds: 2
+      patienceDelta: 1
+  - entries:
+    - parrotLine: Hey!
+      guardReply: 
+      replySeconds: 1
+      patienceDelta: 1
+  breakLines:
+  - text: That's it. You're coming with me.
+    seconds: 2
+  silenceReplies:
+  - text: Suit yourself.
+    seconds: 1.5
+  - text: I'm done talking.
+    seconds: 1.5
+  - text: Don't bother me again.
+    seconds: 1.5
+  disguiseSets:
+  - disguise: {fileID: 11400000, guid: 6931d883fbaff2345b075f5a6cbf0bc4, type: 2}
+    optionA:
+      optionId: security_chief_clear
+      mode: 0
+      parrotLine: Security chief. Keep this corridor clear.
+      guardReply: Yes, sir. I'll change my round.
+      replySeconds: 2
+      patienceDelta: -1
+      eventId: clear_corridor
+      lockAfterUse: 1
+      tree: {fileID: 0}
+    optionB:
+      optionId: security_chief_briefing
+      mode: 1
+      parrotLine: A word about this post.
+      guardReply: 
+      replySeconds: 1.5
+      patienceDelta: 0
+      eventId: 
+      lockAfterUse: 0
+      tree: {fileID: 11400000, guid: c2e8f4a19b7d4e6f8a0c3d5e7f1b2468, type: 2}
+  - disguise: {fileID: 11400000, guid: 37e82e788bcccfc49a4b085cb187afaa, type: 2}
+    optionA:
+      optionId: head_chef_break
+      mode: 0
+      parrotLine: Kitchen's short. Take your break.
+      guardReply: About time. I'll step off.
+      replySeconds: 2
+      patienceDelta: 0
+      eventId: take_break
+      lockAfterUse: 1
+      tree: {fileID: 0}
+    optionB:
+      optionId: head_chef_route
+      mode: 0
+      parrotLine: Delivery's at the side door. Cover that hall.
+      guardReply: On it.
+      replySeconds: 2
+      patienceDelta: -1
+      eventId: cover_side_door
+      lockAfterUse: 0
+      tree: {fileID: 0}

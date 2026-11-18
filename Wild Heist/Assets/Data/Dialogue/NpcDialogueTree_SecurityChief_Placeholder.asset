@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f3a1c6e2b794d0a9e5c4f7a1d6b8230, type: 3}
+  m_Name: NpcDialogueTree_SecurityChief_Placeholder
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogueTree
+  entryNodeId: entry
+  nodes:
+  - nodeId: entry
+    kind: 0
+    guardLine: Sir? What do you need from this post?
+    responseSeconds: 14
+    choices:
+    - parrotLine: Clear this wing for ten minutes.
+      patienceDelta: 0
+      eventId: clear_wing
+      nextNodeId: end_lock
+    - parrotLine: Take your break early.
+      patienceDelta: -1
+      eventId: take_break
+      nextNodeId: end_retry
+    - parrotLine: Report anything unusual to me only.
+      patienceDelta: 0
+      eventId: 
+      nextNodeId: end_retry
+    - parrotLine: Never mind. Carry on.
+      patienceDelta: 0
+      eventId: 
+      nextNodeId: end_retry
+    replySeconds: 1.5
+    eventId: 
+    outcome: 0
+    pissedAfter: 0
+  - nodeId: end_lock
+    kind: 1
+    guardLine: Understood. This corridor is yours.
+    responseSeconds: 8
+    choices: []
+    replySeconds: 2
+    eventId: clear_wing
+    outcome: 1
+    pissedAfter: 0
+  - nodeId: end_retry
+    kind: 1
+    guardLine: Yes, sir.
+    responseSeconds: 8
+    choices: []
+    replySeconds: 1.5
+    eventId: 
+    outcome: 0
+    pissedAfter: 0

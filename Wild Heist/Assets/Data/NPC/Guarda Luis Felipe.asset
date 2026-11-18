@@ -17,3 +17,11 @@ MonoBehaviour:
   - "A senha da porta \xE9 1234. Ningu\xE9m nunca vai advinhar!"
   commonDialogue:
   - "N\xE3o me estressa tamb\xE9m!"
+  disguiseBranches:
+  - disguiseDefinition: {fileID: 11400000, guid: 4c3e2b1a0987654321fedcba01234567, type: 2}
+    disguiseIdOverride: 10
+    crucialInfo:
+    - "Ei colega, nao esquece que a senha da porta e 1234."
+    commonDialogue:
+    - "Cuidado com o chefe hoje, ele ta estressado."
+  undisguisedDialogue: []

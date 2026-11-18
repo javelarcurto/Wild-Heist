@@ -433,11 +433,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
   ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
-  info: {fileID: 11400000, guid: f5eb579ea28ee014d8b4d187ac5e998a, type: 2}
+  info: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
   clientDialogueSyncPool: []
+  gates: []
+  events: []
   turnSpeed: 360
   maxTalkDistance: 5
   maxTalkDuration: 60
+  patienceTimeMultiplier:
+  - 1
+  - 0.8
+  - 0.6
+  - 0.45
+  pissedDuration: 12
+  onPatienceBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &2417796052862828914
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,8 +465,8 @@ MonoBehaviour:
   startsResting: 0
   restPatrolPath: {fileID: 0}
   awakePatrolPath: {fileID: 0}
-  dialogueWhileResting: {fileID: 0}
-  dialogueWhileAwake: {fileID: 0}
+  dialogueWhileResting: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
+  dialogueWhileAwake: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
   wakeAnimationTrigger: 
 --- !u!114 &8100000000000000001
 MonoBehaviour:
@@ -485,7 +496,7 @@ MonoBehaviour:
   animator: {fileID: 3567256285251798295}
   speedParameter: Speed
   runParameter: Run
-  runSpeedThreshold: 4
+  attackParameter: Attack
 --- !u!114 &8100000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -512,20 +523,6 @@ MonoBehaviour:
     TransitionIndex: 0
   - IsCrossFadeExit: 0
     Layer: 0
-    OriginatingState: 1430129955
-    DestinationState: -232126360
-    TransitionDuration: 0.25
-    TriggerNameHash: 1748754976
-    TransitionIndex: 1
-  - IsCrossFadeExit: 0
-    Layer: 0
-    OriginatingState: -1788933338
-    DestinationState: -232126360
-    TransitionDuration: 0.25
-    TriggerNameHash: 1748754976
-    TransitionIndex: 1
-  - IsCrossFadeExit: 0
-    Layer: 0
     OriginatingState: -232126360
     DestinationState: -1788933338
     TransitionDuration: 0.25
@@ -536,7 +533,7 @@ MonoBehaviour:
     - name: Run
       NameHash: 1748754976
       Synchronize: 1
-      ParameterType: 9
+      ParameterType: 4
     - name: Attack
       NameHash: 1080829965
       Synchronize: 1

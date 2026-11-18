@@ -34,6 +34,7 @@ public class PlayerSuspicion : NetworkBehaviour
 
     private PlayerNetworkController networkController;
     private PlayerCarry playerCarry;
+    private PlayerInfiltrator playerInfiltrator;
     private bool isInfiltrator;
     private bool isTrespassing;
 
@@ -57,7 +58,8 @@ public class PlayerSuspicion : NetworkBehaviour
     {
         networkController = GetComponent<PlayerNetworkController>();
         playerCarry = GetComponent<PlayerCarry>();
-        isInfiltrator = PlayerInfiltrator.IsInfiltrator(gameObject);
+        playerInfiltrator = GetComponent<PlayerInfiltrator>();
+        isInfiltrator = playerInfiltrator != null;
     }
 
     public override void OnNetworkDespawn()
@@ -72,7 +74,9 @@ public class PlayerSuspicion : NetworkBehaviour
             return;
 
         TickServerActivity(Time.deltaTime);
-        isTrespassing = !isInfiltrator && GameArea.IsRestricted(transform.position);
+
+        bool isProtectedByDisguise = isInfiltrator && playerInfiltrator != null && playerInfiltrator.HasActiveDisguise;
+        isTrespassing = !isProtectedByDisguise && GameArea.IsRestricted(transform.position);
 
         SuspiciousAction resolved = ResolveServerActions();
         if (replicatedActions.Value != resolved)
