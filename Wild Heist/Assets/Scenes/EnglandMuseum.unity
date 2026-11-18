@@ -4092,6 +4092,10 @@ MonoBehaviour:
   headerLabel: STOLEN AMOUNT
   currencySymbol: $
   notificationDuration: 3
+  punchTarget: {fileID: 0}
+  punchScale: 1.2
+  punchDuration: 0.25
+  countDuration: 0.35
 --- !u!114 &1575887156
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4132,7 +4136,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.039215688, g: 0.054901961, b: 0.117647059, a: 0.88}
+  m_Color: {r: 0.039215688, g: 0.05490196, b: 0.11764706, a: 0.88}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4176,8 +4180,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -20, y: -20}
-  m_SizeDelta: {x: 290, y: 120}
+  m_AnchoredPosition: {x: -20, y: -49.7155}
+  m_SizeDelta: {x: 290, y: 73.1156}
   m_Pivot: {x: 1, y: 1}
 --- !u!1 &1579679809
 GameObject:
@@ -5073,7 +5077,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -58}
+  m_AnchoredPosition: {x: -40, y: -30.899963}
   m_SizeDelta: {x: 250, y: 45}
   m_Pivot: {x: 1, y: 1}
 --- !u!1 &1810624830
@@ -5431,7 +5435,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -30}
+  m_AnchoredPosition: {x: -40, y: -2.9}
   m_SizeDelta: {x: 250, y: 30}
   m_Pivot: {x: 1, y: 1}
 --- !u!1001 &1995458182
@@ -5786,7 +5790,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: 0, z: -6.6659546, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0

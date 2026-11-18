@@ -97,6 +97,12 @@ public class StaminaUI : MonoBehaviour
         staminaSlider.maxValue = 1f;
         staminaSlider.value = 1f;
         staminaSlider.interactable = false;
+
+        if (staminaText != null)
+        {
+            staminaText.enableWordWrapping = false;
+            staminaText.overflowMode = TextOverflowModes.Overflow;
+        }
     }
 
     private void UpdateSlider()
