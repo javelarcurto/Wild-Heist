@@ -532,11 +532,12 @@ MonoBehaviour:
   groundLayerMask:
     serializedVersion: 2
     m_Bits: 49160
-  cameraTarget: {fileID: 4583925388773094310}
+  animalHideIndex: 3
   meshPlayer: {fileID: 8212643243321246822}
-  hidePlayer: 1
-  weightCarried: 2
   colHide: {fileID: 0}
+  hidePlayer: 1
+  cameraTarget: {fileID: 4583925388773094310}
+  weightCarried: 2
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -613,6 +614,7 @@ MonoBehaviour:
   staminaRegenRate: 2
   sneakRegenRate: 3
   staminaRegenDelay: 1
+  minStaminaToStart: 1
 --- !u!114 &1140000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0

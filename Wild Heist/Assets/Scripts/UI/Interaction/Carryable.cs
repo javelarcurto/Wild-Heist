@@ -25,7 +25,7 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private bool canBeCarried = true;
 
     [Header("Pickup Capacity Requirement")]
-    [SerializeField, Range(0f,5f)] private int pickupWeightRequirement; 
+    [SerializeField, Range(0f,5f)] public int pickupWeightRequirement; 
 
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;

@@ -16,6 +16,9 @@ public class PlayerInputHandler : MonoBehaviour
     private bool jumpRequested;
     private bool isInputBlocked;
 
+    private bool isAttack;
+    public bool IsAttack =>!isInputBlocked;
+
     public Vector2 MoveInput => isInputBlocked || IsPlayerImprisoned ? Vector2.zero : moveInput;
     public bool IsSprinting => !isInputBlocked && !IsPlayerImprisoned && isSprinting;
     public bool IsSneak => !isInputBlocked && !IsPlayerImprisoned && isSneak;
@@ -58,6 +61,9 @@ public class PlayerInputHandler : MonoBehaviour
         inputActions.Player.Jump.performed += OnJumpPerformed;
         inputActions.Player.Jump.canceled += OnJumpCanceled;
 
+        inputActions.Player.Attack.performed += OnAttackPerformed;
+        inputActions.Player.Attack.canceled += OnAttackCanceled;
+
         if (playerInventory == null)
             playerInventory = GetComponent<PlayerInventory>();
 
@@ -91,6 +97,9 @@ public class PlayerInputHandler : MonoBehaviour
 
             inputActions.Player.Jump.performed -= OnJumpPerformed;
             inputActions.Player.Jump.canceled -= OnJumpCanceled;
+
+            inputActions.Player.Attack.performed -= OnAttackPerformed;
+            inputActions.Player.Attack.canceled -= OnAttackCanceled;
 
             inputActions.Disable();
             inputActions.Dispose();
@@ -185,6 +194,14 @@ public class PlayerInputHandler : MonoBehaviour
         jumpRequested = false;
         return true;
     }
+    public bool ConsumeAttack()
+    {
+        if (isInputBlocked || IsPlayerImprisoned || !isAttack)
+            return false;
+
+        isAttack = false;
+        return true;
+    }
 
     #endregion
     #region Input Callbacks
@@ -242,6 +259,17 @@ public class PlayerInputHandler : MonoBehaviour
     {
         if(isHide != false)
         isHide = false;
+    }
+
+private void OnAttackPerformed(InputAction.CallbackContext context)
+    {
+        if (isInputBlocked) return;
+        isAttack = true;
+    }
+    
+    private void OnAttackCanceled(InputAction.CallbackContext context)
+    {
+        isAttack = false;
     }
 
     #endregion
