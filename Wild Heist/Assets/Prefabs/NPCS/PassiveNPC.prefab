@@ -394,28 +394,16 @@ MonoBehaviour:
   promptMessage: Talk
   info: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
   clientDialogueSyncPool: []
-  specialSlot1:
-    optionId: 
-    contextVolume: {fileID: 0}
-    requireManualUnlock: 0
-    onChosen:
-      m_PersistentCalls:
-        m_Calls: []
-  specialSlot2:
-    optionId: 
-    contextVolume: {fileID: 0}
-    requireManualUnlock: 0
-    onChosen:
-      m_PersistentCalls:
-        m_Calls: []
+  gates: []
+  events: []
   turnSpeed: 360
   maxTalkDistance: 5
   maxTalkDuration: 60
-  attentionSeconds: 8
-  minAttentionSeconds: 3
-  stallBonusSeconds: 4
-  silenceTailSeconds: 1.5
-  breakLineSeconds: 2
+  patienceTimeMultiplier:
+  - 1
+  - 0.8
+  - 0.6
+  - 0.45
   pissedDuration: 12
   onPatienceBreak:
     m_PersistentCalls:
@@ -689,6 +677,18 @@ PrefabInstance:
     - target: {fileID: -9125116888694575931, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
       propertyPath: m_Layer
       value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
       propertyPath: m_LocalPosition.x
