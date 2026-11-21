@@ -7,6 +7,8 @@ public class LootUI : MonoBehaviour
 {
     #region Settings & References
 
+    public static LootUI Instance { get; private set; }
+
     [Header("UI Text References")]
     [SerializeField] private TextMeshProUGUI headerText;
     [SerializeField] private TextMeshProUGUI valueText;
@@ -22,12 +24,32 @@ public class LootUI : MonoBehaviour
     #endregion
     #region Lifecycle
 
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+            return;
+        }
+
+        Instance = this;
+    }
+
     private void Start()
     {
+        if (GetComponent<ObjectiveHUDUI>() == null && ObjectiveHUDUI.Instance == null)
+            gameObject.AddComponent<ObjectiveHUDUI>();
+
         UpdateLootDisplay(0);
 
         if (LootValueManager.Instance != null)
             UpdateLootDisplay(LootValueManager.Instance.TotalLootValue);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnEnable() => SubscribeToEvents();
