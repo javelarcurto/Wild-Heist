@@ -17,9 +17,6 @@ public class ObjectiveHUDUI : MonoBehaviour
     [SerializeField] private Color completedColor = new Color(0.2f, 0.95f, 0.3f, 1f);
     [SerializeField] private string currencySymbol = "$";
 
-    private RectTransform rootPanel;
-    private bool isDynamicallyCreated;
-
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -33,7 +30,6 @@ public class ObjectiveHUDUI : MonoBehaviour
 
     private void Start()
     {
-        EnsureUIElementsExist();
         SubscribeToEvents();
         RefreshDisplay();
     }
@@ -78,9 +74,7 @@ public class ObjectiveHUDUI : MonoBehaviour
     private void UnsubscribeFromEvents()
     {
         if (LootValueManager.Instance != null)
-        {
             LootValueManager.Instance.OnTotalLootValueChanged -= HandleLootValueChanged;
-        }
 
         if (PhaseObjectiveManager.Instance != null)
         {
@@ -91,11 +85,8 @@ public class ObjectiveHUDUI : MonoBehaviour
 
     private void Update()
     {
-        // Periodic check to ensure events are wired if managers spawn asynchronously
         if (PhaseObjectiveManager.Instance != null && financialGoalText != null)
-        {
             RefreshDisplay();
-        }
     }
 
     private void HandleLootValueChanged(int previous, int current)
@@ -121,8 +112,9 @@ public class ObjectiveHUDUI : MonoBehaviour
         bool item1Done = PhaseObjectiveManager.Instance != null && PhaseObjectiveManager.Instance.IsItem1Delivered;
         bool item2Done = PhaseObjectiveManager.Instance != null && PhaseObjectiveManager.Instance.IsItem2Delivered;
 
-        string name1 = PhaseObjectiveManager.Instance != null ? PhaseObjectiveManager.Instance.Item1Name : "Pedra Ostro";
-        string name2 = PhaseObjectiveManager.Instance != null ? PhaseObjectiveManager.Instance.Item2Name : "Coroa da Inglaterra";
+        PhaseObjectiveData objData = PhaseObjectiveManager.Instance != null ? PhaseObjectiveManager.Instance.ObjectiveData : null;
+        string name1 = objData != null ? objData.MandatoryItem1Name : "Ostro Stone";
+        string name2 = objData != null ? objData.MandatoryItem2Name : "The British Crown";
 
         if (financialGoalText != null)
         {
@@ -147,77 +139,5 @@ public class ObjectiveHUDUI : MonoBehaviour
             string textColor = item2Done ? "#33EE55" : "#EEEEEE";
             item2Text.text = $"{mark} <color={textColor}>{name2}</color>";
         }
-    }
-
-    private void EnsureUIElementsExist()
-    {
-        if (financialGoalText != null && item1Text != null && item2Text != null)
-            return;
-
-        // Try finding existing LootUI in scene to attach under it or next to it
-        LootUI existingLootUI = FindFirstObjectByType<LootUI>();
-        Transform parentTransform = existingLootUI != null ? existingLootUI.transform : transform;
-
-        // Find font from scene
-        TMP_FontAsset font = null;
-        TextMeshProUGUI anyTmp = FindFirstObjectByType<TextMeshProUGUI>();
-        if (anyTmp != null) font = anyTmp.font;
-
-        if (financialGoalText == null)
-        {
-            GameObject goalObj = new GameObject("Objective_FinancialGoal", typeof(RectTransform), typeof(TextMeshProUGUI));
-            goalObj.transform.SetParent(parentTransform, false);
-            RectTransform rt = goalObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1, 1);
-            rt.anchorMax = new Vector2(1, 1);
-            rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-40, -110);
-            rt.sizeDelta = new Vector2(400, 36);
-
-            financialGoalText = goalObj.GetComponent<TextMeshProUGUI>();
-            if (font != null) financialGoalText.font = font;
-            financialGoalText.fontSize = 22;
-            financialGoalText.alignment = TextAlignmentOptions.Right;
-            financialGoalText.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        if (item1Text == null)
-        {
-            GameObject itemObj = new GameObject("Objective_Item1", typeof(RectTransform), typeof(TextMeshProUGUI));
-            itemObj.transform.SetParent(parentTransform, false);
-            RectTransform rt = itemObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1, 1);
-            rt.anchorMax = new Vector2(1, 1);
-            rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-40, -150);
-            rt.sizeDelta = new Vector2(400, 32);
-
-            item1Text = itemObj.GetComponent<TextMeshProUGUI>();
-            if (font != null) item1Text.font = font;
-            item1Text.fontSize = 19;
-            item1Text.alignment = TextAlignmentOptions.Right;
-            item1Text.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        if (item2Text == null)
-        {
-            GameObject itemObj = new GameObject("Objective_Item2", typeof(RectTransform), typeof(TextMeshProUGUI));
-            itemObj.transform.SetParent(parentTransform, false);
-            RectTransform rt = itemObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1, 1);
-            rt.anchorMax = new Vector2(1, 1);
-            rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-40, -185);
-            rt.sizeDelta = new Vector2(400, 32);
-
-            item2Text = itemObj.GetComponent<TextMeshProUGUI>();
-            if (font != null) item2Text.font = font;
-            item2Text.fontSize = 19;
-            item2Text.alignment = TextAlignmentOptions.Right;
-            item2Text.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        isDynamicallyCreated = true;
-        if (isDynamicallyCreated) { }
     }
 }

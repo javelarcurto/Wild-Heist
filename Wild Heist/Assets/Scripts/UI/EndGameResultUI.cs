@@ -26,8 +26,6 @@ public class EndGameResultUI : MonoBehaviour
 
         Instance = this;
 
-        FindPanelsIfNeeded();
-
         if (victoryPanel != null)
             victoryPanel.SetActive(false);
 
@@ -36,8 +34,6 @@ public class EndGameResultUI : MonoBehaviour
 
         if (backgroundOverlay != null)
             backgroundOverlay.SetActive(false);
-
-        HookReturnButtons();
     }
 
     private void OnEnable()
@@ -56,33 +52,6 @@ public class EndGameResultUI : MonoBehaviour
             Instance = null;
 
         UnsubscribeFromManager();
-    }
-
-    #endregion
-    #region Panel Setup
-
-    private void FindPanelsIfNeeded()
-    {
-        if (victoryPanel == null)
-        {
-            Transform t = transform.Find("VictoryPanel") ?? transform.Find("Victory Panel");
-            if (t != null)
-                victoryPanel = t.gameObject;
-        }
-
-        if (failurePanel == null)
-        {
-            Transform t = transform.Find("FailurePanel") ?? transform.Find("Failure Panel");
-            if (t != null)
-                failurePanel = t.gameObject;
-        }
-
-        if (backgroundOverlay == null)
-        {
-            Transform t = transform.Find("BackgroundOverlay") ?? transform.Find("Background Overlay");
-            if (t != null)
-                backgroundOverlay = t.gameObject;
-        }
     }
 
     #endregion
@@ -115,9 +84,6 @@ public class EndGameResultUI : MonoBehaviour
             return;
 
         hasShownResult = true;
-
-        FindPanelsIfNeeded();
-        HookReturnButtons();
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

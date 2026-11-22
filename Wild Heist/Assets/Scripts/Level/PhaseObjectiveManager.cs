@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -13,6 +12,9 @@ public class PhaseObjectiveManager : NetworkBehaviour
     [SerializeField] private PhaseObjectiveData objectiveData;
     [SerializeField] private float returnToLobbyDelay = 10f;
 
+    [Header("Scene References")]
+    [SerializeField] private EndGameResultUI endGameResultUI;
+
     [Header("Optional Spawn References")]
     [SerializeField] private Transform item1SpawnPoint;
     [SerializeField] private Transform item2SpawnPoint;
@@ -21,16 +23,12 @@ public class PhaseObjectiveManager : NetworkBehaviour
 
     private readonly NetworkVariable<int> targetMoney = new(10000, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<bool> isItem1Delivered = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-    private readonly NetworkVariable<bool> isItem2Delivered = new(false, NetworkVariableReadPermission.Everyone,  NetworkVariableWritePermission.Server);
-    private readonly NetworkVariable<FixedString64Bytes> item1Name = new("Pedra Ostro", NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-    private readonly NetworkVariable<FixedString64Bytes> item2Name = new("Coroa da Inglaterra", NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> isItem2Delivered = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<bool> isGameEnded = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public int TargetMoney => targetMoney.Value;
     public bool IsItem1Delivered => isItem1Delivered.Value;
     public bool IsItem2Delivered => isItem2Delivered.Value;
-    public string Item1Name => item1Name.Value.ToString();
-    public string Item2Name => item2Name.Value.ToString();
     public bool IsGameEnded => isGameEnded.Value;
     public PhaseObjectiveData ObjectiveData => objectiveData;
     public EndGameResultData? CurrentResult { get; private set; }
@@ -112,18 +110,7 @@ public class PhaseObjectiveManager : NetworkBehaviour
         isItem1Delivered.Value = false;
         isItem2Delivered.Value = false;
 
-        if (objectiveData != null)
-        {
-            targetMoney.Value = objectiveData.TargetMoney;
-            item1Name.Value = new FixedString64Bytes(objectiveData.MandatoryItem1Name);
-            item2Name.Value = new FixedString64Bytes(objectiveData.MandatoryItem2Name);
-        }
-        else
-        {
-            targetMoney.Value = 10000;
-            item1Name.Value = new FixedString64Bytes("Pedra Ostro");
-            item2Name.Value = new FixedString64Bytes("Coroa da Inglaterra");
-        }
+        targetMoney.Value = objectiveData != null ? objectiveData.TargetMoney : 10000;
 
         EnsureMandatoryItemsSpawned();
     }
@@ -137,71 +124,63 @@ public class PhaseObjectiveManager : NetworkBehaviour
         bool hasItem1 = false;
         bool hasItem2 = false;
 
-        string name1 = objectiveData != null ? objectiveData.MandatoryItem1Name : "Pedra Ostro";
-        string name2 = objectiveData != null ? objectiveData.MandatoryItem2Name : "Coroa da Inglaterra";
+        TreasureItemData data1 = objectiveData != null ? objectiveData.MandatoryItem1 : null;
+        TreasureItemData data2 = objectiveData != null ? objectiveData.MandatoryItem2 : null;
+        string name1 = objectiveData != null ? objectiveData.MandatoryItem1Name : null;
+        string name2 = objectiveData != null ? objectiveData.MandatoryItem2Name : null;
 
         foreach (var t in existing)
         {
             if (t == null) continue;
-            string tName = t.ItemData != null ? t.ItemData.ItemName : t.name;
-            if (string.Equals(tName, name1, StringComparison.OrdinalIgnoreCase)) hasItem1 = true;
-            if (string.Equals(tName, name2, StringComparison.OrdinalIgnoreCase)) hasItem2 = true;
+
+            if (data1 != null && t.ItemData == data1)
+                hasItem1 = true;
+            else if (!hasItem1 && !string.IsNullOrEmpty(name1) && t.ItemData != null &&
+                     string.Equals(t.ItemData.ItemName, name1, StringComparison.OrdinalIgnoreCase))
+                hasItem1 = true;
+
+            if (data2 != null && t.ItemData == data2)
+                hasItem2 = true;
+            else if (!hasItem2 && !string.IsNullOrEmpty(name2) && t.ItemData != null &&
+                     string.Equals(t.ItemData.ItemName, name2, StringComparison.OrdinalIgnoreCase))
+                hasItem2 = true;
         }
 
-        GameObject prefab1 = (objectiveData != null && objectiveData.MandatoryItem1 != null) ? objectiveData.MandatoryItem1.ItemPrefab : null;
-        if (!hasItem1 && prefab1 != null)
+        if (!hasItem1 && data1 != null && data1.ItemPrefab != null)
         {
             Vector3 pos = item1SpawnPoint != null ? item1SpawnPoint.position : defaultItem1Position;
             Quaternion rot = item1SpawnPoint != null ? item1SpawnPoint.rotation : Quaternion.identity;
-            GameObject instance = Instantiate(prefab1, pos, rot);
+            GameObject instance = Instantiate(data1.ItemPrefab, pos, rot);
             if (instance.TryGetComponent<NetworkObject>(out var netObj))
-            {
                 netObj.Spawn(destroyWithScene: true);
-            }
         }
 
-        GameObject prefab2 = (objectiveData != null && objectiveData.MandatoryItem2 != null) ? objectiveData.MandatoryItem2.ItemPrefab : null;
-        if (!hasItem2 && prefab2 != null)
+        if (!hasItem2 && data2 != null && data2.ItemPrefab != null)
         {
             Vector3 pos = item2SpawnPoint != null ? item2SpawnPoint.position : defaultItem2Position;
             Quaternion rot = item2SpawnPoint != null ? item2SpawnPoint.rotation : Quaternion.identity;
-            GameObject instance = Instantiate(prefab2, pos, rot);
+            GameObject instance = Instantiate(data2.ItemPrefab, pos, rot);
             if (instance.TryGetComponent<NetworkObject>(out var netObj))
-            {
                 netObj.Spawn(destroyWithScene: true);
-            }
         }
     }
 
     public void OnTreasureDeliveredServer(TreasureItem treasure)
     {
-        if (!IsServer || treasure == null)
+        if (!IsServer || treasure == null || objectiveData == null)
             return;
 
-        string deliveredName = treasure.ItemData != null ? treasure.ItemData.ItemName : treasure.name;
+        if (objectiveData.MandatoryItem1 != null && treasure.ItemData == objectiveData.MandatoryItem1)
+            isItem1Delivered.Value = true;
+        else if (treasure.ItemData != null && !string.IsNullOrEmpty(objectiveData.MandatoryItem1Name) &&
+                 string.Equals(treasure.ItemData.ItemName, objectiveData.MandatoryItem1Name, StringComparison.OrdinalIgnoreCase))
+            isItem1Delivered.Value = true;
 
-        if (objectiveData != null)
-        {
-            if (objectiveData.MandatoryItem1 != null && treasure.ItemData == objectiveData.MandatoryItem1)
-                isItem1Delivered.Value = true;
-            else if (!string.IsNullOrEmpty(objectiveData.MandatoryItem1Name) &&
-                     string.Equals(deliveredName, objectiveData.MandatoryItem1Name, StringComparison.OrdinalIgnoreCase))
-                isItem1Delivered.Value = true;
-
-            if (objectiveData.MandatoryItem2 != null && treasure.ItemData == objectiveData.MandatoryItem2)
-                isItem2Delivered.Value = true;
-            else if (!string.IsNullOrEmpty(objectiveData.MandatoryItem2Name) &&
-                     string.Equals(deliveredName, objectiveData.MandatoryItem2Name, StringComparison.OrdinalIgnoreCase))
-                isItem2Delivered.Value = true;
-        }
-        else
-        {
-            if (string.Equals(deliveredName, item1Name.Value.ToString(), StringComparison.OrdinalIgnoreCase))
-                isItem1Delivered.Value = true;
-
-            if (string.Equals(deliveredName, item2Name.Value.ToString(), StringComparison.OrdinalIgnoreCase))
-                isItem2Delivered.Value = true;
-        }
+        if (objectiveData.MandatoryItem2 != null && treasure.ItemData == objectiveData.MandatoryItem2)
+            isItem2Delivered.Value = true;
+        else if (treasure.ItemData != null && !string.IsNullOrEmpty(objectiveData.MandatoryItem2Name) &&
+                 string.Equals(treasure.ItemData.ItemName, objectiveData.MandatoryItem2Name, StringComparison.OrdinalIgnoreCase))
+            isItem2Delivered.Value = true;
     }
 
     public void SetTargetMoneyServer(int amount)
@@ -305,54 +284,13 @@ public class PhaseObjectiveManager : NetworkBehaviour
     #endregion
     #region Victory & Defeat Server Evaluation
 
-    public static EndGameResultData CalculateResult(int totalLoot, int capturedCount, int penaltyPerPlayer, int targetGoal, bool item1Delivered, bool item2Delivered, string item1Name = "Pedra Ostro", string item2Name = "Coroa da Inglaterra", string customDefeatReason = null)
+    public static EndGameResultData CalculateResult(int totalLoot, int capturedCount, int penaltyPerPlayer, int targetGoal, bool item1Delivered, bool item2Delivered)
     {
         int totalPenalty = capturedCount * penaltyPerPlayer;
         int finalMoney = totalLoot - totalPenalty;
+        bool isVictory = item1Delivered && item2Delivered && finalMoney >= targetGoal;
 
-        bool mandatoryItemsDone = item1Delivered && item2Delivered;
-        bool financialGoalMet = finalMoney >= targetGoal;
-
-        bool isVictory;
-        string reasonMessage;
-
-        if (!string.IsNullOrEmpty(customDefeatReason))
-        {
-            isVictory = false;
-            reasonMessage = customDefeatReason;
-        }
-        else
-        {
-            isVictory = mandatoryItemsDone && financialGoalMet;
-            if (isVictory)
-            {
-                reasonMessage = "Fase concluida com sucesso! Todos os objetivos foram alcancados.";
-            }
-            else
-            {
-                if (!mandatoryItemsDone && !financialGoalMet)
-                    reasonMessage = "Itens obrigatorios ausentes e meta financeira nao atingida.";
-                else if (!mandatoryItemsDone)
-                    reasonMessage = "Os dois itens obrigatorios da fase nao foram coletados.";
-                else
-                    reasonMessage = "A meta financeira nao foi atingida apos os descontos por captura.";
-            }
-        }
-
-        return new EndGameResultData
-        {
-            isVictory = isVictory,
-            totalLoot = totalLoot,
-            capturedCount = capturedCount,
-            penaltyAmount = totalPenalty,
-            finalMoney = finalMoney,
-            targetMoney = targetGoal,
-            item1Collected = item1Delivered,
-            item2Collected = item2Delivered,
-            item1Name = new FixedString64Bytes(item1Name ?? "Pedra Ostro"),
-            item2Name = new FixedString64Bytes(item2Name ?? "Coroa da Inglaterra"),
-            reasonMessage = new FixedString128Bytes(reasonMessage)
-        };
+        return new EndGameResultData { isVictory = isVictory };
     }
 
     public bool TryTriggerExtractionServer(ulong requesterClientId = ulong.MaxValue)
@@ -365,12 +303,12 @@ public class PhaseObjectiveManager : NetworkBehaviour
         int penaltyPerPlayer = objectiveData != null ? objectiveData.PenaltyPerCapturedPlayer : 1000;
         int goal = targetMoney.Value;
 
-        EndGameResultData result = CalculateResult(totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value, item1Name.Value.ToString(), item2Name.Value.ToString());
+        EndGameResultData result = CalculateResult(totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value);
 
         if (!result.isVictory)
         {
             if (requesterClientId != ulong.MaxValue)
-                NotifyExtractionFailedClientRpc(requesterClientId, result.reasonMessage.ToString());
+                NotifyExtractionFailedClientRpc(requesterClientId);
 
             return false;
         }
@@ -380,40 +318,24 @@ public class PhaseObjectiveManager : NetworkBehaviour
     }
 
     [ClientRpc]
-    private void NotifyExtractionFailedClientRpc(ulong targetClientId, string message)
+    private void NotifyExtractionFailedClientRpc(ulong targetClientId)
     {
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == targetClientId)
         {
             if (LootUI.Instance != null)
-                LootUI.Instance.ShowNotification(message);
+                LootUI.Instance.ShowNotification("Requisitos de extração não atendidos.");
         }
     }
 
-    public void TriggerDefeatServer(string rawReason)
+    public void TriggerDefeatServer(string reason)
     {
         if (!IsServer || isGameEnded.Value)
             return;
 
-        int totalLoot = LootValueManager.Instance != null ? LootValueManager.Instance.TotalLootValue : 0;
-        int capturedCount = GetCapturedActivePlayersCountServer();
-        int penaltyPerPlayer = objectiveData != null ? objectiveData.PenaltyPerCapturedPlayer : 1000;
-        int goal = targetMoney.Value;
+        if (!string.IsNullOrEmpty(reason))
+            Debug.Log($"[{nameof(PhaseObjectiveManager)}] Defeat triggered: {reason}");
 
-        string localizedReason;
-        if (string.IsNullOrEmpty(rawReason))
-            localizedReason = "A equipe foi derrotada.";
-        
-        else if (rawReason.Contains("phase timer expired", StringComparison.OrdinalIgnoreCase) || rawReason.Contains("tempo", StringComparison.OrdinalIgnoreCase))
-            localizedReason = "O tempo de fuga acabou!";
-        
-        else if (rawReason.Contains("imprisoned", StringComparison.OrdinalIgnoreCase) || rawReason.Contains("capturad", StringComparison.OrdinalIgnoreCase))
-            localizedReason = "Toda a equipe foi capturada pelos guardas!";
-        
-        else
-            localizedReason = rawReason;
-
-        EndGameResultData result = CalculateResult(totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value, item1Name.Value.ToString(), item2Name.Value.ToString(), localizedReason);
-        EndGameServer(result);
+        EndGameServer(new EndGameResultData { isVictory = false });
     }
 
     private void EndGameServer(EndGameResultData result)
@@ -434,9 +356,8 @@ public class PhaseObjectiveManager : NetworkBehaviour
     private void ShowEndGameResultClientRpc(EndGameResultData resultData)
     {
         CurrentResult = resultData;
-        EndGameResultUI resultUI = EndGameResultUI.Instance;
-        if (resultUI == null)
-            resultUI = FindFirstObjectByType<EndGameResultUI>(FindObjectsInactive.Include);
+
+        EndGameResultUI resultUI = endGameResultUI != null ? endGameResultUI : EndGameResultUI.Instance;
 
         if (resultUI != null)
         {
