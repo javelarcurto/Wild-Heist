@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using Unity.Netcode;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -77,6 +78,10 @@ public class CharacterSelectionUI : MonoBehaviour
     private float tabPressTime = 0f;
     private const float StickNavThreshold = 0.45f;
     private Coroutine feedbackCoroutine;
+    private CinemachineInputAxisController cameraLookInput;
+    private bool cameraLookWasEnabled;
+    private bool cameraLookIsLocked;
+    private Vector3 wheelBaseScale = Vector3.one;
 
     public bool IsOpen => isOpen;
 
@@ -96,6 +101,9 @@ public class CharacterSelectionUI : MonoBehaviour
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
 
+        if (wheelContainer != null)
+            wheelBaseScale = wheelContainer.localScale;
+
         InitializeDefaultThemeColors();
     }
 
@@ -106,6 +114,8 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        SetCameraLookLocked(false);
+
         if (Instance == this)
             Instance = null;
     }
@@ -152,6 +162,9 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void HandleTabHoldAndToggle()
     {
+        if (PauseMenuController.IsPaused)
+            return;
+
         bool tabDown = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
         bool tabUp = Keyboard.current != null && Keyboard.current.tabKey.wasReleasedThisFrame;
 
@@ -389,12 +402,14 @@ public class CharacterSelectionUI : MonoBehaviour
         if (wheelContainer != null)
         {
             LeanTween.cancel(wheelContainer.gameObject);
-            wheelContainer.localScale = Vector3.one * 0.78f;
-            LeanTween.scale(wheelContainer.gameObject, Vector3.one, 0.22f).setEaseOutBack().setIgnoreTimeScale(true);
+            wheelContainer.localScale = wheelBaseScale * 0.78f;
+            LeanTween.scale(wheelContainer.gameObject, wheelBaseScale, 0.22f).setEaseOutBack().setIgnoreTimeScale(true);
         }
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
+
+        SetCameraLookLocked(true);
 
         // Highlight local controlled character initially
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
@@ -439,7 +454,7 @@ public class CharacterSelectionUI : MonoBehaviour
             if (wheelContainer != null)
             {
                 LeanTween.cancel(wheelContainer.gameObject);
-                LeanTween.scale(wheelContainer.gameObject, Vector3.one * 0.82f, 0.12f).setEaseInQuad().setIgnoreTimeScale(true);
+                LeanTween.scale(wheelContainer.gameObject, wheelBaseScale * 0.82f, 0.12f).setEaseInQuad().setIgnoreTimeScale(true);
             }
 
             if (canvasGroup != null)
@@ -466,9 +481,40 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
+
+        SetCameraLookLocked(false);
     }
 
     #endregion
+
+    private void SetCameraLookLocked(bool locked)
+    {
+        if (locked)
+        {
+            if (cameraLookIsLocked)
+                return;
+
+            if (cameraLookInput == null)
+                cameraLookInput = FindFirstObjectByType<CinemachineInputAxisController>();
+
+            if (cameraLookInput == null)
+                return;
+
+            cameraLookWasEnabled = cameraLookInput.enabled;
+            cameraLookInput.enabled = false;
+            cameraLookIsLocked = true;
+            return;
+        }
+
+        if (!cameraLookIsLocked)
+            return;
+
+        if (cameraLookInput != null)
+            cameraLookInput.enabled = cameraLookWasEnabled;
+
+        cameraLookIsLocked = false;
+    }
+
     #region Confirmation & Validation
 
     public void ConfirmSelection()
@@ -652,8 +698,7 @@ public class CharacterSelectionUI : MonoBehaviour
             {
                 if (isControlledByMe)
                 {
-                    slot.statusText.text = "ATUAL";
-                    slot.statusText.color = currentControlledColor;
+                    slot.statusText.text = string.Empty;
                 }
                 else if (isImprisoned)
                 {
@@ -677,7 +722,7 @@ public class CharacterSelectionUI : MonoBehaviour
 
             if (slot.occupiedBadge != null)
             {
-                slot.occupiedBadge.SetActive(isOccupiedByOther || isImprisoned || isControlledByMe);
+                slot.occupiedBadge.SetActive(isOccupiedByOther || isImprisoned);
             }
         }
 
@@ -703,8 +748,7 @@ public class CharacterSelectionUI : MonoBehaviour
         {
             if (isControlledByMe)
             {
-                centerStatusText.text = "EM CONTROLE";
-                centerStatusText.color = currentControlledColor;
+                centerStatusText.text = string.Empty;
             }
             else if (isImprisoned)
             {
@@ -727,14 +771,7 @@ public class CharacterSelectionUI : MonoBehaviour
         }
 
         if (centerInstructionText != null)
-        {
-            if (isControlledByMe)
-                centerInstructionText.text = "PERSONAGEM ATUAL";
-            else if (isOccupiedByOther || isImprisoned)
-                centerInstructionText.text = "INDISPONÍVEL";
-            else
-                centerInstructionText.text = isHoldingTab ? "SOLTE TAB PARA TROCAR" : "CLIQUE PARA TROCAR";
-        }
+            centerInstructionText.text = string.Empty;
 
         if (centerIcon != null && currentSlot.portraitIcon != null)
         {
