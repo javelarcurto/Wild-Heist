@@ -114,7 +114,7 @@ public class AvailableCharacterManager : NetworkBehaviour
 
     private IEnumerator InitializeAvailableCharactersCoroutine()
     {
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(0.5f);
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             yield break;
@@ -138,8 +138,11 @@ public class AvailableCharacterManager : NetworkBehaviour
             {
                 if (pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
                 {
+                    bool isPlayerControlled = pc.IsControlled;
                     characterObjects[pc.CharacterId] = netObj;
-                    chosenCharacters.Add(pc.CharacterId);
+
+                    if (isPlayerControlled)
+                        chosenCharacters.Add(pc.CharacterId);
                 }
             }
         }
@@ -177,8 +180,12 @@ public class AvailableCharacterManager : NetworkBehaviour
     private void SpawnAvailableCharacterInVan(int characterId)
     {
         Transform spawnPoint = GetVanSpawnPoint(characterId);
-        Vector3 position = spawnPoint != null ? spawnPoint.position : Vector3.zero;
-        Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+
+        if (spawnPoint == null)
+        {
+            Debug.LogError($"[{nameof(AvailableCharacterManager)}] Van spawn point for character {characterId} not found.");
+            return;
+        }
 
         GameObject prefab = null;
         if (PlayerSpawnManager.Instance != null)
@@ -186,7 +193,7 @@ public class AvailableCharacterManager : NetworkBehaviour
 
         if (prefab == null) return;
 
-        GameObject instance = Instantiate(prefab, position, rotation);
+        GameObject instance = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
 
         if (netObj == null)
@@ -220,7 +227,7 @@ public class AvailableCharacterManager : NetworkBehaviour
                 return vanSpawnPoints[characterId].spawnPoint;
         }
 
-        return transform;
+        return null;
     }
 
     #endregion
