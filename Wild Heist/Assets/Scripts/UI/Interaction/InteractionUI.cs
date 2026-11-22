@@ -103,6 +103,9 @@ public class InteractionUI : MonoBehaviour
         {
             holdProgressUI = GetComponentInChildren<HoldProgressUI>(true);
             if (holdProgressUI == null)
+                holdProgressUI = FindFirstObjectByType<HoldProgressUI>(FindObjectsInactive.Include);
+
+            if (holdProgressUI == null)
             {
                 Transform holdObj = transform.Find("HoldProgressUI");
                 if (holdObj != null)

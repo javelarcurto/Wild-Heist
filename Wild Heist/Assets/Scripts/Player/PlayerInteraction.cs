@@ -214,14 +214,20 @@ public class PlayerInteraction : NetworkBehaviour
             if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
                 continue;
 
-            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>();
+            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>() ?? hits[i].collider.GetComponentInChildren<IInteractable>();
+
             if (candidate == null || !candidate.CanInteract(gameObject))
                 continue;
 
             if (candidate is Component candidateComponent)
             {
-                float distanceToPlayer = Vector3.Distance(transform.position, candidateComponent.transform.position);
-                if (distanceToPlayer > interactionDistance + 1.2f)
+                float distanceToHit = hits[i].distance;
+                float distanceToPoint = Vector3.Distance(transform.position, hits[i].point);
+                float distanceToPivot = Vector3.Distance(transform.position, candidateComponent.transform.position);
+                float distanceToCollider = hits[i].collider != null ? Vector3.Distance(transform.position, hits[i].collider.ClosestPoint(transform.position)) : float.MaxValue;
+
+                float effectiveDistance = Mathf.Min(distanceToHit, distanceToPoint, distanceToPivot, distanceToCollider);
+                if (effectiveDistance > interactionDistance + 1.2f)
                     continue;
             }
 

@@ -193,6 +193,9 @@ public class PlayerController : NetworkBehaviour
     {
         ApplyImprisonedPhysics(current);
 
+        if (CharacterSelectionUI.Instance != null && CharacterSelectionUI.Instance.IsOpen)
+            CharacterSelectionUI.Instance.RefreshSlotsVisualState();
+
         if (!current || !IsLocallyControlled)
             return;
 
@@ -212,6 +215,16 @@ public class PlayerController : NetworkBehaviour
         {
             animator.SetFloat(inputXHash, 0f);
             animator.SetFloat(inputYHash, 0f);
+        }
+
+        ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+        if (AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.HasAnyFreeCharacter(localClientId, CharacterId))
+        {
+            if (LootUI.Instance != null)
+                LootUI.Instance.ShowNotification("Character captured! Select another to continue.");
+
+            if (CharacterSelectionUI.Instance != null && !CharacterSelectionUI.Instance.IsOpen)
+                CharacterSelectionUI.Instance.OpenUI();
         }
     }
 

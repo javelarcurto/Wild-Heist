@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-[RequireComponent(typeof(Collider))]
 public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
 {
     #region Settings & Lifecycle
@@ -13,10 +12,7 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
     [SerializeField] private bool isInteractable = true;
 
     [Header("Extraction Bounds")]
-    [SerializeField] private float extractionRadius = 15f;
-
-    private readonly HashSet<ulong> playersInZone = new HashSet<ulong>();
-    private Collider zoneCollider;
+    [SerializeField] private float extractionRadius = 5f;
 
     public float HoldDuration => holdDuration;
 
@@ -28,46 +24,20 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
 
     private void Awake()
     {
-        zoneCollider = GetComponent<Collider>();
-        if (zoneCollider != null)
-            zoneCollider.isTrigger = true;
-    }
-
-    #endregion
-    #region Zone Triggers
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (!IsServer)
-            return;
-
-        if (TryGetPlayerClientId(other.gameObject, out ulong clientId))
-            playersInZone.Add(clientId);
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (!IsServer)
-            return;
-
-        if (TryGetPlayerClientId(other.gameObject, out ulong clientId))
-            playersInZone.Remove(clientId);
-    }
-
-    private static bool TryGetPlayerClientId(GameObject obj, out ulong clientId)
-    {
-        clientId = ulong.MaxValue;
-        if (obj == null)
-            return false;
-
-        PlayerController pc = obj.GetComponentInParent<PlayerController>() ?? obj.GetComponent<PlayerController>();
-        if (pc != null && pc.TryGetComponent<NetworkObject>(out var netObj))
+        MeshCollider[] meshColliders = GetComponents<MeshCollider>();
+        foreach (var mc in meshColliders)
         {
-            clientId = netObj.OwnerClientId;
-            return true;
+            if (!mc.convex && mc.isTrigger)
+                mc.isTrigger = false;
         }
 
-        return false;
+        if (GetComponent<Collider>() == null && GetComponentInChildren<Collider>() == null)
+        {
+            BoxCollider box = gameObject.AddComponent<BoxCollider>();
+            box.size = new Vector3(3f, 2.5f, 6f);
+            box.center = new Vector3(0f, 1.25f, 0f);
+            box.isTrigger = false;
+        }
     }
 
     #endregion
@@ -75,7 +45,7 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
 
     public string GetInteractionPrompt()
     {
-        return promptMessage;
+        return string.IsNullOrEmpty(promptMessage) ? "Segure para escapar" : promptMessage;
     }
 
     public bool CanInteract(GameObject interactor)
@@ -92,6 +62,38 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
         if (interactor.TryGetComponent<PlayerController>(out var pc) && pc.IsImprisoned)
             return false;
 
+        if (!AreAllObjectivesMet())
+            return false;
+
+        return true;
+    }
+
+    private bool AreAllObjectivesMet()
+    {
+        if (PhaseObjectiveManager.Instance == null)
+            return false;
+
+        if (!PhaseObjectiveManager.Instance.IsItem1Delivered)
+            return false;
+
+        if (!PhaseObjectiveManager.Instance.IsItem2Delivered)
+            return false;
+
+        int totalLoot = LootValueManager.Instance != null ? LootValueManager.Instance.TotalLootValue : 0;
+        int capturedCount = 0;
+        int penaltyPerPlayer = 1000;
+
+        if (PhaseObjectiveManager.Instance.ObjectiveData != null)
+            penaltyPerPlayer = PhaseObjectiveManager.Instance.ObjectiveData.PenaltyPerCapturedPlayer;
+
+        if (AvailableCharacterManager.Instance != null)
+            capturedCount = AvailableCharacterManager.Instance.GetImprisonedCharactersCount();
+
+        int finalMoney = totalLoot - (capturedCount * penaltyPerPlayer);
+
+        if (finalMoney < PhaseObjectiveManager.Instance.TargetMoney)
+            return false;
+
         return true;
     }
 
@@ -102,7 +104,6 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
 
         if (IsServer)
             TryExtractServer(NetworkManager.ServerClientId);
-        
         else
             RequestExtractionServerRpc();
     }
@@ -135,16 +136,13 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
             if (player == null)
                 continue;
 
-            bool inZoneByTrigger = player.TryGetComponent<NetworkObject>(out var netObj) && playersInZone.Contains(netObj.OwnerClientId);
             float distToVan = Vector3.Distance(player.transform.position, transform.position);
-            bool inZoneByDistance = distToVan <= extractionRadius;
-
-            if (inZoneByTrigger || inZoneByDistance)
+            if (distToVan <= extractionRadius)
                 readyCount++;
         }
 
         if (readyCount >= freePlayers.Count)
-            PhaseObjectiveManager.Instance.TryTriggerExtractionServer();
+            PhaseObjectiveManager.Instance.TryTriggerExtractionServer(requesterClientId);
         
         else
             NotifyWaitingForTeamClientRpc(requesterClientId, readyCount, freePlayers.Count);

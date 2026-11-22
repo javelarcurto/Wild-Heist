@@ -226,19 +226,15 @@ public class PhaseObjectiveManager : NetworkBehaviour
         if (!IsServer)
             return 0;
 
-        int captured = 0;
+        if (AvailableCharacterManager.Instance != null)
+            return AvailableCharacterManager.Instance.GetImprisonedCharactersCount();
 
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.ConnectedClients != null)
+        int captured = 0;
+        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        foreach (var pc in allPlayers)
         {
-            foreach (var kvp in NetworkManager.Singleton.ConnectedClients)
-            {
-                var client = kvp.Value;
-                if (client != null && client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                {
-                    if (client.PlayerObject.TryGetComponent<PlayerController>(out var pc) && pc.IsImprisoned)
-                        captured++;
-                }
-            }
+            if (pc != null && pc.IsImprisoned)
+                captured++;
         }
 
         return captured;
@@ -268,12 +264,21 @@ public class PhaseObjectiveManager : NetworkBehaviour
         if (!IsServer)
             return false;
 
-        int activeCount = GetActivePlayersCountServer();
-        if (activeCount == 0)
+        if (AvailableCharacterManager.Instance != null)
+            return AvailableCharacterManager.Instance.AreAllCharactersImprisoned();
+
+        PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        if (allPlayers == null || allPlayers.Length < 4)
             return false;
 
-        int capturedCount = GetCapturedActivePlayersCountServer();
-        return capturedCount >= activeCount;
+        int captured = 0;
+        foreach (var pc in allPlayers)
+        {
+            if (pc != null && pc.IsImprisoned)
+                captured++;
+        }
+
+        return captured >= 4;
     }
 
     public List<PlayerController> GetFreeActivePlayersServer()
@@ -350,7 +355,7 @@ public class PhaseObjectiveManager : NetworkBehaviour
         };
     }
 
-    public bool TryTriggerExtractionServer()
+    public bool TryTriggerExtractionServer(ulong requesterClientId = ulong.MaxValue)
     {
         if (!IsServer || isGameEnded.Value)
             return false;
@@ -360,9 +365,28 @@ public class PhaseObjectiveManager : NetworkBehaviour
         int penaltyPerPlayer = objectiveData != null ? objectiveData.PenaltyPerCapturedPlayer : 1000;
         int goal = targetMoney.Value;
 
-        EndGameResultData result = CalculateResult( totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value, item1Name.Value.ToString(), item2Name.Value.ToString());
+        EndGameResultData result = CalculateResult(totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value, item1Name.Value.ToString(), item2Name.Value.ToString());
+
+        if (!result.isVictory)
+        {
+            if (requesterClientId != ulong.MaxValue)
+                NotifyExtractionFailedClientRpc(requesterClientId, result.reasonMessage.ToString());
+
+            return false;
+        }
+
         EndGameServer(result);
         return true;
+    }
+
+    [ClientRpc]
+    private void NotifyExtractionFailedClientRpc(ulong targetClientId, string message)
+    {
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == targetClientId)
+        {
+            if (LootUI.Instance != null)
+                LootUI.Instance.ShowNotification(message);
+        }
     }
 
     public void TriggerDefeatServer(string rawReason)
@@ -398,8 +422,6 @@ public class PhaseObjectiveManager : NetworkBehaviour
             return;
 
         isGameEnded.Value = true;
-        Debug.Log($"[{nameof(PhaseObjectiveManager)}] Ending game. Victory: {result.isVictory}, Reason: '{result.reasonMessage}', Loot: {result.totalLoot}, Penalty: {result.penaltyAmount}, Final: {result.finalMoney}");
-
         ShowEndGameResultClientRpc(result);
 
         if (returnToLobbyCoroutine != null)
@@ -437,14 +459,13 @@ public class PhaseObjectiveManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        ulong sender = rpcParams.Receive.SenderClientId;
-        if (sender == NetworkManager.ServerClientId)
-        {
-            if (returnToLobbyCoroutine != null)
-                StopCoroutine(returnToLobbyCoroutine);
+        if (!isGameEnded.Value)
+            return;
 
-            TransitionToLobby();
-        }
+        if (returnToLobbyCoroutine != null)
+            StopCoroutine(returnToLobbyCoroutine);
+
+        TransitionToLobby();
     }
 
     private void TransitionToLobby()
@@ -455,8 +476,6 @@ public class PhaseObjectiveManager : NetworkBehaviour
         string lobbySceneName = "Lobby";
         if (objectiveData != null && objectiveData.ReturnSceneData != null && !string.IsNullOrEmpty(objectiveData.ReturnSceneData.SceneName))
             lobbySceneName = objectiveData.ReturnSceneData.SceneName;
-
-        Debug.Log($"[{nameof(PhaseObjectiveManager)}] Loading Lobby scene '{lobbySceneName}'...");
 
         if (SceneLoaderManager.Instance != null)
         {

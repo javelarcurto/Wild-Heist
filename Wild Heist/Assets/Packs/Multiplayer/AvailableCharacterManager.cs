@@ -369,9 +369,9 @@ public class AvailableCharacterManager : NetworkBehaviour
     /// <summary>Server: true se os quatro corpos (0..3) estão spawnados e IsImprisoned.</summary>
     public bool AreAllCharactersImprisoned()
     {
-        for (int characterId = 0; characterId < characterObjects.Length; characterId++)
+        for (int characterId = 0; characterId < 4; characterId++)
         {
-            NetworkObject netObj = characterObjects[characterId];
+            NetworkObject netObj = GetCharacterObject(characterId);
             if (netObj == null || !netObj.IsSpawned)
                 return false;
 
@@ -382,12 +382,61 @@ public class AvailableCharacterManager : NetworkBehaviour
         return true;
     }
 
+    public int GetImprisonedCharactersCount()
+    {
+        int count = 0;
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (IsCharacterImprisoned(charId))
+                count++;
+        }
+        return count;
+    }
+
+    public bool HasAnyFreeCharacter(ulong clientId, int currentCharacterId = -1)
+    {
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (charId == currentCharacterId)
+                continue;
+
+            if (IsCharacterImprisoned(charId))
+                continue;
+
+            if (LobbyNetworkController.Instance != null && 
+                LobbyNetworkController.Instance.IsCharacterOccupiedByOther(charId, clientId))
+                continue;
+
+            return true;
+        }
+        return false;
+    }
+
+    public int GetFirstFreeCharacterId(ulong clientId, int currentCharacterId = -1)
+    {
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (charId == currentCharacterId)
+                continue;
+
+            if (IsCharacterImprisoned(charId))
+                continue;
+
+            if (LobbyNetworkController.Instance != null && 
+                LobbyNetworkController.Instance.IsCharacterOccupiedByOther(charId, clientId))
+                continue;
+
+            return charId;
+        }
+        return -1;
+    }
+
     public bool IsCharacterImprisoned(int characterId)
     {
         if (characterId < 0 || characterId >= characterObjects.Length)
             return false;
 
-        NetworkObject netObj = characterObjects[characterId];
+        NetworkObject netObj = GetCharacterObject(characterId);
         if (netObj == null || !netObj.IsSpawned)
             return false;
 

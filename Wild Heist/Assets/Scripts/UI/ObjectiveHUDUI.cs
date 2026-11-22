@@ -12,10 +12,6 @@ public class ObjectiveHUDUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI item1Text;
     [SerializeField] private TextMeshProUGUI item2Text;
 
-    [Header("Optional Indicator References")]
-    [SerializeField] private Image item1Indicator;
-    [SerializeField] private Image item2Indicator;
-
     [Header("Styling")]
     [SerializeField] private Color pendingColor = new Color(0.9f, 0.9f, 0.9f, 1f);
     [SerializeField] private Color completedColor = new Color(0.2f, 0.95f, 0.3f, 1f);
@@ -151,12 +147,6 @@ public class ObjectiveHUDUI : MonoBehaviour
             string textColor = item2Done ? "#33EE55" : "#EEEEEE";
             item2Text.text = $"{mark} <color={textColor}>{name2}</color>";
         }
-
-        if (item1Indicator != null)
-            item1Indicator.color = item1Done ? completedColor : pendingColor;
-
-        if (item2Indicator != null)
-            item2Indicator.color = item2Done ? completedColor : pendingColor;
     }
 
     private void EnsureUIElementsExist()
