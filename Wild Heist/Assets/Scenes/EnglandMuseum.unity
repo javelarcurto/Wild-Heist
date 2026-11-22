@@ -7773,7 +7773,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DevelopmentGameBootstrap
   enableTestMode: 1
-  character: 1
+  character: 3
   playerName: Test Player
   customSpawnPoint: {fileID: 1315782281}
   framesBeforeStartHost: 1
@@ -13875,6 +13875,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3482923794
       objectReference: {fileID: 0}
+    - target: {fileID: 124327751381979718, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: info
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
     - target: {fileID: 171667287021649294, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -13955,6 +13959,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 88414064
       objectReference: {fileID: 0}
+    - target: {fileID: 425523376762975179, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: info
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
     - target: {fileID: 482566258705695192, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -14215,6 +14223,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1549761950
       objectReference: {fileID: 0}
+    - target: {fileID: 1342757187652351025, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: info
+      value: 
+      objectReference: {fileID: 11400000, guid: 27edee9b317e8204397d640b9b383aab, type: 2}
     - target: {fileID: 1354343895342561081, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -15811,6 +15823,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3783079914
       objectReference: {fileID: 0}
+    - target: {fileID: 7126792601351592915, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 105923efbf5affb4e9d188f3f83e7056, type: 2}
     - target: {fileID: 7145702080107272439, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -15987,6 +16003,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2588503675
       objectReference: {fileID: 0}
+    - target: {fileID: 7790426483620064564, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: dialogueWhileAwake
+      value: 
+      objectReference: {fileID: 11400000, guid: 27edee9b317e8204397d640b9b383aab, type: 2}
     - target: {fileID: 7797402279298594622, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -16307,6 +16327,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1135912662
       objectReference: {fileID: 0}
+    - target: {fileID: 8888005947041131214, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: dialogueWhileAwake
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
+    - target: {fileID: 8888005947041131214, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: dialogueWhileResting
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
     - target: {fileID: 8949025298047780306, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -16375,6 +16403,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2874110590
       objectReference: {fileID: 0}
+    - target: {fileID: 9153278714463537987, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: dialogueWhileAwake
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
+    - target: {fileID: 9153278714463537987, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: dialogueWhileResting
+      value: 
+      objectReference: {fileID: 11400000, guid: eb9197ad1ffc38d458f56af3690b910a, type: 2}
     - target: {fileID: 9188110981923551594, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1

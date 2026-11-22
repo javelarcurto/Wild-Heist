@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: NpcDialogueInfo_Placeholder
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogueInfo
   npcName: Guard
+  crucialInfo: []
+  commonDialogue:
+  - "E n\xE3o me estressa!"
+  disguiseBranches: []
+  undisguisedDialogue: []
   openingLines:
-  - text: Move along.
-    seconds: 8
   - text: You lost?
     seconds: 8
   - text: Can I help?
@@ -77,7 +80,7 @@ MonoBehaviour:
       tree: {fileID: 0}
     optionB:
       optionId: security_chief_briefing
-      mode: 1
+      mode: 0
       parrotLine: A word about this post.
       guardReply: 
       replySeconds: 1.5
@@ -85,24 +88,3 @@ MonoBehaviour:
       eventId: 
       lockAfterUse: 0
       tree: {fileID: 11400000, guid: c2e8f4a19b7d4e6f8a0c3d5e7f1b2468, type: 2}
-  - disguise: {fileID: 11400000, guid: 37e82e788bcccfc49a4b085cb187afaa, type: 2}
-    optionA:
-      optionId: head_chef_break
-      mode: 0
-      parrotLine: Kitchen's short. Take your break.
-      guardReply: About time. I'll step off.
-      replySeconds: 2
-      patienceDelta: 0
-      eventId: take_break
-      lockAfterUse: 1
-      tree: {fileID: 0}
-    optionB:
-      optionId: head_chef_route
-      mode: 0
-      parrotLine: Delivery's at the side door. Cover that hall.
-      guardReply: On it.
-      replySeconds: 2
-      patienceDelta: -1
-      eventId: cover_side_door
-      lockAfterUse: 0
-      tree: {fileID: 0}
