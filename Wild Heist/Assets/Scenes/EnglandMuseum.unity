@@ -2453,6 +2453,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 468884654}
   m_CullTransparentMesh: 1
+--- !u!114 &475944237 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 790021957362101499, guid: 1b53e7fa843cbc44a829814b41fb7327, type: 3}
+  m_PrefabInstance: {fileID: 5050567385021090613}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
 --- !u!1001 &533155898
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4942,6 +4953,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: OstroStone
       objectReference: {fileID: 0}
+    - target: {fileID: 5545659065998967170, guid: e191e527a36a49f448811d357259b37a, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 5962735501667786674, guid: e191e527a36a49f448811d357259b37a, type: 3}
       propertyPath: m_LocalPosition.x
       value: -16.13
@@ -8090,6 +8105,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BritishCrown
       objectReference: {fileID: 0}
+    - target: {fileID: 5545659065998967170, guid: b2c3d4e5f60718293a4b5c6d7e8f90a1, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 5962735501667786674, guid: b2c3d4e5f60718293a4b5c6d7e8f90a1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -61.01
@@ -15507,6 +15526,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1190918098
       objectReference: {fileID: 0}
+    - target: {fileID: 714167122324939096, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 777608629216840081, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -16231,6 +16254,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 152617016
       objectReference: {fileID: 0}
+    - target: {fileID: 3396109176435407504, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 3407998033385658564, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -17103,6 +17130,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 839507202
       objectReference: {fileID: 0}
+    - target: {fileID: 6467614142599609503, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 6500543683032186318, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -17559,6 +17590,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1661121431
       objectReference: {fileID: 0}
+    - target: {fileID: 8243114497347314550, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 8247995397112467118, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -17819,6 +17854,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 673629481
       objectReference: {fileID: 0}
+    - target: {fileID: 9116331735961329434, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 9119330045071135071, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
