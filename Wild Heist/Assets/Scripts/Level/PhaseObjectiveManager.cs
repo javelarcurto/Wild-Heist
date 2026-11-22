@@ -38,6 +38,7 @@ public class PhaseObjectiveManager : NetworkBehaviour
     public event Action<EndGameResultData> OnEndGameResult;
 
     private Coroutine returnToLobbyCoroutine;
+    private bool hasAwardedPhaseLoot = false;
 
     private void Awake()
     {
@@ -107,6 +108,7 @@ public class PhaseObjectiveManager : NetworkBehaviour
             return;
 
         isGameEnded.Value = false;
+        hasAwardedPhaseLoot = false;
         isItem1Delivered.Value = false;
         isItem2Delivered.Value = false;
 
@@ -284,13 +286,15 @@ public class PhaseObjectiveManager : NetworkBehaviour
     #endregion
     #region Victory & Defeat Server Evaluation
 
+    public static EndGameResultData CalculateResult(int totalLoot, int targetGoal, bool item1Delivered, bool item2Delivered)
+    {
+        bool isVictory = item1Delivered && item2Delivered && totalLoot >= targetGoal;
+        return new EndGameResultData { isVictory = isVictory };
+    }
+
     public static EndGameResultData CalculateResult(int totalLoot, int capturedCount, int penaltyPerPlayer, int targetGoal, bool item1Delivered, bool item2Delivered)
     {
-        int totalPenalty = capturedCount * penaltyPerPlayer;
-        int finalMoney = totalLoot - totalPenalty;
-        bool isVictory = item1Delivered && item2Delivered && finalMoney >= targetGoal;
-
-        return new EndGameResultData { isVictory = isVictory };
+        return CalculateResult(totalLoot, targetGoal, item1Delivered, item2Delivered);
     }
 
     public bool TryTriggerExtractionServer(ulong requesterClientId = ulong.MaxValue)
@@ -299,11 +303,9 @@ public class PhaseObjectiveManager : NetworkBehaviour
             return false;
 
         int totalLoot = LootValueManager.Instance != null ? LootValueManager.Instance.TotalLootValue : 0;
-        int capturedCount = GetCapturedActivePlayersCountServer();
-        int penaltyPerPlayer = objectiveData != null ? objectiveData.PenaltyPerCapturedPlayer : 1000;
         int goal = targetMoney.Value;
 
-        EndGameResultData result = CalculateResult(totalLoot, capturedCount, penaltyPerPlayer, goal, isItem1Delivered.Value, isItem2Delivered.Value);
+        EndGameResultData result = CalculateResult(totalLoot, goal, isItem1Delivered.Value, isItem2Delivered.Value);
 
         if (!result.isVictory)
         {
@@ -344,6 +346,22 @@ public class PhaseObjectiveManager : NetworkBehaviour
             return;
 
         isGameEnded.Value = true;
+
+        if (result.isVictory && !hasAwardedPhaseLoot)
+        {
+            hasAwardedPhaseLoot = true;
+
+            int totalLoot = LootValueManager.Instance != null ? LootValueManager.Instance.TotalLootValue : 0;
+            int capturedCount = GetCapturedActivePlayersCountServer();
+            int penaltyPerPlayer = objectiveData != null ? objectiveData.PenaltyPerCapturedPlayer : 1000;
+            int netLoot = Mathf.Max(0, totalLoot - (capturedCount * penaltyPerPlayer));
+
+            if (LobbyNetworkController.Instance != null)
+                LobbyNetworkController.Instance.AddReservedAmountServer(netLoot);
+            else
+                LobbyNetworkController.AddFallbackReservedAmount(netLoot);
+        }
+
         ShowEndGameResultClientRpc(result);
 
         if (returnToLobbyCoroutine != null)

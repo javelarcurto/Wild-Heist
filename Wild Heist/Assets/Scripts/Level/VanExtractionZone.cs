@@ -15,6 +15,7 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
     [SerializeField] private float extractionRadius = 5f;
 
     public float HoldDuration => holdDuration;
+    public float ExtractionRadius => extractionRadius;
 
     public bool IsInteractable
     {
@@ -59,7 +60,8 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
         if (interactor == null)
             return false;
 
-        if (interactor.TryGetComponent<PlayerController>(out var pc) && pc.IsImprisoned)
+        PlayerController pc = interactor.GetComponentInParent<PlayerController>() ?? interactor.GetComponent<PlayerController>();
+        if (pc != null && pc.IsImprisoned)
             return false;
 
         if (!AreAllObjectivesMet())
@@ -80,18 +82,8 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
             return false;
 
         int totalLoot = LootValueManager.Instance != null ? LootValueManager.Instance.TotalLootValue : 0;
-        int capturedCount = 0;
-        int penaltyPerPlayer = 1000;
 
-        if (PhaseObjectiveManager.Instance.ObjectiveData != null)
-            penaltyPerPlayer = PhaseObjectiveManager.Instance.ObjectiveData.PenaltyPerCapturedPlayer;
-
-        if (AvailableCharacterManager.Instance != null)
-            capturedCount = AvailableCharacterManager.Instance.GetImprisonedCharactersCount();
-
-        int finalMoney = totalLoot - (capturedCount * penaltyPerPlayer);
-
-        if (finalMoney < PhaseObjectiveManager.Instance.TargetMoney)
+        if (totalLoot < PhaseObjectiveManager.Instance.TargetMoney)
             return false;
 
         return true;
@@ -103,7 +95,7 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
             return;
 
         if (IsServer)
-            TryExtractServer(NetworkManager.ServerClientId);
+            TryExtractServer(NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : NetworkManager.ServerClientId);
         else
             RequestExtractionServerRpc();
     }
@@ -123,42 +115,13 @@ public class VanExtractionZone : NetworkBehaviour, IHoldInteractable
         if (PhaseObjectiveManager.Instance.IsGameEnded)
             return;
 
-        List<PlayerController> freePlayers = PhaseObjectiveManager.Instance.GetFreeActivePlayersServer();
-        if (freePlayers.Count == 0)
+        if (PhaseObjectiveManager.Instance.AreAllActivePlayersImprisonedServer())
         {
             PhaseObjectiveManager.Instance.TriggerDefeatServer("Toda a equipe foi capturada pelos guardas!");
             return;
         }
 
-        int readyCount = 0;
-        foreach (var player in freePlayers)
-        {
-            if (player == null)
-                continue;
-
-            float distToVan = Vector3.Distance(player.transform.position, transform.position);
-            if (distToVan <= extractionRadius)
-                readyCount++;
-        }
-
-        if (readyCount >= freePlayers.Count)
-            PhaseObjectiveManager.Instance.TryTriggerExtractionServer(requesterClientId);
-        
-        else
-            NotifyWaitingForTeamClientRpc(requesterClientId, readyCount, freePlayers.Count);
-    }
-
-    [ClientRpc]
-    private void NotifyWaitingForTeamClientRpc(ulong targetClientId, int readyCount, int totalFreeCount)
-    {
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.LocalClientId == targetClientId)
-        {
-            string message = $"Aguardando equipe na Van ({readyCount}/{totalFreeCount})";
-            if (LootUI.Instance != null)
-                LootUI.Instance.ShowNotification(message);
-            else
-                Debug.Log($"[{nameof(VanExtractionZone)}] {message}");
-        }
+        PhaseObjectiveManager.Instance.TryTriggerExtractionServer(requesterClientId);
     }
 
     #endregion
