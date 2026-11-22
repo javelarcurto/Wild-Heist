@@ -42,6 +42,7 @@ public class PanTiltFocusTarget : MonoBehaviour
         
         if (isInsideArea)
         {
+            Debug.Log("Player in shine");
             // Faz um Raycast do objeto/câmera até o player para checar se há paredes no meio
             Vector3 origin = transform.position;
             Vector3 targetPos = seekerInside.transform.position;

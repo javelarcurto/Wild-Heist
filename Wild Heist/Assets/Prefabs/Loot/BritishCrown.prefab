@@ -27,8 +27,8 @@ Transform:
   m_GameObject: {fileID: 1538844162191395512}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalPosition: {x: 0, y: -0.502, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5962735501667786674}
@@ -40,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1538844162191395512}
-  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 312046381427504975, guid: 2a3111ea544b72e4ab496f15357c0026, type: 3}
 --- !u!23 &9098371497027701092
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -123,8 +123,8 @@ Transform:
   m_GameObject: {fileID: 3117010628850780936}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.39146, z: 0}
-  m_LocalScale: {x: 1, y: 0.21708, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4351253022688156167}
@@ -151,9 +151,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.25
-  m_Height: 1
+  m_Height: 0.5
   m_Direction: 1
-  m_Center: {x: 0, y: 0.5, z: 0}
+  m_Center: {x: 0, y: -0.25, z: 0}
 --- !u!54 &-5984412581028894863
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -338,7 +338,7 @@ GameObject:
   - component: {fileID: 4351253022688156167}
   - component: {fileID: 5122046590089959722}
   - component: {fileID: 5545659065998967170}
-  m_Layer: 13
+  m_Layer: 17
   m_Name: Shine
   m_TagString: Untagged
   m_Icon: {fileID: 0}

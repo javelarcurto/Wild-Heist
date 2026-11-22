@@ -191,7 +191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1052428920
+  GlobalObjectIdHash: 3552650922
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -336,7 +336,7 @@ GameObject:
   - component: {fileID: 4351253022688156167}
   - component: {fileID: 5122046590089959722}
   - component: {fileID: 5545659065998967170}
-  m_Layer: 13
+  m_Layer: 17
   m_Name: Shine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -399,5 +399,5 @@ MonoBehaviour:
   isFocusing: 0
   obstacleLayer:
     serializedVersion: 2
-    m_Bits: 128
-  isBlockedByWall: 0
+    m_Bits: 136
+  isBlockedByWall: 1

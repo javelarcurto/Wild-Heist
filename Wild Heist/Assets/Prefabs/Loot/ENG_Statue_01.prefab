@@ -194,7 +194,7 @@ MonoBehaviour:
   objectMass: 10
   canBePushed: 1
   canBeCarried: 1
-  pickupWeightRequirement: 0
+  pickupWeightRequirement: 5
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1

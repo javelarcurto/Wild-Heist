@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5746886186799503854}
   - component: {fileID: 3299652645237635154}
   - component: {fileID: 9098371497027701092}
-  m_Layer: 13
+  m_Layer: 0
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3249304035
+  GlobalObjectIdHash: 3826166182
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -336,7 +336,7 @@ GameObject:
   - component: {fileID: 4351253022688156167}
   - component: {fileID: 5122046590089959722}
   - component: {fileID: 5545659065998967170}
-  m_Layer: 13
+  m_Layer: 17
   m_Name: Shine
   m_TagString: Untagged
   m_Icon: {fileID: 0}

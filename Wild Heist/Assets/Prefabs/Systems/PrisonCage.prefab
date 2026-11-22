@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6181134585282702518}
   - component: {fileID: 1727512984685605420}
   - component: {fileID: 5677443910797233627}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -104,7 +104,7 @@ GameObject:
   - component: {fileID: 312113188073932521}
   - component: {fileID: 5879623646228867575}
   - component: {fileID: 2709811271744326782}
-  m_Layer: 0
+  m_Layer: 13
   m_Name: PrisonCage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -238,6 +238,7 @@ MonoBehaviour:
   promptMessage: Free
   isInteractable: 1
   maxReleaseDistance: 4
+  resnapDistance: 0.35
 --- !u!114 &2709811271744326782
 MonoBehaviour:
   m_ObjectHideFlags: 0
