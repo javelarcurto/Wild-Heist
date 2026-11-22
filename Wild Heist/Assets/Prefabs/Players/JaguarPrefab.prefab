@@ -551,7 +551,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   ShowTopMostFoldoutHeaderGroup: 1
   carryHoldPoint: {fileID: 0}
-  maxPickupDistance: 1.5
+  maxPickupDistance: 2.5
   defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
   defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
 --- !u!114 &2721904813221441701
@@ -585,7 +585,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
   ShowTopMostFoldoutHeaderGroup: 1
-  interactionDistance: 2
+  interactionDistance: 3
   detectionRadius: 0.35
   interactLayer:
     serializedVersion: 2
