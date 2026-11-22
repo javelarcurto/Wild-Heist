@@ -48,6 +48,7 @@ public class CharacterSelectionUI : MonoBehaviour
     private Image outlineImage;
     private int selectedIndex = 0;
     private bool isOpen = false;
+    private float openTime = 0f;
     private float stickNavCooldown = 0f;
     private const float StickNavInterval = 0.25f;
     private const float StickNavThreshold = 0.5f;
@@ -187,6 +188,9 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void HandleConfirmationAndCancelInput()
     {
+        if (Time.unscaledTime < openTime + 0.2f)
+            return;
+
         bool enterPressed = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
         bool aPressed = Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
 
@@ -224,6 +228,7 @@ public class CharacterSelectionUI : MonoBehaviour
     public void OpenUI()
     {
         isOpen = true;
+        openTime = Time.unscaledTime;
 
         if (selectionPanel != null)
             selectionPanel.SetActive(true);
