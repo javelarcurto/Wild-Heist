@@ -15,10 +15,19 @@ public class LootUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI notificationText;
 
     [Header("Formatting")]
-    [SerializeField] private string headerLabel = "";
+    [SerializeField] private string headerLabel = "STOLEN AMOUNT";
     [SerializeField] private string currencySymbol = "$";
     [SerializeField] private float notificationDuration = 3f;
 
+    [Header("Juice & Feedback")]
+    [SerializeField] private RectTransform punchTarget;
+    [SerializeField, Min(1f)] private float punchScale = 1.2f;
+    [SerializeField, Min(0.01f)] private float punchDuration = 0.25f;
+    [SerializeField, Min(0f)] private float countDuration = 0.35f;
+
+    private int displayedValue;
+    private int countTweenId = -1;
+    private Vector3 punchBaseScale = Vector3.one;
     private Coroutine notificationCoroutine;
 
     #endregion
@@ -33,6 +42,12 @@ public class LootUI : MonoBehaviour
         }
 
         Instance = this;
+
+        if (punchTarget == null && valueText != null)
+            punchTarget = valueText.rectTransform;
+
+        if (punchTarget != null)
+            punchBaseScale = punchTarget.localScale;
     }
 
     private void Start()
@@ -40,10 +55,12 @@ public class LootUI : MonoBehaviour
         if (GetComponent<ObjectiveHUDUI>() == null && ObjectiveHUDUI.Instance == null)
             gameObject.AddComponent<ObjectiveHUDUI>();
 
-        UpdateLootDisplay(0);
-
+        int initialValue = 0;
         if (LootValueManager.Instance != null)
-            UpdateLootDisplay(LootValueManager.Instance.TotalLootValue);
+            initialValue = LootValueManager.Instance.TotalLootValue;
+
+        displayedValue = initialValue;
+        UpdateLootDisplay(initialValue);
     }
 
     private void OnDestroy()
@@ -53,7 +70,28 @@ public class LootUI : MonoBehaviour
     }
 
     private void OnEnable() => SubscribeToEvents();
-    private void OnDisable() => UnsubscribeFromEvents();
+
+    private void OnDisable()
+    {
+        UnsubscribeFromEvents();
+
+        if (countTweenId != -1)
+        {
+            LeanTween.cancel(countTweenId);
+            countTweenId = -1;
+        }
+
+        if (punchTarget != null)
+        {
+            LeanTween.cancel(punchTarget.gameObject);
+            punchTarget.localScale = punchBaseScale;
+        }
+
+        if (notificationText != null)
+        {
+            LeanTween.cancel(notificationText.gameObject);
+        }
+    }
 
     #endregion
     #region Event Handling
@@ -83,9 +121,10 @@ public class LootUI : MonoBehaviour
     {
         if (LootValueManager.Instance != null && valueText != null)
         {
-            if (valueText.text == string.Empty || valueText.text == $"{currencySymbol} 0" && LootValueManager.Instance.TotalLootValue != 0)
+            if (valueText.text == string.Empty || (valueText.text == $"{currencySymbol} 0" && LootValueManager.Instance.TotalLootValue != 0))
             {
-                UpdateLootDisplay(LootValueManager.Instance.TotalLootValue);
+                displayedValue = LootValueManager.Instance.TotalLootValue;
+                UpdateLootDisplay(displayedValue);
                 SubscribeToEvents();
             }
         }
@@ -93,7 +132,7 @@ public class LootUI : MonoBehaviour
 
     private void HandleLootValueChanged(int previousValue, int newValue)
     {
-        UpdateLootDisplay(newValue);
+        AnimateLootValue(previousValue, newValue);
     }
 
     private void HandleLootDeliveredFeedback(string itemName, int amount)
@@ -102,7 +141,52 @@ public class LootUI : MonoBehaviour
     }
 
     #endregion
-    #region Display
+    #region Juice & Display
+
+    public void AnimateLootValue(int fromValue, int toValue)
+    {
+        PlayPunchFeedback();
+
+        if (countTweenId != -1)
+        {
+            LeanTween.cancel(countTweenId);
+            countTweenId = -1;
+        }
+
+        if (countDuration <= 0f || fromValue == toValue)
+        {
+            displayedValue = toValue;
+            UpdateLootDisplay(toValue);
+            return;
+        }
+
+        countTweenId = LeanTween.value(gameObject, fromValue, toValue, countDuration)
+            .setEase(LeanTweenType.easeOutQuad)
+            .setIgnoreTimeScale(true)
+            .setOnUpdate((float val) =>
+            {
+                displayedValue = Mathf.RoundToInt(val);
+                UpdateLootDisplay(displayedValue);
+            })
+            .setOnComplete(() =>
+            {
+                displayedValue = toValue;
+                UpdateLootDisplay(toValue);
+                countTweenId = -1;
+            }).id;
+    }
+
+    public void PlayPunchFeedback()
+    {
+        if (punchTarget == null)
+            return;
+
+        LeanTween.cancel(punchTarget.gameObject);
+        punchTarget.localScale = punchBaseScale * punchScale;
+        LeanTween.scale(punchTarget.gameObject, punchBaseScale, punchDuration)
+            .setEase(LeanTweenType.easeOutBack)
+            .setIgnoreTimeScale(true);
+    }
 
     private void UpdateLootDisplay(int totalValue)
     {
@@ -133,20 +217,38 @@ public class LootUI : MonoBehaviour
     {
         notificationText.text = message;
         notificationText.gameObject.SetActive(true);
-        notificationText.alpha = 1f;
+
+        RectTransform notifRect = notificationText.rectTransform;
+        LeanTween.cancel(notificationText.gameObject);
+        Vector2 originalAnchored = notifRect.anchoredPosition;
+
+        notificationText.alpha = 0f;
+        notifRect.localScale = Vector3.one * 0.85f;
+
+        LeanTween.value(notificationText.gameObject, 0f, 1f, 0.2f)
+            .setEase(LeanTweenType.easeOutQuad)
+            .setIgnoreTimeScale(true)
+            .setOnUpdate((float a) => notificationText.alpha = a);
+
+        LeanTween.scale(notificationText.gameObject, Vector3.one, 0.25f)
+            .setEase(LeanTweenType.easeOutBack)
+            .setIgnoreTimeScale(true);
 
         yield return new WaitForSeconds(notificationDuration * 0.7f);
 
         float fadeDuration = notificationDuration * 0.3f;
-        float elapsed = 0f;
+        LeanTween.value(notificationText.gameObject, 1f, 0f, fadeDuration)
+            .setEase(LeanTweenType.easeInQuad)
+            .setIgnoreTimeScale(true)
+            .setOnUpdate((float a) => notificationText.alpha = a);
 
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.deltaTime;
-            notificationText.alpha = Mathf.Clamp01(1f - (elapsed / fadeDuration));
-            yield return null;
-        }
+        LeanTween.moveY(notifRect, originalAnchored.y + 16f, fadeDuration)
+            .setEase(LeanTweenType.easeInQuad)
+            .setIgnoreTimeScale(true);
 
+        yield return new WaitForSeconds(fadeDuration);
+
+        notifRect.anchoredPosition = originalAnchored;
         notificationText.alpha = 0f;
         notificationText.gameObject.SetActive(false);
         notificationCoroutine = null;

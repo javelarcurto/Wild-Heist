@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using Unity.Netcode;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -16,10 +17,14 @@ public class CharacterSelectionUI : MonoBehaviour
         public int characterId;
         public string characterName;
         public RectTransform slotTransform;
-        public Image portraitImage;
+        public Image sliceBackground;
+        public Image sliceHighlight;
+        public Image portraitIcon;
+        public Image portraitBorder;
         public GameObject occupiedBadge;
         public Button slotButton;
         public TextMeshProUGUI statusText;
+        public Color themeColor = Color.white;
     }
 
     #endregion
@@ -27,12 +32,27 @@ public class CharacterSelectionUI : MonoBehaviour
 
     public static CharacterSelectionUI Instance { get; private set; }
 
-    [Header("UI References")]
+    [Header("UI Panels & Canvas")]
     [SerializeField] private GameObject selectionPanel;
     [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private RectTransform wheelContainer;
     [SerializeField] private TextMeshProUGUI feedbackText;
 
-    [Header("Selection Outline")]
+    [Header("Center Display")]
+    [SerializeField] private RectTransform centerPanel;
+    [SerializeField] private TextMeshProUGUI centerCharacterName;
+    [SerializeField] private TextMeshProUGUI centerStatusText;
+    [SerializeField] private TextMeshProUGUI centerInstructionText;
+    [SerializeField] private Image centerIcon;
+
+    [Header("Radial Wheel Settings")]
+    [SerializeField] private float deadZoneRadius = 45f;
+    [SerializeField] private Color unselectedSliceColor = new Color(0.10f, 0.14f, 0.22f, 0.78f);
+    [SerializeField] private Color selectedSliceColor = new Color(1f, 1f, 1f, 0.95f);
+    [SerializeField] private Color disabledSliceColor = new Color(0.18f, 0.18f, 0.20f, 0.65f);
+    [SerializeField] private float minHoldDuration = 0.18f;
+
+    [Header("Legacy Selection Outline (Optional)")]
     [SerializeField] private RectTransform selectionOutline;
     [SerializeField] private float outlineMoveSpeed = 20f;
 
@@ -43,16 +63,25 @@ public class CharacterSelectionUI : MonoBehaviour
     [SerializeField] private Color availableColor = Color.white;
     [SerializeField] private Color currentControlledColor = new Color(0.2f, 0.9f, 0.3f, 1f);
     [SerializeField] private Color occupiedByOtherColor = new Color(0.5f, 0.5f, 0.5f, 0.7f);
-    [SerializeField] private Color imprisonedColor = new Color(0.9f, 0.2f, 0.2f, 1f);
 
-    private Image outlineImage;
+    [Header("Audio SFX")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip openSound;
+    [SerializeField] private AudioClip hoverSound;
+    [SerializeField] private AudioClip selectSound;
+    [SerializeField] private AudioClip cancelSound;
+
     private int selectedIndex = 0;
+    private int hoveredIndex = -1;
     private bool isOpen = false;
-    private float openTime = 0f;
-    private float stickNavCooldown = 0f;
-    private const float StickNavInterval = 0.25f;
-    private const float StickNavThreshold = 0.5f;
+    private bool isHoldingTab = false;
+    private float tabPressTime = 0f;
+    private const float StickNavThreshold = 0.45f;
     private Coroutine feedbackCoroutine;
+    private CinemachineInputAxisController cameraLookInput;
+    private bool cameraLookWasEnabled;
+    private bool cameraLookIsLocked;
+    private Vector3 wheelBaseScale = Vector3.one;
 
     public bool IsOpen => isOpen;
 
@@ -69,10 +98,13 @@ public class CharacterSelectionUI : MonoBehaviour
 
         Instance = this;
 
-        if (selectionOutline != null)
-            outlineImage = selectionOutline.GetComponent<Image>();
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
 
-        InitializeSlots();
+        if (wheelContainer != null)
+            wheelBaseScale = wheelContainer.localScale;
+
+        InitializeDefaultThemeColors();
     }
 
     private void Start()
@@ -88,6 +120,8 @@ public class CharacterSelectionUI : MonoBehaviour
         if (AvailableCharacterManager.Instance != null)
             AvailableCharacterManager.Instance.OnCharacterSwitched -= HandleCharacterSwitched;
 
+        SetCameraLookLocked(false);
+
         if (Instance == this)
             Instance = null;
     }
@@ -101,30 +135,25 @@ public class CharacterSelectionUI : MonoBehaviour
     #endregion
     #region Initialization
 
-    private void InitializeSlots()
+    private void InitializeDefaultThemeColors()
     {
         if (characterSlots == null) return;
 
         for (int i = 0; i < characterSlots.Length; i++)
         {
-            int index = i;
             var slot = characterSlots[i];
-
-            if (slot.slotButton != null)
+            if (slot.themeColor == Color.white || slot.themeColor == Color.clear)
             {
-                slot.slotButton.onClick.RemoveAllListeners();
-                slot.slotButton.onClick.AddListener(() => OnSlotClicked(index));
+                slot.themeColor = slot.characterId switch
+                {
+                    0 => new Color(0.992f, 0.776f, 0.251f, 1f), // Anteater (Yellow)
+                    1 => new Color(0.992f, 0.220f, 0.427f, 1f), // Jaguar (Pink)
+                    2 => new Color(0.600f, 0.392f, 0.984f, 1f), // Opossum (Purple)
+                    3 => new Color(0.188f, 0.784f, 0.949f, 1f), // Parrot (Cyan)
+                    _ => Color.white
+                };
             }
         }
-    }
-
-    private void OnSlotClicked(int index)
-    {
-        if (!isOpen) return;
-
-        selectedIndex = index;
-        RefreshSlotsVisualState();
-        ConfirmSelection();
     }
 
     #endregion
@@ -132,66 +161,179 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void Update()
     {
-        HandleToggleInput();
+        HandleTabHoldAndToggle();
 
         if (isOpen)
         {
-            HandleNavigationInput();
-            HandleConfirmationAndCancelInput();
+            HandleRadialPointerSelection();
+            HandleGamepadAndKeyNav();
+            HandleConfirmationAndCancelKeys();
             UpdateOutlinePosition();
         }
     }
 
-    private void HandleToggleInput()
+    private void HandleTabHoldAndToggle()
     {
-        bool tabPressed = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
-        bool ltPressed = Gamepad.current != null && Gamepad.current.leftTrigger.wasPressedThisFrame;
+        if (PauseMenuController.IsPaused)
+            return;
 
-        if (tabPressed || ltPressed)
+        bool tabDown = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
+        bool tabUp = Keyboard.current != null && Keyboard.current.tabKey.wasReleasedThisFrame;
+
+        bool ltDown = Gamepad.current != null && Gamepad.current.leftTrigger.wasPressedThisFrame;
+        bool ltUp = Gamepad.current != null && Gamepad.current.leftTrigger.wasReleasedThisFrame;
+
+        if (tabDown || ltDown)
         {
-            if (isOpen)
-                CloseUI();
-            else
+            if (!isOpen)
+            {
+                tabPressTime = Time.unscaledTime;
+                isHoldingTab = true;
                 OpenUI();
+            }
+            else
+            {
+                // If already open in toggle mode, pressing Tab closes it
+                CloseUI();
+                return;
+            }
+        }
+
+        if (isOpen && isHoldingTab && (tabUp || ltUp))
+        {
+            isHoldingTab = false;
+            float heldDuration = Time.unscaledTime - tabPressTime;
+
+            if (heldDuration >= minHoldDuration)
+            {
+                // The player held Tab and released it to switch!
+                if (hoveredIndex >= 0 && hoveredIndex < characterSlots.Length)
+                {
+                    selectedIndex = hoveredIndex;
+                    ConfirmSelection();
+                }
+                else
+                {
+                    // Released in deadzone/center without selecting a new slice
+                    CloseUI();
+                }
+            }
+            // If held for less than minHoldDuration, keep open in tap/toggle mode
         }
     }
 
-    private void HandleNavigationInput()
+    private void HandleRadialPointerSelection()
     {
-        if (Gamepad.current != null)
-        {
-            float stickX = Gamepad.current.leftStick.x.ReadValue();
+        if (characterSlots == null || characterSlots.Length == 0) return;
 
-            if (Time.unscaledTime >= stickNavCooldown)
+        Vector2 pointerPos = Vector2.zero;
+        bool hasPointer = false;
+
+        if (Mouse.current != null)
+        {
+            pointerPos = Mouse.current.position.ReadValue();
+            hasPointer = true;
+        }
+
+        Vector2 wheelCenterScreen = GetWheelCenterScreenPosition();
+        Vector2 delta = pointerPos - wheelCenterScreen;
+
+        if (hasPointer && delta.magnitude >= deadZoneRadius)
+        {
+            int sector = GetSectorFromAngle(delta);
+            if (sector >= 0 && sector < characterSlots.Length)
             {
-                if (stickX > StickNavThreshold)
+                SetHoveredIndex(sector);
+            }
+        }
+        else if (Gamepad.current != null)
+        {
+            Vector2 stick = Gamepad.current.leftStick.ReadValue();
+            if (stick.magnitude >= StickNavThreshold)
+            {
+                int sector = GetSectorFromAngle(stick);
+                if (sector >= 0 && sector < characterSlots.Length)
                 {
-                    NavigateSlots(1);
-                    stickNavCooldown = Time.unscaledTime + StickNavInterval;
-                }
-                else if (stickX < -StickNavThreshold)
-                {
-                    NavigateSlots(-1);
-                    stickNavCooldown = Time.unscaledTime + StickNavInterval;
+                    SetHoveredIndex(sector);
                 }
             }
         }
     }
 
-    private void NavigateSlots(int direction)
+    private Vector2 GetWheelCenterScreenPosition()
     {
-        if (characterSlots == null || characterSlots.Length == 0) return;
+        if (wheelContainer != null)
+        {
+            Canvas rootCanvas = GetComponentInParent<Canvas>();
+            Camera cam = (rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay) ? rootCanvas.worldCamera : null;
+            return RectTransformUtility.WorldToScreenPoint(cam, wheelContainer.position);
+        }
 
-        selectedIndex = (selectedIndex + direction + characterSlots.Length) % characterSlots.Length;
-        RefreshSlotsVisualState();
+        return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
     }
 
-    private void HandleConfirmationAndCancelInput()
+    private int GetSectorFromAngle(Vector2 dir)
     {
-        if (Time.unscaledTime < openTime + 0.2f)
-            return;
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        if (angle < 0f) angle += 360f;
 
-        bool enterPressed = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
+        // 4 quadrants:
+        // Top (Anteater / slot 0): 45 to 135 deg
+        // Left (Parrot / slot 3): 135 to 225 deg
+        // Bottom (Opossum / slot 2): 225 to 315 deg
+        // Right (Jaguar / slot 1): 315 to 360 or 0 to 45 deg
+        if (angle >= 45f && angle < 135f)
+            return 0; // Anteater (Top)
+        if (angle >= 135f && angle < 225f)
+            return 3; // Parrot (Left)
+        if (angle >= 225f && angle < 315f)
+            return 2; // Opossum (Bottom)
+        
+        return 1; // Jaguar (Right)
+    }
+
+    private void HandleGamepadAndKeyNav()
+    {
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                SetHoveredIndex(0);
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                SetHoveredIndex(1);
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+                SetHoveredIndex(2);
+            else if (Keyboard.current.digit4Key.wasPressedThisFrame || Keyboard.current.numpad4Key.wasPressedThisFrame)
+                SetHoveredIndex(3);
+        }
+
+        if (Gamepad.current != null)
+        {
+            if (Gamepad.current.dpad.up.wasPressedThisFrame)
+                SetHoveredIndex(0);
+            else if (Gamepad.current.dpad.right.wasPressedThisFrame)
+                SetHoveredIndex(1);
+            else if (Gamepad.current.dpad.down.wasPressedThisFrame)
+                SetHoveredIndex(2);
+            else if (Gamepad.current.dpad.left.wasPressedThisFrame)
+                SetHoveredIndex(3);
+        }
+    }
+
+    private void SetHoveredIndex(int index)
+    {
+        if (index == hoveredIndex) return;
+
+        hoveredIndex = index;
+        selectedIndex = index;
+
+        PlaySound(hoverSound);
+        RefreshSlotsVisualState();
+        AnimateSlotSelection(index);
+    }
+
+    private void HandleConfirmationAndCancelKeys()
+    {
+        bool enterPressed = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame);
         bool aPressed = Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
 
         if (enterPressed || aPressed)
@@ -204,7 +346,10 @@ public class CharacterSelectionUI : MonoBehaviour
         bool bPressed = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
 
         if (escPressed || bPressed)
+        {
+            PlaySound(cancelSound);
             CloseUI();
+        }
     }
 
     private void UpdateOutlinePosition()
@@ -223,36 +368,71 @@ public class CharacterSelectionUI : MonoBehaviour
     }
 
     #endregion
+    #region Public Slot Callbacks (For Inspector Button Events)
+
+    public void OnSlotClicked(int index)
+    {
+        if (!isOpen) return;
+
+        selectedIndex = index;
+        hoveredIndex = index;
+        RefreshSlotsVisualState();
+        ConfirmSelection();
+    }
+
+    public void OnSlotHoverEnter(int index)
+    {
+        if (!isOpen) return;
+
+        SetHoveredIndex(index);
+    }
+
+    public void OnSlotHoverExit(int index)
+    {
+        // Keep current selection intact while in radial menu
+    }
+
+    #endregion
     #region Open & Close UI
 
     public void OpenUI()
     {
         isOpen = true;
-        openTime = Time.unscaledTime;
 
         if (selectionPanel != null)
             selectionPanel.SetActive(true);
 
         if (canvasGroup != null)
         {
-            canvasGroup.alpha = 1f;
+            canvasGroup.alpha = 0f;
             canvasGroup.interactable = true;
             canvasGroup.blocksRaycasts = true;
+            LeanTween.cancel(canvasGroup.gameObject);
+            LeanTween.alphaCanvas(canvasGroup, 1f, 0.15f).setEaseOutQuad().setIgnoreTimeScale(true);
+        }
+
+        if (wheelContainer != null)
+        {
+            LeanTween.cancel(wheelContainer.gameObject);
+            wheelContainer.localScale = wheelBaseScale * 0.78f;
+            LeanTween.scale(wheelContainer.gameObject, wheelBaseScale, 0.22f).setEaseOutBack().setIgnoreTimeScale(true);
         }
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(true);
 
+        SetCameraLookLocked(true);
+
+        // Highlight local controlled character initially
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
-        int myCharId = -1;
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
         {
-            myCharId = myData.CharacterId;
             for (int i = 0; i < characterSlots.Length; i++)
             {
-                if (characterSlots[i].characterId == myCharId)
+                if (characterSlots[i].characterId == myData.CharacterId)
                 {
                     selectedIndex = i;
+                    hoveredIndex = i;
                     break;
                 }
             }
@@ -260,55 +440,114 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (AvailableCharacterManager.Instance != null && characterSlots != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
         {
-            int currentSelectedCharId = characterSlots[selectedIndex].characterId;
-            if (AvailableCharacterManager.Instance.IsCharacterImprisoned(currentSelectedCharId))
+            int currentCharacterId = characterSlots[selectedIndex].characterId;
+            if (AvailableCharacterManager.Instance.IsCharacterImprisoned(currentCharacterId))
             {
-                int freeCharId = AvailableCharacterManager.Instance.GetFirstFreeCharacterId(localClientId, currentSelectedCharId);
-                if (freeCharId >= 0)
+                int freeCharacterId = AvailableCharacterManager.Instance.GetFirstFreeCharacterId(localClientId, currentCharacterId);
+                for (int i = 0; freeCharacterId >= 0 && i < characterSlots.Length; i++)
                 {
-                    for (int i = 0; i < characterSlots.Length; i++)
-                    {
-                        if (characterSlots[i].characterId == freeCharId)
-                        {
-                            selectedIndex = i;
-                            break;
-                        }
-                    }
+                    if (characterSlots[i].characterId != freeCharacterId)
+                        continue;
+
+                    selectedIndex = i;
+                    hoveredIndex = i;
+                    break;
                 }
             }
         }
 
-        if (selectionOutline != null && characterSlots != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
-        {
-            if (characterSlots[selectedIndex].slotTransform != null)
-                selectionOutline.position = characterSlots[selectedIndex].slotTransform.position;
-        }
-
+        PlaySound(openSound);
         RefreshSlotsVisualState();
+        AnimateSlotSelection(selectedIndex);
     }
 
     public void CloseUI(bool instant = false)
     {
         isOpen = false;
+        isHoldingTab = false;
+        hoveredIndex = -1;
 
-        if (selectionPanel != null)
-            selectionPanel.SetActive(false);
-
-        if (canvasGroup != null)
+        if (instant)
         {
-            canvasGroup.alpha = 0f;
-            canvasGroup.interactable = false;
-            canvasGroup.blocksRaycasts = false;
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                canvasGroup.interactable = false;
+                canvasGroup.blocksRaycasts = false;
+            }
+
+            if (selectionPanel != null)
+                selectionPanel.SetActive(false);
+        }
+        else
+        {
+            if (wheelContainer != null)
+            {
+                LeanTween.cancel(wheelContainer.gameObject);
+                LeanTween.scale(wheelContainer.gameObject, wheelBaseScale * 0.82f, 0.12f).setEaseInQuad().setIgnoreTimeScale(true);
+            }
+
+            if (canvasGroup != null)
+            {
+                LeanTween.cancel(canvasGroup.gameObject);
+                LeanTween.alphaCanvas(canvasGroup, 0f, 0.12f).setEaseInQuad().setIgnoreTimeScale(true)
+                    .setOnComplete(() =>
+                    {
+                        if (canvasGroup != null)
+                        {
+                            canvasGroup.interactable = false;
+                            canvasGroup.blocksRaycasts = false;
+                        }
+
+                        if (selectionPanel != null)
+                            selectionPanel.SetActive(false);
+                    });
+            }
+            else if (selectionPanel != null)
+            {
+                selectionPanel.SetActive(false);
+            }
         }
 
         if (PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
+
+        SetCameraLookLocked(false);
     }
 
     #endregion
+
+    private void SetCameraLookLocked(bool locked)
+    {
+        if (locked)
+        {
+            if (cameraLookIsLocked)
+                return;
+
+            if (cameraLookInput == null)
+                cameraLookInput = FindFirstObjectByType<CinemachineInputAxisController>();
+
+            if (cameraLookInput == null)
+                return;
+
+            cameraLookWasEnabled = cameraLookInput.enabled;
+            cameraLookInput.enabled = false;
+            cameraLookIsLocked = true;
+            return;
+        }
+
+        if (!cameraLookIsLocked)
+            return;
+
+        if (cameraLookInput != null)
+            cameraLookInput.enabled = cameraLookWasEnabled;
+
+        cameraLookIsLocked = false;
+    }
+
     #region Confirmation & Validation
 
-    private void ConfirmSelection()
+    public void ConfirmSelection()
     {
         if (characterSlots == null || selectedIndex < 0 || selectedIndex >= characterSlots.Length)
             return;
@@ -327,9 +566,9 @@ public class CharacterSelectionUI : MonoBehaviour
             if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(targetCharacterId, localClientId))
             {
                 if (LobbyNetworkController.Instance.TryGetOccupantName(targetCharacterId, out string occupant, localClientId))
-                    ShowFeedback($"Character is occupied by {occupant}!");
-                else
-                    ShowFeedback("Character is occupied by other player!");
+                    ShowFeedback($"Personagem ocupado por {occupant}!");
+                PlaySound(cancelSound);
+                ShakeWheel();
                 return;
             }
         }
@@ -337,8 +576,20 @@ public class CharacterSelectionUI : MonoBehaviour
         if (AvailableCharacterManager.Instance != null &&
             AvailableCharacterManager.Instance.IsCharacterImprisoned(targetCharacterId))
         {
-            ShowFeedback("Character is imprisoned!");
+            ShowFeedback("Personagem preso na jaula!");
+            PlaySound(cancelSound);
+            ShakeWheel();
             return;
+        }
+
+        PlaySound(selectSound);
+
+        if (characterSlots[selectedIndex].slotTransform != null)
+        {
+            LeanTween.cancel(characterSlots[selectedIndex].slotTransform.gameObject);
+            LeanTween.scale(characterSlots[selectedIndex].slotTransform.gameObject, Vector3.one * 1.25f, 0.18f)
+                .setEase(LeanTweenType.punch)
+                .setIgnoreTimeScale(true);
         }
 
         if (AvailableCharacterManager.Instance != null)
@@ -369,8 +620,46 @@ public class CharacterSelectionUI : MonoBehaviour
         CloseUI();
     }
 
+    private void ShakeWheel()
+    {
+        if (wheelContainer != null)
+        {
+            LeanTween.cancel(wheelContainer.gameObject);
+            Vector3 originalPos = wheelContainer.localPosition;
+            LeanTween.moveLocalX(wheelContainer.gameObject, originalPos.x + 16f, 0.25f)
+                .setEase(LeanTweenType.punch)
+                .setIgnoreTimeScale(true);
+        }
+    }
+
     #endregion
-    #region Visual Feedback
+    #region Visual Feedback & LeanTween Juice
+
+    private void AnimateSlotSelection(int selectedIdx)
+    {
+        if (characterSlots == null) return;
+
+        for (int i = 0; i < characterSlots.Length; i++)
+        {
+            var slot = characterSlots[i];
+            if (slot.slotTransform == null) continue;
+
+            LeanTween.cancel(slot.slotTransform.gameObject);
+
+            if (i == selectedIdx)
+            {
+                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one * 1.12f, 0.15f)
+                    .setEaseOutBack()
+                    .setIgnoreTimeScale(true);
+            }
+            else
+            {
+                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one, 0.12f)
+                    .setEaseOutQuad()
+                    .setIgnoreTimeScale(true);
+            }
+        }
+    }
 
     public void RefreshSlotsVisualState()
     {
@@ -388,73 +677,137 @@ public class CharacterSelectionUI : MonoBehaviour
             bool isControlledByMe = (slot.characterId == myCurrentCharacterId);
             bool isOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(slot.characterId, localClientId);
             bool isImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(slot.characterId);
+            bool isSelected = (i == selectedIndex);
 
-            if (isImprisoned)
+            // 1. Slice Background & Highlight
+            if (slot.sliceBackground != null)
             {
-                if (slot.occupiedBadge != null)
-                    slot.occupiedBadge.SetActive(true);
-
-                if (slot.statusText != null)
-                    slot.statusText.text = isControlledByMe ? "Captured (Current)" : "Captured";
-
-                if (slot.slotButton != null)
-                    slot.slotButton.interactable = false;
+                if (isSelected)
+                {
+                    Color highlightCol = slot.themeColor;
+                    highlightCol.a = 0.90f;
+                    slot.sliceBackground.color = highlightCol;
+                }
+                else
+                {
+                    slot.sliceBackground.color = unselectedSliceColor;
+                }
             }
-            else if (isControlledByMe)
+
+            if (slot.sliceHighlight != null)
             {
-                if (slot.occupiedBadge != null)
-                    slot.occupiedBadge.SetActive(false);
-
-                if (slot.statusText != null)
-                    slot.statusText.text = "Atual";
-
-                if (slot.slotButton != null)
-                    slot.slotButton.interactable = true;
+                slot.sliceHighlight.gameObject.SetActive(isSelected);
+                if (isSelected)
+                    slot.sliceHighlight.color = slot.themeColor;
             }
-            else if (isOccupiedByOther)
-            {
-                if (slot.occupiedBadge != null)
-                    slot.occupiedBadge.SetActive(true);
 
-                if (slot.statusText != null)
+            // 2. Portrait Icon Tint & Alpha
+            if (slot.portraitIcon != null)
+            {
+                if (isControlledByMe)
+                    slot.portraitIcon.color = Color.white;
+                else if (isImprisoned || isOccupiedByOther)
+                    slot.portraitIcon.color = new Color(0.6f, 0.6f, 0.6f, 0.75f);
+                else
+                    slot.portraitIcon.color = Color.white;
+            }
+
+            // 3. Portrait Border
+            if (slot.portraitBorder != null)
+            {
+                if (isControlledByMe)
+                    slot.portraitBorder.color = currentControlledColor;
+                else if (isSelected)
+                    slot.portraitBorder.color = slot.themeColor;
+                else
+                    slot.portraitBorder.color = new Color(1f, 1f, 1f, 0.35f);
+            }
+
+            // 4. Status Badges & Text
+            if (slot.statusText != null)
+            {
+                if (isControlledByMe)
+                {
+                    slot.statusText.text = string.Empty;
+                }
+                else if (isImprisoned)
+                {
+                    slot.statusText.text = "PRESO";
+                    slot.statusText.color = new Color(1f, 0.3f, 0.3f, 1f);
+                }
+                else if (isOccupiedByOther)
                 {
                     if (LobbyNetworkController.Instance.TryGetOccupantName(slot.characterId, out string occupant, localClientId))
-                        slot.statusText.text = occupant;
+                        slot.statusText.text = occupant.ToUpperInvariant();
                     else
-                        slot.statusText.text = "Occupied";
+                        slot.statusText.text = "OCUPADO";
+                    slot.statusText.color = occupiedByOtherColor;
                 }
-
-                if (slot.slotButton != null)
-                    slot.slotButton.interactable = false;
+                else
+                {
+                    slot.statusText.text = "LIVRE";
+                    slot.statusText.color = availableColor;
+                }
             }
-            else
+
+            if (slot.occupiedBadge != null)
             {
-                if (slot.occupiedBadge != null)
-                    slot.occupiedBadge.SetActive(false);
-
-                if (slot.statusText != null)
-                    slot.statusText.text = "Available";
-
-                if (slot.slotButton != null)
-                    slot.slotButton.interactable = true;
+                slot.occupiedBadge.SetActive(isOccupiedByOther || isImprisoned);
             }
         }
 
-        if (outlineImage != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
-        {
-            var selectedSlot = characterSlots[selectedIndex];
-            bool isSelectedControlledByMe = (selectedSlot.characterId == myCurrentCharacterId);
-            bool isSelectedOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(selectedSlot.characterId, localClientId);
-            bool isSelectedImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(selectedSlot.characterId);
+        UpdateCenterDisplay(myCurrentCharacterId, localClientId);
+    }
 
-            if (isSelectedImprisoned)
-                outlineImage.color = imprisonedColor;
-            else if (isSelectedControlledByMe)
-                outlineImage.color = currentControlledColor;
-            else if (isSelectedOccupiedByOther)
-                outlineImage.color = occupiedByOtherColor;
+    private void UpdateCenterDisplay(int myCurrentCharacterId, ulong localClientId)
+    {
+        if (selectedIndex < 0 || selectedIndex >= characterSlots.Length) return;
+
+        var currentSlot = characterSlots[selectedIndex];
+        bool isControlledByMe = (currentSlot.characterId == myCurrentCharacterId);
+        bool isOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(currentSlot.characterId, localClientId);
+        bool isImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(currentSlot.characterId);
+
+        if (centerCharacterName != null)
+        {
+            centerCharacterName.text = currentSlot.characterName.ToUpperInvariant();
+            centerCharacterName.color = currentSlot.themeColor;
+        }
+
+        if (centerStatusText != null)
+        {
+            if (isControlledByMe)
+            {
+                centerStatusText.text = string.Empty;
+            }
+            else if (isImprisoned)
+            {
+                centerStatusText.text = "PRESO NA JAULA";
+                centerStatusText.color = new Color(1f, 0.3f, 0.3f, 1f);
+            }
+            else if (isOccupiedByOther)
+            {
+                if (LobbyNetworkController.Instance.TryGetOccupantName(currentSlot.characterId, out string occupant, localClientId))
+                    centerStatusText.text = $"COM {occupant.ToUpperInvariant()}";
+                else
+                    centerStatusText.text = "OCUPADO";
+                centerStatusText.color = occupiedByOtherColor;
+            }
             else
-                outlineImage.color = availableColor;
+            {
+                centerStatusText.text = "DISPONÍVEL";
+                centerStatusText.color = availableColor;
+            }
+        }
+
+        if (centerInstructionText != null)
+            centerInstructionText.text = string.Empty;
+
+        if (centerIcon != null && currentSlot.portraitIcon != null)
+        {
+            centerIcon.sprite = currentSlot.portraitIcon.sprite;
+            centerIcon.color = Color.white;
+            centerIcon.gameObject.SetActive(centerIcon.sprite != null);
         }
     }
 
@@ -476,6 +829,16 @@ public class CharacterSelectionUI : MonoBehaviour
         yield return new WaitForSecondsRealtime(duration);
 
         feedbackText.text = string.Empty;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (audioSource != null)
+            audioSource.PlayOneShot(clip);
+        else
+            AudioSource.PlayClipAtPoint(clip, Camera.main != null ? Camera.main.transform.position : Vector3.zero);
     }
 
     #endregion
