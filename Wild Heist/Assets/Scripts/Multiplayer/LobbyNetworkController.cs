@@ -10,6 +10,12 @@ public class LobbyNetworkController : NetworkBehaviour
 
     public static LobbyNetworkController Instance { get; private set; }
 
+    private static int fallbackReservedAmount = 0;
+    private readonly NetworkVariable<int> reservedAmount = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+
+    public int ReservedAmount => (IsSpawned) ? reservedAmount.Value : fallbackReservedAmount;
+    public event Action<int, int> OnReservedAmountChanged;
+
     private NetworkList<NetworkPlayerData> connectedPlayers;
 
     public IReadOnlyList<NetworkPlayerData> Players
@@ -51,9 +57,13 @@ public class LobbyNetworkController : NetworkBehaviour
     {
         base.OnNetworkSpawn();
         connectedPlayers.OnListChanged += HandlePlayerListChanged;
+        reservedAmount.OnValueChanged += HandleReservedAmountChanged;
 
         if (IsServer)
         {
+            if (fallbackReservedAmount > 0)
+                reservedAmount.Value = fallbackReservedAmount;
+
             if (NetworkManager.Singleton != null)
             {
                 NetworkManager.Singleton.OnClientConnectedCallback += OnServerClientConnected;
@@ -67,12 +77,15 @@ public class LobbyNetworkController : NetworkBehaviour
         }
 
         OnPlayerDataListChanged?.Invoke();
+        OnReservedAmountChanged?.Invoke(reservedAmount.Value, reservedAmount.Value);
     }
 
     public override void OnNetworkDespawn()
     {
         if (connectedPlayers != null)
             connectedPlayers.OnListChanged -= HandlePlayerListChanged;
+
+        reservedAmount.OnValueChanged -= HandleReservedAmountChanged;
 
         if (IsServer && NetworkManager.Singleton != null)
         {
@@ -86,7 +99,12 @@ public class LobbyNetworkController : NetworkBehaviour
     public override void OnDestroy()
     {
         if (Instance == this)
+        {
             Instance = null;
+            fallbackReservedAmount = 0;
+        }
+
+        base.OnDestroy();
     }
 
     #endregion
@@ -329,14 +347,65 @@ public class LobbyNetworkController : NetworkBehaviour
     }
 
     #endregion
+    #region Reserved Amount
+
+    private void HandleReservedAmountChanged(int previousValue, int newValue)
+    {
+        fallbackReservedAmount = newValue;
+        OnReservedAmountChanged?.Invoke(previousValue, newValue);
+    }
+
+    public void AddReservedAmountServer(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        if (IsServer && IsSpawned)
+        {
+            reservedAmount.Value += amount;
+            fallbackReservedAmount = reservedAmount.Value;
+        }
+        else
+            fallbackReservedAmount += amount;
+    }
+
+    public void SetReservedAmountServer(int amount)
+    {
+        int clamped = Mathf.Max(0, amount);
+        if (IsServer && IsSpawned)
+        {
+            reservedAmount.Value = clamped;
+            fallbackReservedAmount = clamped;
+        }
+        else
+            fallbackReservedAmount = clamped;
+    }
+
+    public static void AddFallbackReservedAmount(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        if (Instance != null && Instance.IsSpawned && Instance.IsServer)
+            Instance.AddReservedAmountServer(amount);
+        else
+            fallbackReservedAmount += amount;
+    }
+
+    public static int GetCurrentReservedAmount()
+    {
+        if (Instance != null && Instance.IsSpawned)
+            return Instance.ReservedAmount;
+
+        return fallbackReservedAmount;
+    }
+
+    #endregion
     #region Start Game
 
     public void RequestStartGame()
     {
-        bool isHostOrServer = (NetworkManager.Singleton != null &&
-             (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer))
-            || IsHost || IsServer;
-
+        bool isHostOrServer = (NetworkManager.Singleton != null && (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer)) || IsHost || IsServer;
         if (!isHostOrServer)
             return;
 

@@ -16,6 +16,9 @@ public class PlayerInputHandler : MonoBehaviour
     private bool jumpRequested;
     private bool isInputBlocked;
 
+    private bool isAttack;
+    public bool IsAttack =>!isInputBlocked;
+
     public Vector2 MoveInput => isInputBlocked || IsPlayerImprisoned ? Vector2.zero : moveInput;
     public bool IsSprinting => !isInputBlocked && !IsPlayerImprisoned && isSprinting;
     public bool IsSneak => !isInputBlocked && !IsPlayerImprisoned && isSneak;
@@ -25,7 +28,9 @@ public class PlayerInputHandler : MonoBehaviour
 
     private PlayerInventory playerInventory;
     private PlayerCarry playerCarry;
+    private PlayerDrag playerDrag;
     private PlayerController playerController;
+    private PlayerInfiltrator playerInfiltrator;
 
     private bool IsPlayerImprisoned =>
         playerController != null && playerController.IsImprisoned;
@@ -57,14 +62,23 @@ public class PlayerInputHandler : MonoBehaviour
         inputActions.Player.Jump.performed += OnJumpPerformed;
         inputActions.Player.Jump.canceled += OnJumpCanceled;
 
+        inputActions.Player.Attack.performed += OnAttackPerformed;
+        inputActions.Player.Attack.canceled += OnAttackCanceled;
+
         if (playerInventory == null)
             playerInventory = GetComponent<PlayerInventory>();
 
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
 
+        if (playerDrag == null)
+            playerDrag = GetComponent<PlayerDrag>();
+
         if (playerController == null)
             playerController = GetComponent<PlayerController>();
+
+        if (playerInfiltrator == null)
+            playerInfiltrator = GetComponent<PlayerInfiltrator>();
 
         inputActions.Enable();
     }
@@ -87,6 +101,9 @@ public class PlayerInputHandler : MonoBehaviour
 
             inputActions.Player.Jump.performed -= OnJumpPerformed;
             inputActions.Player.Jump.canceled -= OnJumpCanceled;
+
+            inputActions.Player.Attack.performed -= OnAttackPerformed;
+            inputActions.Player.Attack.canceled -= OnAttackCanceled;
 
             inputActions.Disable();
             inputActions.Dispose();
@@ -112,6 +129,9 @@ public class PlayerInputHandler : MonoBehaviour
             else if (inputActions.Player.InventorySlot3.WasPressedThisFrame())
                 SelectInventorySlot(2);
 
+            else if (inputActions.Player.DisguiseSlot.WasPressedThisFrame())
+                CycleDisguise();
+
             else if (inputActions.Player.Drop.WasPressedThisFrame())
                 DropItem();
         }
@@ -119,6 +139,15 @@ public class PlayerInputHandler : MonoBehaviour
 
     private void DropItem()
     {
+        if (playerDrag == null)
+            playerDrag = GetComponent<PlayerDrag>();
+
+        if (playerDrag != null && playerDrag.IsDragging)
+        {
+            playerDrag.Drop();
+            return;
+        }
+
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
 
@@ -138,6 +167,15 @@ public class PlayerInputHandler : MonoBehaviour
 
         if (playerInventory != null)
             playerInventory.SelectSlot(slotIndex);
+    }
+
+    private void CycleDisguise()
+    {
+        if (playerInfiltrator == null)
+            playerInfiltrator = GetComponent<PlayerInfiltrator>();
+
+        if (playerInfiltrator != null)
+            playerInfiltrator.CycleNextDisguise();
     }
 
     private void DropInventorySlot()
@@ -170,6 +208,14 @@ public class PlayerInputHandler : MonoBehaviour
             return false;
 
         jumpRequested = false;
+        return true;
+    }
+    public bool ConsumeAttack()
+    {
+        if (isInputBlocked || IsPlayerImprisoned || !isAttack)
+            return false;
+
+        isAttack = false;
         return true;
     }
 
@@ -229,6 +275,17 @@ public class PlayerInputHandler : MonoBehaviour
     {
         if(isHide != false)
         isHide = false;
+    }
+
+private void OnAttackPerformed(InputAction.CallbackContext context)
+    {
+        if (isInputBlocked) return;
+        isAttack = true;
+    }
+    
+    private void OnAttackCanceled(InputAction.CallbackContext context)
+    {
+        isAttack = false;
     }
 
     #endregion

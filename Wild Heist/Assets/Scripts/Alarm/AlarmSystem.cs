@@ -39,6 +39,9 @@ public class AlarmSystem : NetworkBehaviour
     public bool IsTimerRunning => replicatedTimerRunning.Value;
     public int RemainingSeconds => replicatedRemainingSeconds.Value;
 
+    /// <summary>Server: invoked after a successful <see cref="Raise"/> with the new level (1..N).</summary>
+    public event Action<int> AlarmLevelChanged;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -153,6 +156,7 @@ public class AlarmSystem : NetworkBehaviour
         Debug.Log($"[{nameof(AlarmSystem)}] Alarm level {newLevel}/{MaxLevel} raised by '{sourceName}'.");
 
         ApplyConsequences(newLevel);
+        AlarmLevelChanged?.Invoke(newLevel);
         return true;
     }
 
@@ -248,6 +252,12 @@ public class AlarmSystem : NetworkBehaviour
             return;
 
         hasRequestedDefeat = true;
+
+        if (PhaseObjectiveManager.Instance != null)
+        {
+            PhaseObjectiveManager.Instance.TriggerDefeatServer("O tempo de fuga acabou!");
+            return;
+        }
 
         if (NpcDefeatTransition.Instance == null)
         {

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ef1ec1eb30b49e18eee995c7bab7c3b, type: 3}
+  m_Name: DisguiseDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DisguiseDatabase
+  disguises:
+  - {fileID: 11400000, guid: 37e82e788bcccfc49a4b085cb187afaa, type: 2}
+  - {fileID: 11400000, guid: 6931d883fbaff2345b075f5a6cbf0bc4, type: 2}

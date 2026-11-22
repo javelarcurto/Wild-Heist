@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(NavMeshMovement))]
 [RequireComponent(typeof(PatrolBehavior))]
 [RequireComponent(typeof(PlayerDetection))]
+[AddComponentMenu("Wild Heist/NPC/Core/Enemy")]
 public class Enemy : NetworkBehaviour
 {
-    [SerializeField] private EnemyKind kind = EnemyKind.Character;
+    [FormerlySerializedAs("kind")]
+    [SerializeField] private NpcArchetype archetype = NpcArchetype.Patroller;
 
     private NavMeshAgent agent;
     private NavMeshMovement movement;
@@ -21,6 +24,10 @@ public class Enemy : NetworkBehaviour
     private NoiseHearing hearing;
     private PlayerDetection detection;
     private NpcDialogue dialogue;
+    private GuardReportBehavior guardReport;
+    private EnemyRestController rest;
+    private NpcRoutine routine;
+    private EnemyAnimationDriver animationDriver;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
     private readonly NetworkVariable<EnemyState> replicatedState = new(
@@ -44,8 +51,12 @@ public class Enemy : NetworkBehaviour
     private float lastKnockoutEndTime = -100f;
     private PlayerSuspicion reactionTarget;
     private PrisonCage assignedPost;
+    private Vector3 postPosition;
+    private Quaternion postRotation;
+    private bool hasPostPose;
 
-    public EnemyKind Kind => kind;
+    public NpcArchetype Archetype => archetype;
+    public EnemyKind Kind => NpcArchetypeRules.DerivedKind(archetype);
     public bool IsDisabled => isDisabled.Value;
     public PatrolBehavior Patrol => patrol;
     public ChaseBehavior Chase => chase;
@@ -54,6 +65,10 @@ public class Enemy : NetworkBehaviour
     public NoiseHearing Hearing => hearing;
     public PlayerDetection Detection => detection;
     public NpcDialogue Dialogue => dialogue;
+    public GuardReportBehavior GuardReport => guardReport;
+    public EnemyRestController Rest => rest;
+    public NpcRoutine Routine => routine;
+    public EnemyAnimationDriver AnimationDriver => animationDriver;
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
     public EnemyState CurrentState => replicatedState.Value;
@@ -62,6 +77,9 @@ public class Enemy : NetworkBehaviour
     public bool CanSlip => !isDisabled.Value && replicatedState.Value != EnemyState.KnockedOut && Time.time >= lastKnockoutEndTime + slipCooldown;
     public PrisonCage AssignedPost => assignedPost;
     public bool HasAssignedPost => assignedPost != null;
+    public bool HasPostPose => hasPostPose;
+    public Vector3 PostPosition => postPosition;
+    public Quaternion PostRotation => postRotation;
 
     /// <summary>Todos os peers: estado replicado mudou (anterior, novo).</summary>
     public event System.Action<EnemyState, EnemyState> OnStateChanged;
@@ -79,6 +97,10 @@ public class Enemy : NetworkBehaviour
         hearing = GetComponent<NoiseHearing>();
         detection = GetComponent<PlayerDetection>();
         dialogue = GetComponent<NpcDialogue>();
+        guardReport = GetComponent<GuardReportBehavior>();
+        rest = GetComponent<EnemyRestController>();
+        routine = GetComponent<NpcRoutine>();
+        animationDriver = GetComponent<EnemyAnimationDriver>();
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -97,6 +119,10 @@ public class Enemy : NetworkBehaviour
         if (dialogue != null)
             stateHandlers[EnemyState.Talk] = new TalkStateHandler();
 
+        if (guardReport != null)
+            stateHandlers[EnemyState.ReportToGuard] = new ReportToGuardStateHandler();
+
+        stateHandlers[EnemyState.ReceiveReport] = new ReceiveReportStateHandler();
         stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
         stateHandlers[EnemyState.CagePatrol] = new CagePatrolStateHandler();
     }
@@ -110,6 +136,13 @@ public class Enemy : NetworkBehaviour
     {
         assignedPost = null;
         patrol?.EndTemporaryPatrol();
+    }
+
+    public void CapturePostPose()
+    {
+        postPosition = transform.position;
+        postRotation = transform.rotation;
+        hasPostPose = true;
     }
 
     /// <summary>Server: jaula liberada ou destruída — volta à rota original se este posto ainda era o dele.</summary>
@@ -142,10 +175,9 @@ public class Enemy : NetworkBehaviour
 
     public void TriggerKnockedOutAnimation()
     {
-        if (animator == null)
-            animator = GetComponentInChildren<Animator>();
-
-        if (animator != null && !string.IsNullOrEmpty(slipAnimationTrigger))
+        if (animationDriver != null)
+            animationDriver.PlayTrigger(slipAnimationTrigger);
+        else if (animator != null && !string.IsNullOrEmpty(slipAnimationTrigger))
             animator.SetTrigger(slipAnimationTrigger);
 
         OnKnockedOut?.Invoke();
@@ -153,10 +185,9 @@ public class Enemy : NetworkBehaviour
 
     public void TriggerRecoverAnimation()
     {
-        if (animator == null)
-            animator = GetComponentInChildren<Animator>();
-
-        if (animator != null && !string.IsNullOrEmpty(recoverAnimationTrigger))
+        if (animationDriver != null)
+            animationDriver.PlayTrigger(recoverAnimationTrigger);
+        else if (animator != null && !string.IsNullOrEmpty(recoverAnimationTrigger))
             animator.SetTrigger(recoverAnimationTrigger);
 
         OnRecovered?.Invoke();
@@ -174,10 +205,15 @@ public class Enemy : NetworkBehaviour
 
         if (hearing != null)
         {
-            bool canTrigger = currentHandler != null && investigate != null && replicatedState.Value == EnemyState.Patrol;
+            bool canTrigger = currentHandler != null
+                && investigate != null
+                && replicatedState.Value == EnemyState.Patrol
+                && NpcArchetypeRules.ListensToNoise(archetype)
+                && (rest == null || !rest.SuppressesNoise);
             hearing.Tick(Time.deltaTime, canTrigger);
         }
 
+        animationDriver?.Tick(this);
         currentHandler?.Tick(this);
     }
 
@@ -237,15 +273,22 @@ public class Enemy : NetworkBehaviour
         replicatedState.Value = newState;
         currentHandler = nextHandler;
 
-        if (IsReactionState(newState) && context is ulong targetClientId)
-            AcquireReactionTarget(targetClientId);
+        if (IsReactionState(newState))
+        {
+            if (context is ulong targetClientId)
+                AcquireReactionTarget(targetClientId);
+            else if (context is GuardReportContext reportContext)
+                AcquireReactionTarget(reportContext.ClientId);
+        }
 
         currentHandler.Enter(this, context);
     }
 
     private static bool IsReactionState(EnemyState state)
     {
-        return state == EnemyState.Chase || state == EnemyState.RaiseAlarm;
+        return state == EnemyState.Chase
+            || state == EnemyState.RaiseAlarm
+            || state == EnemyState.ReportToGuard;
     }
 
     private void AcquireReactionTarget(ulong clientId)
@@ -275,6 +318,14 @@ public class Enemy : NetworkBehaviour
 
         if (IsServer)
         {
+            List<string> errors = new();
+            List<string> warnings = new();
+            NpcArchetypeRules.TryValidate(this, errors, warnings);
+            for (int i = 0; i < errors.Count; i++)
+                Debug.LogError(errors[i]);
+            for (int i = 0; i < warnings.Count; i++)
+                Debug.LogWarning(warnings[i]);
+
             if (!detection.TryValidateConfiguration(out string detectionError))
             {
                 Debug.LogError(detectionError);
@@ -287,8 +338,17 @@ public class Enemy : NetworkBehaviour
                 return;
             }
 
-            if (investigate != null && hearing == null)
+            if (investigate != null && hearing == null && NpcArchetypeRules.ListensToNoise(archetype))
                 Debug.LogError($"[{nameof(Enemy)}] '{name}' has {nameof(InvestigateBehavior)} but no {nameof(NoiseHearing)}. Add {nameof(NoiseHearing)} or remove the investigate reaction.");
+
+            if (routine != null && !routine.TryValidate(out List<string> routineErrors))
+            {
+                for (int i = 0; i < routineErrors.Count; i++)
+                    Debug.LogError(routineErrors[i]);
+            }
+
+            if (NpcArchetypeRules.IsDispatchReceiver(archetype) && investigate != null)
+                GuardDispatchSystem.RegisterGuard(this);
 
             if (!isDisabled.Value)
                 StartBehavior();
@@ -303,15 +363,24 @@ public class Enemy : NetworkBehaviour
 
     private void StartBehavior()
     {
-        if (patrol.Mode == PatrolMode.Rotation)
+        CapturePostPose();
+
+        if (!NpcArchetypeRules.UsesAgent(archetype))
         {
             DisableAgentForRotationPatrol();
             ChangeState(EnemyState.Patrol);
             return;
         }
 
+        if (patrol.Mode == PatrolMode.Rotation)
+        {
+            agent.enabled = true;
+            StartCoroutine(StartBehaviorWhenNavMeshReady(keepAgentForRotation: true));
+            return;
+        }
+
         agent.enabled = true;
-        StartCoroutine(StartBehaviorWhenNavMeshReady());
+        StartCoroutine(StartBehaviorWhenNavMeshReady(keepAgentForRotation: false));
     }
 
     private void DisableAgentForRotationPatrol()
@@ -328,7 +397,7 @@ public class Enemy : NetworkBehaviour
         agent.enabled = false;
     }
 
-    private IEnumerator StartBehaviorWhenNavMeshReady()
+    private IEnumerator StartBehaviorWhenNavMeshReady(bool keepAgentForRotation)
     {
         const float sampleRadius = 5f;
         const float timeoutSeconds = 5f;
@@ -348,11 +417,19 @@ public class Enemy : NetworkBehaviour
         }
 
         agent.Warp(hit.position);
+        CapturePostPose();
 
         if (!agent.isOnNavMesh)
         {
             Debug.LogError($"[{nameof(Enemy)}] Failed to place '{name}' on NavMesh after warp.");
             yield break;
+        }
+
+        if (keepAgentForRotation)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+            agent.updateRotation = false;
         }
 
         ChangeState(EnemyState.Patrol);
@@ -369,7 +446,11 @@ public class Enemy : NetworkBehaviour
         currentHandler?.Exit(this);
         currentHandler = null;
         if (IsServer)
+        {
+            GuardDispatchSystem.UnregisterGuard(this);
             ReleaseReactionTarget();
+        }
+
         patrol.StopPatrol();
         chase?.StopChase();
         investigate?.Stop();

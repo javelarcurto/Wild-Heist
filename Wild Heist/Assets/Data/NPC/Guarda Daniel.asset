@@ -16,3 +16,11 @@ MonoBehaviour:
   crucialInfo: []
   commonDialogue:
   - "E n\xE3o me estressa!"
+  disguiseBranches:
+  - disguiseDefinition: {fileID: 11400000, guid: 4c3e2b1a0987654321fedcba01234567, type: 2}
+    disguiseIdOverride: 10
+    crucialInfo: []
+    commonDialogue:
+    - "Bom trabalho na ronda, parceiro!"
+    - "Cuidado com os ladroes, estamos atentos."
+  undisguisedDialogue: []

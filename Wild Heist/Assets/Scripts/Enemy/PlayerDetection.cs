@@ -14,6 +14,7 @@ public enum PlayerDetectionFilter
     Alerted
 }
 
+[AddComponentMenu("Wild Heist/NPC/Senses/Player Detection")]
 public class PlayerDetection : MonoBehaviour
 {
     [Header("Detection")]
@@ -43,10 +44,6 @@ public class PlayerDetection : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// Server: primeiro jogador visível. Standard exige DetectionRules (só suspeitos);
-    /// Alerted (Investigate) aceita qualquer jogador visível.
-    /// </summary>
     public bool TryDetectPlayer(out ulong clientId, out Vector3 position, PlayerDetectionFilter filter = PlayerDetectionFilter.Standard)
     {
         clientId = 0;
@@ -60,7 +57,13 @@ public class PlayerDetection : MonoBehaviour
             if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
                 continue;
 
-            if (filter == PlayerDetectionFilter.Standard && !DetectionRules.ShouldReact(player.gameObject))
+            bool isDisguisedInfiltrator = player.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise;
+            if (isDisguisedInfiltrator)
+            {
+                if (!DetectionRules.ShouldReact(player.gameObject))
+                    continue;
+            }
+            else if (filter == PlayerDetectionFilter.Standard && !DetectionRules.ShouldReact(player.gameObject))
                 continue;
 
             clientId = connectedClientId;
@@ -71,10 +74,6 @@ public class PlayerDetection : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Server: marca/desmarca este NPC como "vendo em Investigate" em cada PlayerSuspicion.
-    /// trackedClientIds guarda quem estava visível no tick anterior.
-    /// </summary>
     public void RefreshInvestigateSpotters(Enemy enemy, HashSet<ulong> trackedClientIds)
     {
         visibleThisTick.Clear();
@@ -84,6 +83,9 @@ public class PlayerDetection : MonoBehaviour
             foreach (ulong connectedClientId in NetworkManager.Singleton.ConnectedClientsIds)
             {
                 if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
+                    continue;
+
+                if (player.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise && !DetectionRules.ShouldReact(player.gameObject))
                     continue;
 
                 visibleThisTick.Add(connectedClientId);

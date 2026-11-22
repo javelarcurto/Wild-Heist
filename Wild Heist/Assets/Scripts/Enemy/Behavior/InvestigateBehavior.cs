@@ -7,6 +7,7 @@ public enum InvestigateTickResult
     Finished
 }
 
+[AddComponentMenu("Wild Heist/NPC/Capabilities/Investigate")]
 public class InvestigateBehavior : MonoBehaviour
 {
     private enum InvestigatePhase
@@ -17,7 +18,7 @@ public class InvestigateBehavior : MonoBehaviour
         Searching
     }
 
-    [Header("Move (Patrol Mode Position)")]
+    [Header("Move")]
     [SerializeField, Min(0.1f)] private float investigateSpeed = 3.5f;
     [SerializeField, Min(0.1f)] private float navMeshSampleRadius = 3f;
     [SerializeField, Min(0.05f)] private float arriveDistance = 0.6f;
@@ -32,7 +33,7 @@ public class InvestigateBehavior : MonoBehaviour
 
     private NavMeshMovement movement;
     private NavMeshAgent agent;
-    private PatrolBehavior patrol;
+    private Enemy enemy;
 
     private InvestigatePhase phase = InvestigatePhase.Idle;
     private Vector3 sourcePosition;
@@ -42,13 +43,14 @@ public class InvestigateBehavior : MonoBehaviour
     private float currentTargetYaw;
     private int sweepSign = 1;
 
+    public float InvestigateSpeed => investigateSpeed;
     public bool IsActive => phase != InvestigatePhase.Idle;
 
     private void Awake()
     {
         movement = GetComponent<NavMeshMovement>();
         agent = GetComponent<NavMeshAgent>();
-        patrol = GetComponent<PatrolBehavior>();
+        enemy = GetComponent<Enemy>();
     }
 
     public bool Begin(Vector3 source)
@@ -56,7 +58,14 @@ public class InvestigateBehavior : MonoBehaviour
         Stop();
         sourcePosition = source;
 
-        if (patrol != null && patrol.Mode == PatrolMode.Rotation)
+        NpcNoiseResponse noiseResponse = enemy != null
+            ? NpcArchetypeRules.NoiseResponse(enemy.Archetype)
+            : NpcNoiseResponse.InvestigateWalk;
+
+        bool walk = noiseResponse == NpcNoiseResponse.InvestigateWalk
+            || (noiseResponse == NpcNoiseResponse.None && agent != null && agent.enabled);
+
+        if (!walk || noiseResponse == NpcNoiseResponse.InvestigateTurn)
         {
             BeginTurnToSource();
             return true;
@@ -64,7 +73,7 @@ public class InvestigateBehavior : MonoBehaviour
 
         if (agent == null || !agent.isActiveAndEnabled || !agent.isOnNavMesh)
         {
-            Debug.LogError($"[{nameof(InvestigateBehavior)}] '{name}' needs an active NavMeshAgent on the NavMesh to walk to a noise. Use Patrol Mode Position or Rotation.");
+            Debug.LogError($"[{nameof(InvestigateBehavior)}] '{name}' needs an active NavMeshAgent on the NavMesh to walk to a noise.");
             return false;
         }
 

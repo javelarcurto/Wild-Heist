@@ -28,6 +28,7 @@ public class InteractionUI : MonoBehaviour
 
     private PlayerInteraction localPlayerInteraction;
     private PlayerCarry localPlayerCarry;
+    private PlayerDisguise localPlayerDisguise;
     private bool isInitialized = false;
 
     private bool isHoveringInteractable = false;
@@ -238,7 +239,8 @@ public class InteractionUI : MonoBehaviour
 
     private void Update()
     {
-        if ((SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive) ||
+        if (PauseMenuController.IsPaused ||
+            (SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive) ||
             (CharacterSelectionUI.Instance != null && CharacterSelectionUI.Instance.IsOpen))
         {
             if (cursorContainer != null)
@@ -282,6 +284,7 @@ public class InteractionUI : MonoBehaviour
         {
             localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
             localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
+            localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
             return;
         }
 
@@ -292,6 +295,7 @@ public class InteractionUI : MonoBehaviour
             {
                 localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
                 localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
+                localPlayerDisguise = localNetObj.GetComponent<PlayerDisguise>();
             }
         }
     }
@@ -358,6 +362,11 @@ public class InteractionUI : MonoBehaviour
         // Barra de progresso circular (Hold Timer)
         if (holdProgressUI != null)
         {
+            bool disguiseHoldAvailable = !isCarrying
+                && interactable == null
+                && localPlayerDisguise != null
+                && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
+
             if (!isCarrying && interactable is IHoldInteractable)
             {
                 if (isHolding)
@@ -375,6 +384,15 @@ public class InteractionUI : MonoBehaviour
                     holdProgressUI.ShowIndication();
                     wasHolding = false;
                 }
+            }
+            else if (disguiseHoldAvailable || (localPlayerInteraction != null && localPlayerInteraction.IsHoldingDisguise))
+            {
+                if (isHolding)
+                    holdProgressUI.SetProgress(holdProgress);
+                else
+                    holdProgressUI.ShowIndication();
+
+                wasHolding = false;
             }
             else
             {
@@ -461,7 +479,16 @@ public class InteractionUI : MonoBehaviour
         }
         else
         {
-            promptText.gameObject.SetActive(false);
+            string disguisePrompt = localPlayerDisguise != null ? localPlayerDisguise.GetHoldPrompt() : string.Empty;
+            if (!string.IsNullOrEmpty(disguisePrompt))
+            {
+                promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {disguisePrompt}";
+                promptText.gameObject.SetActive(true);
+            }
+            else
+            {
+                promptText.gameObject.SetActive(false);
+            }
         }
     }
 

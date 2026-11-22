@@ -13,10 +13,12 @@ public class PlayerInteraction : NetworkBehaviour
 
     private IInteractable currentInteractable;
     private PlayerCarry playerCarry;
+    private PlayerDisguise playerDisguise;
     private PlayerInputActions inputActions;
     private bool isHoldingInteract;
     private float holdTimer;
     private IHoldInteractable activeHoldInteractable;
+    private PlayerDisguise.HoldAction activeDisguiseHold;
     private PlayerNoiseEmitter noiseEmitter;
     private InteractionNoise activeHoldNoise;
     private PlayerSuspicion suspicion;
@@ -25,7 +27,20 @@ public class PlayerInteraction : NetworkBehaviour
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
     public bool IsHoldingInteract => isHoldingInteract;
-    public float HoldProgress => (activeHoldInteractable != null && activeHoldInteractable.HoldDuration > 0f) ? Mathf.Clamp01(holdTimer / activeHoldInteractable.HoldDuration) : 0f;
+    public bool IsHoldingDisguise => isHoldingInteract && activeDisguiseHold != PlayerDisguise.HoldAction.None;
+    public float HoldProgress
+    {
+        get
+        {
+            if (activeHoldInteractable != null && activeHoldInteractable.HoldDuration > 0f)
+                return Mathf.Clamp01(holdTimer / activeHoldInteractable.HoldDuration);
+
+            if (activeDisguiseHold != PlayerDisguise.HoldAction.None && playerDisguise != null && playerDisguise.HoldDuration > 0f)
+                return Mathf.Clamp01(holdTimer / playerDisguise.HoldDuration);
+
+            return 0f;
+        }
+    }
 
     public event System.Action<IInteractable, bool> OnInteractionStateChanged;
     public event System.Action<float, bool> OnHoldProgressChanged;
@@ -34,11 +49,17 @@ public class PlayerInteraction : NetworkBehaviour
     #endregion
     #region Network & Lifecycle
 
+    private void Awake()
+    {
+        EnsureInteractLayers();
+    }
+
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
 
         playerCarry = GetComponent<PlayerCarry>();
+        playerDisguise = GetComponent<PlayerDisguise>();
         playerController = GetComponent<PlayerController>();
         noiseEmitter = GetComponent<PlayerNoiseEmitter>();
         suspicion = GetComponent<PlayerSuspicion>();
@@ -51,6 +72,7 @@ public class PlayerInteraction : NetworkBehaviour
     {
         base.OnGainedOwnership();
         playerCarry = GetComponent<PlayerCarry>();
+        playerDisguise = GetComponent<PlayerDisguise>();
         playerController = GetComponent<PlayerController>();
 
         if (playerController != null && playerController.IsLocallyControlled)
@@ -101,6 +123,27 @@ public class PlayerInteraction : NetworkBehaviour
         base.OnNetworkDespawn();
     }
 
+    private void EnsureInteractLayers()
+    {
+        int enemiesLayer = LayerMask.NameToLayer("Enemies");
+        if (enemiesLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Enemies' is missing. NPC dialogue and guards will not be interactable.");
+        else
+            interactLayer |= 1 << enemiesLayer;
+
+        int interactablesLayer = LayerMask.NameToLayer("Interactables");
+        if (interactablesLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Interactables' is missing.");
+        else
+            interactLayer |= 1 << interactablesLayer;
+
+        int pushableLayer = LayerMask.NameToLayer("Pushable");
+        if (pushableLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Pushable' is missing.");
+        else
+            interactLayer |= 1 << pushableLayer;
+    }
+
     #endregion
     #region Detection & Hold Loop
 
@@ -121,6 +164,7 @@ public class PlayerInteraction : NetworkBehaviour
 
         DetectInteractable();
         UpdateHoldInteraction();
+        UpdateDisguiseHold();
     }
 
     public void DetectInteractable()
@@ -152,7 +196,11 @@ public class PlayerInteraction : NetworkBehaviour
 
         if (currentInteractable != previousInteractable)
         {
-            if (isHoldingInteract && (currentInteractable as IHoldInteractable) != activeHoldInteractable)
+            if (isHoldingInteract && activeDisguiseHold == PlayerDisguise.HoldAction.None
+                && (currentInteractable as IHoldInteractable) != activeHoldInteractable)
+                CancelHold();
+
+            if (isHoldingInteract && activeDisguiseHold != PlayerDisguise.HoldAction.None && currentInteractable != null)
                 CancelHold();
 
             OnInteractionStateChanged?.Invoke(currentInteractable, isCarrying);
@@ -166,14 +214,20 @@ public class PlayerInteraction : NetworkBehaviour
             if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
                 continue;
 
-            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>();
+            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>() ?? hits[i].collider.GetComponentInChildren<IInteractable>();
+
             if (candidate == null || !candidate.CanInteract(gameObject))
                 continue;
 
             if (candidate is Component candidateComponent)
             {
-                float distanceToPlayer = Vector3.Distance(transform.position, candidateComponent.transform.position);
-                if (distanceToPlayer > interactionDistance + 1.2f)
+                float distanceToHit = hits[i].distance;
+                float distanceToPoint = Vector3.Distance(transform.position, hits[i].point);
+                float distanceToPivot = Vector3.Distance(transform.position, candidateComponent.transform.position);
+                float distanceToCollider = hits[i].collider != null ? Vector3.Distance(transform.position, hits[i].collider.ClosestPoint(transform.position)) : float.MaxValue;
+
+                float effectiveDistance = Mathf.Min(distanceToHit, distanceToPoint, distanceToPivot, distanceToCollider);
+                if (effectiveDistance > interactionDistance + 1.2f)
                     continue;
             }
 
@@ -201,9 +255,30 @@ public class PlayerInteraction : NetworkBehaviour
         OnHoldProgressChanged?.Invoke(progress, true);
 
         if (progress >= 1f)
-        {
             CompleteHold();
+    }
+
+    private void UpdateDisguiseHold()
+    {
+        if (!isHoldingInteract || activeDisguiseHold == PlayerDisguise.HoldAction.None)
+            return;
+
+        if (playerDisguise == null)
+            playerDisguise = GetComponent<PlayerDisguise>();
+
+        if (playerDisguise == null || currentInteractable != null || playerDisguise.GetAvailableAction() != activeDisguiseHold)
+        {
+            CancelHold();
+            return;
         }
+
+        float duration = Mathf.Max(0.01f, playerDisguise.HoldDuration);
+        holdTimer += Time.deltaTime;
+        float progress = Mathf.Clamp01(holdTimer / duration);
+        OnHoldProgressChanged?.Invoke(progress, true);
+
+        if (progress >= 1f)
+            CompleteDisguiseHold();
     }
 
     #endregion
@@ -233,28 +308,47 @@ public class PlayerInteraction : NetworkBehaviour
 
     public void InteractPressed()
     {
-        if (currentInteractable == null || !currentInteractable.CanInteract(gameObject))
+        if (currentInteractable != null && currentInteractable.CanInteract(gameObject))
+        {
+            if (currentInteractable is IHoldInteractable holdInteractable)
+            {
+                isHoldingInteract = true;
+                activeHoldInteractable = holdInteractable;
+                activeDisguiseHold = PlayerDisguise.HoldAction.None;
+                holdTimer = 0f;
+                OnHoldProgressChanged?.Invoke(0f, true);
+
+                activeHoldNoise = ResolveInteractionNoise(holdInteractable);
+                SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
+
+                activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
+                SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
+            }
+            else
+            {
+                SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
+                SendSuspicion(ResolveSuspiciousInteraction(currentInteractable), InteractionNoisePhase.Instant);
+                currentInteractable.Interact(gameObject);
+            }
+
+            return;
+        }
+
+        if (playerDisguise == null)
+            playerDisguise = GetComponent<PlayerDisguise>();
+
+        if (playerDisguise == null)
             return;
 
-        if (currentInteractable is IHoldInteractable holdInteractable)
-        {
-            isHoldingInteract = true;
-            activeHoldInteractable = holdInteractable;
-            holdTimer = 0f;
-            OnHoldProgressChanged?.Invoke(0f, true);
+        PlayerDisguise.HoldAction disguiseAction = playerDisguise.GetAvailableAction();
+        if (disguiseAction == PlayerDisguise.HoldAction.None)
+            return;
 
-            activeHoldNoise = ResolveInteractionNoise(holdInteractable);
-            SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
-
-            activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
-            SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
-        }
-        else
-        {
-            SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
-            SendSuspicion(ResolveSuspiciousInteraction(currentInteractable), InteractionNoisePhase.Instant);
-            currentInteractable.Interact(gameObject);
-        }
+        isHoldingInteract = true;
+        activeHoldInteractable = null;
+        activeDisguiseHold = disguiseAction;
+        holdTimer = 0f;
+        OnHoldProgressChanged?.Invoke(0f, true);
     }
 
     public void InteractReleased()
@@ -270,7 +364,7 @@ public class PlayerInteraction : NetworkBehaviour
 
     private void CancelHold()
     {
-        if (!isHoldingInteract && activeHoldInteractable == null)
+        if (!isHoldingInteract && activeHoldInteractable == null && activeDisguiseHold == PlayerDisguise.HoldAction.None)
             return;
 
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Cancel);
@@ -281,6 +375,7 @@ public class PlayerInteraction : NetworkBehaviour
 
         isHoldingInteract = false;
         activeHoldInteractable = null;
+        activeDisguiseHold = PlayerDisguise.HoldAction.None;
         holdTimer = 0f;
         OnHoldProgressChanged?.Invoke(0f, false);
     }
@@ -290,6 +385,7 @@ public class PlayerInteraction : NetworkBehaviour
         IHoldInteractable completedTarget = activeHoldInteractable;
         isHoldingInteract = false;
         activeHoldInteractable = null;
+        activeDisguiseHold = PlayerDisguise.HoldAction.None;
         holdTimer = 0f;
 
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Complete);
@@ -302,6 +398,18 @@ public class PlayerInteraction : NetworkBehaviour
 
         if (completedTarget != null && completedTarget.CanInteract(gameObject))
             completedTarget.Interact(gameObject);
+    }
+
+    private void CompleteDisguiseHold()
+    {
+        PlayerDisguise.HoldAction completed = activeDisguiseHold;
+        isHoldingInteract = false;
+        activeDisguiseHold = PlayerDisguise.HoldAction.None;
+        holdTimer = 0f;
+        OnHoldProgressChanged?.Invoke(1f, false);
+
+        if (playerDisguise != null)
+            playerDisguise.RequestCompleteHold(completed);
     }
 
     private static InteractionNoise ResolveInteractionNoise(IInteractable interactable)

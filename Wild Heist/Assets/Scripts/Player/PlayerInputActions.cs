@@ -156,7 +156,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""name"": ""Previous"",
                     ""type"": ""Button"",
                     ""id"": ""2776c80d-3c14-4091-8c56-d04ced07a2b0"",
-                    ""expectedControlType"": ""Button"",
+                    ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false,
@@ -236,6 +236,16 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""name"": ""InventorySlot3"",
                     ""type"": ""Button"",
                     ""id"": ""1eb05a73-5651-4ebc-b801-10e8f37864bb"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""DisguiseSlot"",
+                    ""type"": ""Button"",
+                    ""id"": ""e98df896-1c7b-4b21-995f-9e3e782c5750"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -823,6 +833,39 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
                     ""action"": ""InventorySlot3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a5137839-44d5-455b-b9d9-2e1d7f45c901"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""DisguiseSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b7258410-63e2-463d-88b1-3f2e8a56d102"",
+                    ""path"": ""<Keyboard>/numpad4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""DisguiseSlot"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c8369521-74f3-474e-99c2-4a3f9b67e203"",
+                    ""path"": ""<Gamepad>/dpad/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""DisguiseSlot"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1457,6 +1500,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         m_Player_InventorySlot1 = m_Player.FindAction("InventorySlot1", throwIfNotFound: true);
         m_Player_InventorySlot2 = m_Player.FindAction("InventorySlot2", throwIfNotFound: true);
         m_Player_InventorySlot3 = m_Player.FindAction("InventorySlot3", throwIfNotFound: true);
+        m_Player_DisguiseSlot = m_Player.FindAction("DisguiseSlot", throwIfNotFound: true);
         m_Player_Drop = m_Player.FindAction("Drop", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -1566,6 +1610,7 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_InventorySlot1;
     private readonly InputAction m_Player_InventorySlot2;
     private readonly InputAction m_Player_InventorySlot3;
+    private readonly InputAction m_Player_DisguiseSlot;
     private readonly InputAction m_Player_Drop;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -1638,6 +1683,10 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/InventorySlot3".
         /// </summary>
         public InputAction @InventorySlot3 => m_Wrapper.m_Player_InventorySlot3;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/DisguiseSlot".
+        /// </summary>
+        public InputAction @DisguiseSlot => m_Wrapper.m_Player_DisguiseSlot;
         /// <summary>
         /// Provides access to the underlying input action "Player/Drop".
         /// </summary>
@@ -1713,6 +1762,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @InventorySlot3.started += instance.OnInventorySlot3;
             @InventorySlot3.performed += instance.OnInventorySlot3;
             @InventorySlot3.canceled += instance.OnInventorySlot3;
+            @DisguiseSlot.started += instance.OnDisguiseSlot;
+            @DisguiseSlot.performed += instance.OnDisguiseSlot;
+            @DisguiseSlot.canceled += instance.OnDisguiseSlot;
             @Drop.started += instance.OnDrop;
             @Drop.performed += instance.OnDrop;
             @Drop.canceled += instance.OnDrop;
@@ -1772,6 +1824,9 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
             @InventorySlot3.started -= instance.OnInventorySlot3;
             @InventorySlot3.performed -= instance.OnInventorySlot3;
             @InventorySlot3.canceled -= instance.OnInventorySlot3;
+            @DisguiseSlot.started -= instance.OnDisguiseSlot;
+            @DisguiseSlot.performed -= instance.OnDisguiseSlot;
+            @DisguiseSlot.canceled -= instance.OnDisguiseSlot;
             @Drop.started -= instance.OnDrop;
             @Drop.performed -= instance.OnDrop;
             @Drop.canceled -= instance.OnDrop;
@@ -2180,6 +2235,13 @@ public partial class @PlayerInputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInventorySlot3(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DisguiseSlot" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDisguiseSlot(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Drop" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

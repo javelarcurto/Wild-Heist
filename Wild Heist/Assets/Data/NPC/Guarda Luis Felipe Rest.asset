@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 506bf533cc6e2604e85a492da18ca474, type: 3}
+  m_Name: Guarda Luis Felipe Rest
+  m_EditorClassIdentifier: Assembly-CSharp::NpcDialogueInfo
+  npcName: Guard Luis Felipe
+  openingLines:
+  - text: I'm on break. Make it quick.
+    seconds: 8
+  - text: Don't remind me about the door code...
+    seconds: 8
+  stallTiers:
+  - entries:
+    - parrotLine: Just a moment.
+      guardReply: Fine. Be quick.
+      replySeconds: 1.5
+      patienceDelta: 1
+  - entries:
+    - parrotLine: One more thing.
+      guardReply: You're interrupting my break.
+      replySeconds: 1.5
+      patienceDelta: 1
+  - entries:
+    - parrotLine: Hold on—
+      guardReply: Waste my break again and you're done.
+      replySeconds: 2
+      patienceDelta: 1
+  - entries:
+    - parrotLine: Wait—
+      guardReply: I said enough.
+      replySeconds: 1.5
+      patienceDelta: 1
+  breakLines:
+  - text: That's it. You're coming with me.
+    seconds: 2
+  silenceReplies:
+  - text: Suit yourself.
+    seconds: 1.5
+  - text: I'm done talking.
+    seconds: 1.5
+  disguiseSets: []

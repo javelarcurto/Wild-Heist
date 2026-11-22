@@ -110,14 +110,26 @@ public class CharacterSelectionUI : MonoBehaviour
     private void Start()
     {
         CloseUI(instant: true);
+
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.OnCharacterSwitched += HandleCharacterSwitched;
     }
 
     private void OnDestroy()
     {
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.OnCharacterSwitched -= HandleCharacterSwitched;
+
         SetCameraLookLocked(false);
 
         if (Instance == this)
             Instance = null;
+    }
+
+    private void HandleCharacterSwitched(ulong clientId, int oldCharId, int newCharId)
+    {
+        if (isOpen)
+            RefreshSlotsVisualState();
     }
 
     #endregion
@@ -419,6 +431,24 @@ public class CharacterSelectionUI : MonoBehaviour
             {
                 if (characterSlots[i].characterId == myData.CharacterId)
                 {
+                    selectedIndex = i;
+                    hoveredIndex = i;
+                    break;
+                }
+            }
+        }
+
+        if (AvailableCharacterManager.Instance != null && characterSlots != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
+        {
+            int currentCharacterId = characterSlots[selectedIndex].characterId;
+            if (AvailableCharacterManager.Instance.IsCharacterImprisoned(currentCharacterId))
+            {
+                int freeCharacterId = AvailableCharacterManager.Instance.GetFirstFreeCharacterId(localClientId, currentCharacterId);
+                for (int i = 0; freeCharacterId >= 0 && i < characterSlots.Length; i++)
+                {
+                    if (characterSlots[i].characterId != freeCharacterId)
+                        continue;
+
                     selectedIndex = i;
                     hoveredIndex = i;
                     break;

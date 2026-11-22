@@ -6,6 +6,7 @@ public enum PatrolMode
     Rotation = 1
 }
 
+[AddComponentMenu("Wild Heist/NPC/Core/Patrol Behavior")]
 public class PatrolBehavior : MonoBehaviour
 {
     [SerializeField] private PatrolPath patrolPath;
@@ -15,6 +16,8 @@ public class PatrolBehavior : MonoBehaviour
     [SerializeField] private float lookArriveAngle = 3f;
 
     private NavMeshMovement movement;
+    private Enemy enemy;
+    private NpcRoutine routine;
     private Transform[] waypoints;
     private int currentIndex;
     private int travelDirection = 1;
@@ -26,13 +29,20 @@ public class PatrolBehavior : MonoBehaviour
     private int originalIndex;
     private int originalDirection = 1;
     private bool hasTemporaryPath;
+    private bool returningToPost;
+    private WaypointActionEntry activeAction;
 
     public PatrolMode Mode => patrolMode;
     public bool HasTemporaryPath => hasTemporaryPath;
+    public PatrolPath Path => patrolPath;
+    public float LookAngularSpeed => lookAngularSpeed;
+    public float WaitTimeAtWaypoint => waitTimeAtWaypoint;
 
     private void Awake()
     {
         movement = GetComponent<NavMeshMovement>();
+        enemy = GetComponent<Enemy>();
+        routine = GetComponent<NpcRoutine>();
         CacheWaypointsFromPath();
     }
 
@@ -110,9 +120,21 @@ public class PatrolBehavior : MonoBehaviour
         }
 
         isPatrolling = true;
+        EndActiveAction();
 
         if (patrolMode == PatrolMode.Rotation)
+        {
+            if (ShouldReturnToPost())
+            {
+                returningToPost = true;
+                waiting = false;
+                movement?.Walk(enemy.PostPosition, movement.Speed);
+                return;
+            }
+
+            returningToPost = false;
             return;
+        }
 
         if (waiting && HasArrivedAtCurrentPositionTarget())
             return;
@@ -124,6 +146,8 @@ public class PatrolBehavior : MonoBehaviour
     public void StopPatrol()
     {
         isPatrolling = false;
+        returningToPost = false;
+        EndActiveAction();
     }
 
     /// <summary>Server: troca a rota pela ronda temporária da jaula, preservando índice/direção da rota original.</summary>
@@ -180,6 +204,53 @@ public class PatrolBehavior : MonoBehaviour
         isPatrolling = false;
     }
 
+    /// <summary>Server: troca entre rota de descanso e rota normal (não usar com rota temporária de jaula).</summary>
+    public void SetPatrolPath(PatrolPath path, bool restartFromFirstWaypoint)
+    {
+        if (path == null)
+        {
+            Debug.LogError($"[{nameof(PatrolBehavior)}] '{name}' SetPatrolPath called with a null path.");
+            return;
+        }
+
+        if (hasTemporaryPath)
+        {
+            Debug.LogError($"[{nameof(PatrolBehavior)}] '{name}' cannot swap patrol path while a prison temporary path is active.");
+            return;
+        }
+
+        patrolPath = path;
+        path.CollectChildWaypoints();
+        CacheWaypointsFromPath();
+
+        if (!path.TryValidate(out string errorMessage))
+        {
+            Debug.LogError(errorMessage);
+            return;
+        }
+
+        if (!restartFromFirstWaypoint)
+            return;
+
+        currentIndex = 0;
+        travelDirection = 1;
+        waiting = false;
+
+        if (!isPatrolling)
+            return;
+
+        if (patrolMode == PatrolMode.Rotation)
+        {
+            if (HasArrivedAtCurrentLookTarget())
+                BeginWaitAtCurrentWaypoint();
+            return;
+        }
+
+        MoveToCurrentWaypoint();
+        if (HasArrivedAtCurrentPositionTarget())
+            BeginWaitAtCurrentWaypoint();
+    }
+
     public void TickPatrol(float deltaTime)
     {
         if (!isPatrolling)
@@ -200,6 +271,7 @@ public class PatrolBehavior : MonoBehaviour
             if (waitTimer <= 0f)
             {
                 waiting = false;
+                EndActiveAction();
                 AdvanceWaypoint();
                 MoveToCurrentWaypoint();
             }
@@ -213,12 +285,19 @@ public class PatrolBehavior : MonoBehaviour
 
     private void TickRotationPatrol(float deltaTime)
     {
+        if (returningToPost)
+        {
+            TickReturnToPost(deltaTime);
+            return;
+        }
+
         if (waiting)
         {
             waitTimer -= deltaTime;
             if (waitTimer <= 0f)
             {
                 waiting = false;
+                EndActiveAction();
                 AdvanceWaypoint();
             }
 
@@ -245,10 +324,97 @@ public class PatrolBehavior : MonoBehaviour
             BeginWaitAtCurrentWaypoint();
     }
 
+    private void TickReturnToPost(float deltaTime)
+    {
+        if (enemy == null || !enemy.HasPostPose)
+        {
+            returningToPost = false;
+            return;
+        }
+
+        Vector3 delta = enemy.PostPosition - transform.position;
+        delta.y = 0f;
+        const float arriveThreshold = 0.4f;
+        bool arrived = delta.sqrMagnitude <= arriveThreshold * arriveThreshold
+            || (movement != null && movement.HasReachedDestination());
+
+        if (!arrived)
+        {
+            FaceTowards(enemy.PostPosition, deltaTime);
+            return;
+        }
+
+        movement?.StopMoving();
+        FaceCurrentLookTargetOrPost();
+        returningToPost = false;
+    }
+
+    private void FaceTowards(Vector3 worldTarget, float deltaTime)
+    {
+        if (!TryGetLookDirectionFlat(worldTarget, out Vector3 lookDir))
+            return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(lookDir, Vector3.up);
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRotation,
+            lookAngularSpeed * deltaTime);
+    }
+
+    private void FaceCurrentLookTargetOrPost()
+    {
+        if (waypoints != null
+            && currentIndex >= 0
+            && currentIndex < waypoints.Length
+            && waypoints[currentIndex] != null
+            && TryGetLookDirectionFlat(waypoints[currentIndex].position, out Vector3 lookDir))
+        {
+            transform.rotation = Quaternion.LookRotation(lookDir, Vector3.up);
+            return;
+        }
+
+        if (enemy != null && enemy.HasPostPose)
+            transform.rotation = enemy.PostRotation;
+    }
+
+    private bool ShouldReturnToPost()
+    {
+        if (enemy == null || !enemy.HasPostPose || movement == null)
+            return false;
+
+        if (enemy.Agent == null || !enemy.Agent.enabled || !enemy.Agent.isOnNavMesh)
+            return false;
+
+        Vector3 delta = enemy.PostPosition - transform.position;
+        delta.y = 0f;
+        return delta.sqrMagnitude > 0.5f * 0.5f;
+    }
+
     private void BeginWaitAtCurrentWaypoint()
     {
         waiting = true;
         waitTimer = waitTimeAtWaypoint;
+        activeAction = null;
+
+        Transform waypoint = waypoints != null && currentIndex >= 0 && currentIndex < waypoints.Length
+            ? waypoints[currentIndex]
+            : null;
+
+        if (routine != null && routine.TryGetAction(patrolPath, currentIndex, out WaypointActionEntry entry))
+        {
+            activeAction = entry;
+            waitTimer = Mathf.Max(0f, entry.duration);
+            routine.BeginAction(entry, waypoint);
+        }
+    }
+
+    private void EndActiveAction()
+    {
+        if (activeAction == null)
+            return;
+
+        routine?.EndAction();
+        activeAction = null;
     }
 
     private bool HasArrivedAtCurrentPositionTarget()
@@ -319,7 +485,7 @@ public class PatrolBehavior : MonoBehaviour
         if (waypoint == null)
             return;
 
-        movement.Walk(waypoint.position);
+        movement.Walk(waypoint.position, movement.Speed);
     }
 
     private void AdvanceWaypoint()

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3541243800706439326}
   - component: {fileID: 4133613559256479517}
   - component: {fileID: 8901234567890123456}
+  - component: {fileID: 8901234567890123457}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -121,3 +122,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemDatabaseProvider
   itemDatabase: {fileID: 11400000, guid: 1487e3d282654027a659551a4a162921, type: 2}
+--- !u!114 &8901234567890123457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300672498142777666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39619637c71449e582acec4ba272d07e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisguiseDatabaseProvider
+  disguiseDatabase: {fileID: 11400000, guid: be4f5f866fa991648829bd03bdb2f445, type: 2}

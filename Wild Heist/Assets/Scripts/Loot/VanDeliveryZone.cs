@@ -61,6 +61,9 @@ public class VanDeliveryZone : NetworkBehaviour
         if (LootValueManager.Instance != null)
             LootValueManager.Instance.AddLootValueServer(deliveredValue, itemName);
 
+        if (PhaseObjectiveManager.Instance != null)
+            PhaseObjectiveManager.Instance.OnTreasureDeliveredServer(treasureItem);
+
         onDeliverySuccess?.Invoke(deliveredValue);
     }
 

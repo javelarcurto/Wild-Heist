@@ -76,7 +76,7 @@ public class PrisonSystem : NetworkBehaviour
 
         if (playerController.IsImprisoned)
         {
-            if (guard.HasAssignedPost)
+            if (guard.HasAssignedPost && NpcArchetypeRules.AssignsToCage(guard.Archetype))
                 guard.ChangeState(EnemyState.CagePatrol);
             else
                 guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
@@ -86,6 +86,9 @@ public class PrisonSystem : NetworkBehaviour
 
         if (playerObject.TryGetComponent(out PlayerCarry playerCarry))
             playerCarry.ForceDropServer();
+
+        if (playerObject.TryGetComponent(out PlayerDrag playerDrag))
+            playerDrag.ForceReleaseServer();
 
         playerController.SetImprisonedServer(true);
 
@@ -104,6 +107,15 @@ public class PrisonSystem : NetworkBehaviour
         DetachGuardFromCurrentPost(guard);
         cage.InitializeServer(playerObject, guard);
         cage.PinPrisonerServer();
+
+        if (!NpcArchetypeRules.AssignsToCage(guard.Archetype))
+        {
+            cage.DetachGuard();
+            ClearGuardPost(guard);
+            guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
+            TryTriggerDefeatIfAllImprisoned();
+            return true;
+        }
 
         bool hasPost = cage.TryBuildPatrolPath(patrolRadius, NavMeshSampleRadius);
         if (!hasPost)
@@ -161,6 +173,16 @@ public class PrisonSystem : NetworkBehaviour
 
     private void TryTriggerDefeatIfAllImprisoned()
     {
+        if (PhaseObjectiveManager.Instance != null)
+        {
+            if (PhaseObjectiveManager.Instance.AreAllActivePlayersImprisonedServer())
+            {
+                PhaseObjectiveManager.Instance.TriggerDefeatServer("Toda a equipe foi capturada pelos guardas!");
+                return;
+            }
+            return;
+        }
+
         if (AvailableCharacterManager.Instance == null)
         {
             Debug.LogError($"[{nameof(PrisonSystem)}] Cannot check all-characters defeat: no {nameof(AvailableCharacterManager)} in the scene.");
