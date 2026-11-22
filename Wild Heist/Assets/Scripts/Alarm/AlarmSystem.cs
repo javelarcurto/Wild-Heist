@@ -253,6 +253,12 @@ public class AlarmSystem : NetworkBehaviour
 
         hasRequestedDefeat = true;
 
+        if (PhaseObjectiveManager.Instance != null)
+        {
+            PhaseObjectiveManager.Instance.TriggerDefeatServer("O tempo de fuga acabou!");
+            return;
+        }
+
         if (NpcDefeatTransition.Instance == null)
         {
             Debug.LogError($"[{nameof(AlarmSystem)}] Phase timer expired but no {nameof(NpcDefeatTransition)} is in the scene. Add one and assign LobbyData.");

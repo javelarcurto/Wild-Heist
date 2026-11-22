@@ -43,10 +43,12 @@ public class CharacterSelectionUI : MonoBehaviour
     [SerializeField] private Color availableColor = Color.white;
     [SerializeField] private Color currentControlledColor = new Color(0.2f, 0.9f, 0.3f, 1f);
     [SerializeField] private Color occupiedByOtherColor = new Color(0.5f, 0.5f, 0.5f, 0.7f);
+    [SerializeField] private Color imprisonedColor = new Color(0.9f, 0.2f, 0.2f, 1f);
 
     private Image outlineImage;
     private int selectedIndex = 0;
     private bool isOpen = false;
+    private float openTime = 0f;
     private float stickNavCooldown = 0f;
     private const float StickNavInterval = 0.25f;
     private const float StickNavThreshold = 0.5f;
@@ -76,12 +78,24 @@ public class CharacterSelectionUI : MonoBehaviour
     private void Start()
     {
         CloseUI(instant: true);
+
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.OnCharacterSwitched += HandleCharacterSwitched;
     }
 
     private void OnDestroy()
     {
+        if (AvailableCharacterManager.Instance != null)
+            AvailableCharacterManager.Instance.OnCharacterSwitched -= HandleCharacterSwitched;
+
         if (Instance == this)
             Instance = null;
+    }
+
+    private void HandleCharacterSwitched(ulong clientId, int oldCharId, int newCharId)
+    {
+        if (isOpen)
+            RefreshSlotsVisualState();
     }
 
     #endregion
@@ -174,6 +188,9 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void HandleConfirmationAndCancelInput()
     {
+        if (Time.unscaledTime < openTime + 0.2f)
+            return;
+
         bool enterPressed = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
         bool aPressed = Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
 
@@ -211,6 +228,7 @@ public class CharacterSelectionUI : MonoBehaviour
     public void OpenUI()
     {
         isOpen = true;
+        openTime = Time.unscaledTime;
 
         if (selectionPanel != null)
             selectionPanel.SetActive(true);
@@ -226,14 +244,36 @@ public class CharacterSelectionUI : MonoBehaviour
             PlayerController.LocalInstance.SetInputBlocked(true);
 
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+        int myCharId = -1;
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
         {
+            myCharId = myData.CharacterId;
             for (int i = 0; i < characterSlots.Length; i++)
             {
-                if (characterSlots[i].characterId == myData.CharacterId)
+                if (characterSlots[i].characterId == myCharId)
                 {
                     selectedIndex = i;
                     break;
+                }
+            }
+        }
+
+        if (AvailableCharacterManager.Instance != null && characterSlots != null && selectedIndex >= 0 && selectedIndex < characterSlots.Length)
+        {
+            int currentSelectedCharId = characterSlots[selectedIndex].characterId;
+            if (AvailableCharacterManager.Instance.IsCharacterImprisoned(currentSelectedCharId))
+            {
+                int freeCharId = AvailableCharacterManager.Instance.GetFirstFreeCharacterId(localClientId, currentSelectedCharId);
+                if (freeCharId >= 0)
+                {
+                    for (int i = 0; i < characterSlots.Length; i++)
+                    {
+                        if (characterSlots[i].characterId == freeCharId)
+                        {
+                            selectedIndex = i;
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -288,6 +328,8 @@ public class CharacterSelectionUI : MonoBehaviour
             {
                 if (LobbyNetworkController.Instance.TryGetOccupantName(targetCharacterId, out string occupant, localClientId))
                     ShowFeedback($"Character is occupied by {occupant}!");
+                else
+                    ShowFeedback("Character is occupied by other player!");
                 return;
             }
         }
@@ -345,14 +387,29 @@ public class CharacterSelectionUI : MonoBehaviour
             var slot = characterSlots[i];
             bool isControlledByMe = (slot.characterId == myCurrentCharacterId);
             bool isOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(slot.characterId, localClientId);
+            bool isImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(slot.characterId);
 
-            if (isControlledByMe)
+            if (isImprisoned)
+            {
+                if (slot.occupiedBadge != null)
+                    slot.occupiedBadge.SetActive(true);
+
+                if (slot.statusText != null)
+                    slot.statusText.text = isControlledByMe ? "Captured (Current)" : "Captured";
+
+                if (slot.slotButton != null)
+                    slot.slotButton.interactable = false;
+            }
+            else if (isControlledByMe)
             {
                 if (slot.occupiedBadge != null)
                     slot.occupiedBadge.SetActive(false);
 
                 if (slot.statusText != null)
-                    slot.statusText.text = "Current";
+                    slot.statusText.text = "Atual";
+
+                if (slot.slotButton != null)
+                    slot.slotButton.interactable = true;
             }
             else if (isOccupiedByOther)
             {
@@ -366,6 +423,9 @@ public class CharacterSelectionUI : MonoBehaviour
                     else
                         slot.statusText.text = "Occupied";
                 }
+
+                if (slot.slotButton != null)
+                    slot.slotButton.interactable = false;
             }
             else
             {
@@ -374,6 +434,9 @@ public class CharacterSelectionUI : MonoBehaviour
 
                 if (slot.statusText != null)
                     slot.statusText.text = "Available";
+
+                if (slot.slotButton != null)
+                    slot.slotButton.interactable = true;
             }
         }
 
@@ -382,13 +445,14 @@ public class CharacterSelectionUI : MonoBehaviour
             var selectedSlot = characterSlots[selectedIndex];
             bool isSelectedControlledByMe = (selectedSlot.characterId == myCurrentCharacterId);
             bool isSelectedOccupiedByOther = LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.IsCharacterOccupiedByOther(selectedSlot.characterId, localClientId);
+            bool isSelectedImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(selectedSlot.characterId);
 
-            if (isSelectedControlledByMe)
+            if (isSelectedImprisoned)
+                outlineImage.color = imprisonedColor;
+            else if (isSelectedControlledByMe)
                 outlineImage.color = currentControlledColor;
-            
             else if (isSelectedOccupiedByOther)
                 outlineImage.color = occupiedByOtherColor;
-            
             else
                 outlineImage.color = availableColor;
         }
