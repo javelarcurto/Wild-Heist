@@ -12,6 +12,9 @@ public class ItemData : ScriptableObject
     [Header("Physics & Gameplay")]
     [SerializeField, Min(0.1f)] private float weight = 1f;
 
+    [Header("Cooperative Transport")]
+    [SerializeField] private bool canBeCoopCarried = false;
+
     [Header("Prefabs")]
     [SerializeField] private GameObject worldPrefab;
     [SerializeField] private GameObject handVisualPrefab;
@@ -25,6 +28,7 @@ public class ItemData : ScriptableObject
     public string ItemName => itemName;
     public Sprite Icon => icon;
     public float Weight => weight;
+    public bool CanBeCoopCarried => canBeCoopCarried;
     public GameObject WorldPrefab => worldPrefab;
     public GameObject HandVisualPrefab => handVisualPrefab;
     public Vector3 HandPositionOffset => handPositionOffset;

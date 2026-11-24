@@ -61,8 +61,21 @@ public class Interactable : MonoBehaviour, IInteractable
             if (carryable.IsCarried)
                 return string.Empty;
 
+            if (carryable.IsCoopWaiting)
+            {
+                if (localPlayer != null && localPlayer.TryGetComponent<PlayerCarry>(out var pcCarry) && pcCarry.NetworkObjectId == carryable.CoopCarrierAId)
+                    return "Cancel carry";
+
+                return "Join carry";
+            }
+
             if (localPlayer != null && !localPlayer.CanCarry(carryable.GetWeight()))
+            {
+                if (carryable.GetCanBeCooperativelyCarried() && localPlayer.CarryCapacity > 0)
+                    return "Carry together";
+
                 return "Too heavy";
+            }
         }
 
         return promptMessage;
@@ -94,12 +107,15 @@ public class Interactable : MonoBehaviour, IInteractable
 
         if (TryGetComponent<Carryable>(out var carryable) && carryable.enabled)
         {
-            if (carryable.IsCarried)
+            if (carryable.IsCarried && !carryable.IsCoopWaiting)
                 return false;
 
             if (interactor != null && interactor.TryGetComponent<PlayerCarry>(out var playerCarry))
             {
                 if (playerCarry.IsCarrying())
+                    return false;
+
+                if (playerCarry.IsCoopCarrying() && (!carryable.IsCoopWaiting || carryable.CoopCarrierAId != playerCarry.NetworkObjectId))
                     return false;
             }
         }
@@ -139,7 +155,7 @@ public class Interactable : MonoBehaviour, IInteractable
             {
                 float weight = carryable.GetWeight();
                 bool canCarry = playerController.CanCarry(weight);
-                if (!canCarry)
+                if (!canCarry && (!carryable.GetCanBeCooperativelyCarried() || playerController.CarryCapacity <= 0) && !carryable.IsCoopWaiting)
                 {
                     onInteracted?.Invoke(interactor);
                     return;

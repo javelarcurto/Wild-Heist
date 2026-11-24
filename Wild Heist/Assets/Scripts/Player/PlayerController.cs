@@ -435,12 +435,21 @@ public class PlayerController : NetworkBehaviour
         if (playerCarry == null)
             playerCarry = GetComponent<PlayerCarry>();
 
-        if (playerCarry == null || !playerCarry.IsCarrying()) return 0f;
+        if (playerCarry == null) return 0f;
 
-        Carryable carried = playerCarry.GetCarriedObject();
-        if (carried == null) return 0f;
+        if (playerCarry.IsCarrying())
+        {
+            Carryable carried = playerCarry.GetCarriedObject();
+            if (carried != null) return carried.GetWeight();
+        }
+        else if (playerCarry.IsCoopCarrying())
+        {
+            Carryable coopCarried = playerCarry.GetCoopCarriedObject();
+            if (coopCarried != null && coopCarried.IsCoopCarrying)
+                return coopCarried.GetWeight() * 0.5f;
+        }
 
-        return carried.GetWeight();
+        return 0f;
     }
 
     public float GetInventoryWeight()

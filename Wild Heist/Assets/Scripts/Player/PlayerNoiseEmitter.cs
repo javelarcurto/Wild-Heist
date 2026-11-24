@@ -129,9 +129,6 @@ public class PlayerNoiseEmitter : NetworkBehaviour
         ReportNoiseRpc(PlayerNoiseType.Land);
     }
 
-    /// <summary>
-    /// Cliente que controla o jogador. Usado pelo PlayerInteraction e por minijogos (ex.: lockpick) que não passam por ele.
-    /// </summary>
     public void SendInteractionNoise(InteractionNoise target, InteractionNoisePhase phase)
     {
         if (target == null || !IsSpawned || !networkController.IsLocallyControlled)
@@ -164,7 +161,6 @@ public class PlayerNoiseEmitter : NetworkBehaviour
         if (typeIndex < 0 || typeIndex >= lastServerReportTime.Length)
             return;
 
-        // O cliente só informa o tipo; o server limita a cadência para impedir spam de ruído.
         if (Time.time - lastServerReportTime[typeIndex] < GetMinServerInterval(type))
             return;
 
@@ -180,7 +176,22 @@ public class PlayerNoiseEmitter : NetworkBehaviour
 
     private float GetCarryFootstepMultiplier()
     {
-        if (playerCarry == null || !playerCarry.IsCarrying())
+        Carryable carryable = null;
+        bool isCoop = false;
+
+        if (playerCarry != null)
+        {
+            if (playerCarry.IsCarrying())
+                carryable = playerCarry.GetCarriedObject();
+
+            else if (playerCarry.IsCoopCarrying())
+            {
+                carryable = playerCarry.GetCoopCarriedObject();
+                isCoop = true;
+            }
+        }
+
+        if (carryable == null)
         {
             if (TryGetComponent<PlayerController>(out var pc))
             {
@@ -192,23 +203,20 @@ public class PlayerNoiseEmitter : NetworkBehaviour
             return 1f;
         }
 
-        Carryable carryable = playerCarry.GetCarriedObject();
-        NoiseProfile profile = carryable != null && carryable.CarryNoiseProfile != null
-            ? carryable.CarryNoiseProfile
-            : defaultCarryProfile;
+        NoiseProfile profile = carryable.CarryNoiseProfile != null ? carryable.CarryNoiseProfile : defaultCarryProfile;
 
         if (profile == null)
         {
             if (!hasLoggedMissingCarryProfile)
-            {
-                Debug.LogError($"[{nameof(PlayerNoiseEmitter)}] '{name}' is carrying but has no {nameof(defaultCarryProfile)} and the {nameof(Carryable)} has no profile. Assign NoiseProfile_Carry.");
                 hasLoggedMissingCarryProfile = true;
-            }
 
             return 1f;
         }
 
-        float weight = carryable != null ? carryable.GetWeight() : 0f;
+        float weight = carryable.GetWeight();
+        if (isCoop)
+            weight *= 0.5f;
+
         if (TryGetComponent<PlayerController>(out var playerController))
             weight += playerController.GetInventoryWeight();
 

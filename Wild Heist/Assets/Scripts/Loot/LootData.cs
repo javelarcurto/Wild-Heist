@@ -15,12 +15,16 @@ public class LootData : ScriptableObject
     [SerializeField] private float weight = 1f;
     [SerializeField] private GameObject itemPrefab;
 
+    [Header("Cooperative Transport")]
+    [SerializeField] private bool canBeCoopCarried = false;
+
     public string ItemName => itemName;
     public LootRarity Rarity => rarity;
     public int MinValue => minValue;
     public int MaxValue => maxValue;
     public float Weight => weight;
     public GameObject ItemPrefab => itemPrefab;
+    public bool CanBeCoopCarried => canBeCoopCarried;
 
     public int GenerateRandomValue()
     {
