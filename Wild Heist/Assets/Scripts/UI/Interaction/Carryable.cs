@@ -20,12 +20,8 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private Collider objectCollider;
 
     [Header("Object Properties")]
-    [SerializeField] private float objectMass = 1f;
     [SerializeField] private bool canBePushed = true;
     [SerializeField] private bool canBeCarried = true;
-
-    [Header("Gameplay Weight")]
-    [SerializeField] private float defaultWeight = 1f;
 
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;
@@ -36,6 +32,7 @@ public class Carryable : NetworkBehaviour
     [Header("Suspicion")]
     [SerializeField] private bool isSuspiciousToCarry = true;
 
+    private const float GenericPropDefaultWeight = 1f;
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public bool IsCarried => carrierNetworkObjectId.Value != 0;
@@ -44,7 +41,7 @@ public class Carryable : NetworkBehaviour
     public Vector3 CarryRotationOffset => carryRotationOffset;
     public bool CanBePushed => canBePushed;
     public bool CanBeCarried => canBeCarried;
-    public float ObjectMass => objectMass;
+    public float ObjectMass => objectRigidbody != null ? objectRigidbody.mass : (TryGetComponent<Rigidbody>(out var rb) ? rb.mass : 1f);
     public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
     public bool IsSuspiciousToCarry => isSuspiciousToCarry;
     public float Weight => GetWeight();
@@ -85,7 +82,6 @@ public class Carryable : NetworkBehaviour
         if (GetComponent<DraggableProp>() == null)
             return;
 
-        Debug.LogError($"[{nameof(Carryable)}] '{name}' also has {nameof(DraggableProp)}. Carry and drag are mutually exclusive. Disabling {nameof(Carryable)}.", this);
         enabled = false;
     }
 
@@ -94,21 +90,37 @@ public class Carryable : NetworkBehaviour
         if (cachedTreasureItem == null)
             cachedTreasureItem = GetComponent<LootObject>();
 
-        if (cachedTreasureItem != null && cachedTreasureItem.ItemData != null)
-            return cachedTreasureItem.ItemData.Weight;
+        if (cachedTreasureItem != null)
+        {
+            if (cachedTreasureItem.ItemData != null)
+                return cachedTreasureItem.ItemData.Weight;
+
+            return GenericPropDefaultWeight;
+        }
 
         if (cachedStorableItem == null)
             cachedStorableItem = GetComponent<StorableItem>();
 
-        if (cachedStorableItem != null && cachedStorableItem.Definition != null)
-            return cachedStorableItem.Definition.Weight;
+        if (cachedStorableItem != null)
+        {
+            if (cachedStorableItem.Definition != null)
+                return cachedStorableItem.Definition.Weight;
 
-        return defaultWeight;
+            return GenericPropDefaultWeight;
+        }
+
+        return GenericPropDefaultWeight;
     }
 
     public float ResolveMass()
     {
-        return Mathf.Max(GetWeight(), 0.1f);
+        if (objectRigidbody != null)
+            return objectRigidbody.mass;
+
+        if (TryGetComponent<Rigidbody>(out var rb))
+            return rb.mass;
+
+        return 1f;
     }
 
     public override void OnNetworkSpawn()
@@ -120,9 +132,6 @@ public class Carryable : NetworkBehaviour
 
         if (objectCollider == null)
             objectCollider = GetComponent<Collider>();
-
-        if (IsServer && objectRigidbody != null)
-            objectRigidbody.mass = ResolveMass();
 
         carrierNetworkObjectId.OnValueChanged += HandleCarrierChanged;
 
@@ -189,9 +198,6 @@ public class Carryable : NetworkBehaviour
 
                 objectRigidbody.isKinematic = !IsServer;
                 objectRigidbody.useGravity = IsServer;
-
-                if (IsServer)
-                    objectRigidbody.mass = ResolveMass();
             }
         }
 
@@ -215,10 +221,10 @@ public class Carryable : NetworkBehaviour
 
         if (carrier.TryGetComponent<PlayerController>(out var playerController))
         {
-            if (!playerController.CanCarry(GetWeight()))
-            {
+            float weight = GetWeight();
+            bool canCarry = playerController.CanCarry(weight);
+            if (!canCarry)
                 return false; 
-            }
         }
 
         currentCarrier = carrier;

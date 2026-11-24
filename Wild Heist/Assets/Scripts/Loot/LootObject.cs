@@ -43,9 +43,6 @@ public class LootObject : NetworkBehaviour
         {
             if (currentValue.Value == 0 && itemData != null)
                 currentValue.Value = itemData.GenerateRandomValue();
-
-            if (itemData != null && objectRigidbody != null)
-                objectRigidbody.mass = Mathf.Max(itemData.Weight, 0.1f);
         }
 
         UpdatePrompt();
@@ -69,12 +66,7 @@ public class LootObject : NetworkBehaviour
         itemData = data;
 
         if (data != null)
-        {
             currentValue.Value = specificValue ?? data.GenerateRandomValue();
-
-            if (objectRigidbody != null)
-                objectRigidbody.mass = Mathf.Max(data.Weight, 0.1f);
-        }
 
         UpdatePrompt();
     }
@@ -115,9 +107,8 @@ public class LootObject : NetworkBehaviour
         string name = (itemData != null) ? itemData.ItemName : "Item";
 
         if (isDelivered.Value)
-        {
             interactable.PromptMessage = $"Pick up {name} (Entregue)";
-        }
+        
         else
         {
             if (showValueInPrompt && currentValue.Value > 0)

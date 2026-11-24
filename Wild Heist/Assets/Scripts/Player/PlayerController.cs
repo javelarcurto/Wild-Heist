@@ -69,7 +69,7 @@ public class PlayerController : NetworkBehaviour
         if (carryCapacity <= 0)
             return false;
 
-        return itemWeight <= carryCapacity;
+        return itemWeight <= (carryCapacity + 0.001f);
     }
 
     public bool CanCarry(Carryable carryable)

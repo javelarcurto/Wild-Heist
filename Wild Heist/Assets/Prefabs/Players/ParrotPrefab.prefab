@@ -539,7 +539,8 @@ MonoBehaviour:
   colHide: {fileID: 0}
   hidePlayer: 1
   cameraTarget: {fileID: 4583925388773094310}
-  carryCapacity: 1
+  weightCarried: 0
+  carryCapacity: 0
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:

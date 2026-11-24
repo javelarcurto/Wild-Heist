@@ -79,7 +79,6 @@ public class PlayerCarry : NetworkBehaviour
         carriedNetworkObjectId.Value = 0;
     }
 
-    /// <summary>Server: assign an already-picked Carryable as the carried object.</summary>
     public void SetCarriedObjectServer(ulong networkObjectId)
     {
         if (!IsServer)
@@ -112,12 +111,16 @@ public class PlayerCarry : NetworkBehaviour
         if (carryable.IsCarried)
             return;
 
-        float distance = Vector3.Distance(transform.position, carryable.transform.position);
-        if (distance > maxPickupDistance + 1.0f)
+        Collider targetCollider = carryable.GetComponent<Collider>();
+        float distance = targetCollider != null ? Vector3.Distance(transform.position, targetCollider.ClosestPoint(transform.position)) : Vector3.Distance(transform.position, carryable.transform.position);
+
+        if (distance > maxPickupDistance + 1.5f)
             return;
 
         if (carryable.Pickup(this))
             carriedNetworkObjectId.Value = targetObjectId;
+        else
+            Debug.LogWarning($"[{nameof(PlayerCarry)}] Pickup FAILED.");
     }
 
     [ServerRpc]
@@ -127,7 +130,6 @@ public class PlayerCarry : NetworkBehaviour
         ForceDropServer();
     }
 
-    /// <summary>Server: solta o item carregado sem RPC do dono (ex.: captura pelo guarda).</summary>
     public void ForceDropServer()
     {
         if (!IsServer || !IsCarrying())

@@ -124,11 +124,8 @@ public class Interactable : MonoBehaviour, IInteractable
                     if (playerDrag.IsDragging && playerDrag.DraggedProp == draggable)
                         playerDrag.TryToggle(draggable);
                 }
-                else if (interactor.TryGetComponent<PlayerController>(out var playerController) &&
-                         draggable.CanPlayerDrag(playerController, playerDrag))
-                {
+                else if (interactor.TryGetComponent<PlayerController>(out var playerController) && draggable.CanPlayerDrag(playerController, playerDrag))
                     playerDrag.TryToggle(draggable);
-                }
             }
 
             onInteracted?.Invoke(interactor);
@@ -138,11 +135,15 @@ public class Interactable : MonoBehaviour, IInteractable
         if (TryGetComponent<Carryable>(out var carryable) && carryable.enabled)
         {
             if (interactor != null &&
-                interactor.TryGetComponent<PlayerController>(out var playerController) &&
-                !playerController.CanCarry(carryable.GetWeight()))
+                interactor.TryGetComponent<PlayerController>(out var playerController))
             {
-                onInteracted?.Invoke(interactor);
-                return;
+                float weight = carryable.GetWeight();
+                bool canCarry = playerController.CanCarry(weight);
+                if (!canCarry)
+                {
+                    onInteracted?.Invoke(interactor);
+                    return;
+                }
             }
 
             if (interactor != null && interactor.TryGetComponent<PlayerCarry>(out var playerCarry))
@@ -159,7 +160,6 @@ public class Interactable : MonoBehaviour, IInteractable
         if (!hasCarryable || !hasDraggable)
             return false;
 
-        Debug.LogError($"[{nameof(Interactable)}] '{name}' has both {nameof(Carryable)} and {nameof(DraggableProp)}. They are mutually exclusive.", this);
         return true;
     }
 
