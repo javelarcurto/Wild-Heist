@@ -16,5 +16,6 @@ MonoBehaviour:
   rarity: 1
   minValue: 1800
   maxValue: 2500
-  weight: 1000
+  weight: 5
   itemPrefab: {fileID: 6037542918628131105, guid: f5d6c8262aed5014d87646f98bb5f6bf, type: 3}
+  canBeCoopCarried: 1

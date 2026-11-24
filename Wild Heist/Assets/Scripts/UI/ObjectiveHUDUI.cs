@@ -123,7 +123,7 @@ public class ObjectiveHUDUI : MonoBehaviour
             bool metGoal = currentLoot >= targetGoal;
             string colorHex = metGoal ? "#33EE55" : "#FFFFFF";
 
-            financialGoalText.text = $"Meta: <color={colorHex}>{currencySymbol} {formattedCurrent}</color> / {currencySymbol} {formattedTarget}";
+            financialGoalText.text = $"Goal: <color={colorHex}>{currencySymbol} {formattedCurrent}</color> / {currencySymbol} {formattedTarget}";
         }
 
         if (item1Text != null)

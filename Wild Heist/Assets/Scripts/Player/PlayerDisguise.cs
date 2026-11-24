@@ -32,18 +32,18 @@ public class PlayerDisguise : NetworkBehaviour
 
     public static bool IsDisguiseItem(int itemId)
     {
-        if (itemId <= 0 || ItemDatabase.Instance == null)
+        if (itemId <= 0 || ItemRegistry.Instance == null)
             return false;
 
-        return ItemDatabase.Instance.GetItem(itemId) is DisguiseDefinition;
+        return ItemRegistry.Instance.GetItem(itemId) is DisguiseData;
     }
 
-    public static DisguiseDefinition GetDisguiseDefinition(int itemId)
+    public static DisguiseData GetDisguiseDefinition(int itemId)
     {
-        if (itemId <= 0 || ItemDatabase.Instance == null)
+        if (itemId <= 0 || ItemRegistry.Instance == null)
             return null;
 
-        return ItemDatabase.Instance.GetItem(itemId) as DisguiseDefinition;
+        return ItemRegistry.Instance.GetItem(itemId) as DisguiseData;
     }
 
     private void Awake()
@@ -100,7 +100,7 @@ public class PlayerDisguise : NetworkBehaviour
         HoldAction action = GetAvailableAction();
         if (action == HoldAction.Equip)
         {
-            DisguiseDefinition def = GetDisguiseDefinition(inventory.GetEquippedItemId());
+            DisguiseData def = GetDisguiseDefinition(inventory.GetEquippedItemId());
             string name = def != null ? def.ItemName : "disguise";
             return $"Equip {name}";
         }
@@ -145,7 +145,7 @@ public class PlayerDisguise : NetworkBehaviour
 
         int slot = inventory.SelectedSlotIndex;
         int selectedId = inventory.GetSlotItemId(slot);
-        DisguiseDefinition next = GetDisguiseDefinition(selectedId);
+        DisguiseData next = GetDisguiseDefinition(selectedId);
         if (next == null)
             return;
 

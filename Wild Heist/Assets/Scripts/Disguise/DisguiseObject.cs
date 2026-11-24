@@ -1,20 +1,16 @@
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>
-/// Disfarce coletável posicionado no cenário.
-/// O jogador coleta com a tecla E e o disfarce vai diretamente para o inventário exclusivo de disfarces do Papagaio.
-/// </summary>
 [RequireComponent(typeof(Collider))]
-public class DisguisePickup : NetworkBehaviour, IInteractable
+public class DisguiseObject : NetworkBehaviour, IInteractable
 {
     [Header("Disguise Data")]
-    [SerializeField] private DisguiseDefinition disguiseDefinition;
+    [SerializeField] private DisguiseData disguiseDefinition;
     [SerializeField] private int disguiseIdOverride = 0;
-    [SerializeField] private string promptAction = "Pegar Disfarce";
+    [SerializeField] private string promptAction = "";
 
     public int EffectiveDisguiseId => disguiseDefinition != null ? disguiseDefinition.DisguiseId : disguiseIdOverride;
-    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disfarce {EffectiveDisguiseId}";
+    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disguise {EffectiveDisguiseId}";
 
     public string GetInteractionPrompt()
     {
@@ -29,8 +25,6 @@ public class DisguisePickup : NetworkBehaviour, IInteractable
         if (EffectiveDisguiseId <= 0)
             return false;
 
-        // O prompt aparece para qualquer jogador que se aproxime.
-        // A validação de quem é o Papagaio ocorre apenas no Interact.
         return true;
     }
 
@@ -39,11 +33,9 @@ public class DisguisePickup : NetworkBehaviour, IInteractable
         if (!enabled || !gameObject.activeInHierarchy)
             return;
 
-        // Apenas o Papagaio (PlayerInfiltrator) pode efetivamente coletar o disfarce
         if (!PlayerInfiltrator.TryGetInfiltrator(interactor, out PlayerInfiltrator infiltrator))
             return;
 
-        // Já possui esse disfarce
         if (infiltrator.HasDisguise(EffectiveDisguiseId))
             return;
 
@@ -54,9 +46,8 @@ public class DisguisePickup : NetworkBehaviour, IInteractable
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {
             if (IsServer)
-            {
                 CollectServer(infiltrator, disguiseId);
-            }
+            
             else
             {
                 ulong netId = TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned ? netObj.NetworkObjectId : 0;
@@ -79,13 +70,10 @@ public class DisguisePickup : NetworkBehaviour, IInteractable
         if (added)
         {
             if (TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
-            {
                 netObj.Despawn(true);
-            }
+            
             else
-            {
                 Destroy(gameObject);
-            }
         }
     }
 }

@@ -2,12 +2,12 @@ using Unity.Netcode;
 using UnityEngine;
 
 [RequireComponent(typeof(NetworkObject))]
-public class TreasureItem : NetworkBehaviour
+public class LootObject : NetworkBehaviour
 {
     #region Settings & References
 
     [Header("References")]
-    [SerializeField] private TreasureItemData itemData;
+    [SerializeField] private LootData itemData;
     [SerializeField] private bool showValueInPrompt = true;
 
     private readonly NetworkVariable<int> currentValue = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -17,7 +17,7 @@ public class TreasureItem : NetworkBehaviour
     private Interactable interactable;
     private Rigidbody objectRigidbody;
 
-    public TreasureItemData ItemData => itemData;
+    public LootData ItemData => itemData;
     public int CurrentValue => currentValue.Value;
     public bool IsDelivered => isDelivered.Value;
     public Carryable Carryable => carryable;
@@ -43,9 +43,6 @@ public class TreasureItem : NetworkBehaviour
         {
             if (currentValue.Value == 0 && itemData != null)
                 currentValue.Value = itemData.GenerateRandomValue();
-
-            if (itemData != null && objectRigidbody != null)
-                objectRigidbody.mass = Mathf.Max(itemData.Weight, 0.1f);
         }
 
         UpdatePrompt();
@@ -61,7 +58,7 @@ public class TreasureItem : NetworkBehaviour
     #endregion
     #region Initialization & Validation
 
-    public void InitializeServer(TreasureItemData data, int? specificValue = null)
+    public void InitializeServer(LootData data, int? specificValue = null)
     {
         if (!IsServer)
             return;
@@ -69,12 +66,7 @@ public class TreasureItem : NetworkBehaviour
         itemData = data;
 
         if (data != null)
-        {
             currentValue.Value = specificValue ?? data.GenerateRandomValue();
-
-            if (objectRigidbody != null)
-                objectRigidbody.mass = Mathf.Max(data.Weight, 0.1f);
-        }
 
         UpdatePrompt();
     }
@@ -115,9 +107,8 @@ public class TreasureItem : NetworkBehaviour
         string name = (itemData != null) ? itemData.ItemName : "Item";
 
         if (isDelivered.Value)
-        {
             interactable.PromptMessage = $"Pick up {name} (Entregue)";
-        }
+        
         else
         {
             if (showValueInPrompt && currentValue.Value > 0)

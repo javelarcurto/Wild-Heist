@@ -61,9 +61,21 @@ public class Interactable : MonoBehaviour, IInteractable
             if (carryable.IsCarried)
                 return string.Empty;
 
-            if (localPlayer != null &&
-                carryable.PickupWeightRequirement > localPlayer.weightCarried)
+            if (carryable.IsCoopWaiting)
+            {
+                if (localPlayer != null && localPlayer.TryGetComponent<PlayerCarry>(out var pcCarry) && pcCarry.NetworkObjectId == carryable.CoopCarrierAId)
+                    return "Cancel carry";
+
+                return "Join carry";
+            }
+
+            if (localPlayer != null && !localPlayer.CanCarry(carryable.GetWeight()))
+            {
+                if (carryable.GetCanBeCooperativelyCarried() && localPlayer.CarryCapacity > 0)
+                    return "Carry together";
+
                 return "Too heavy";
+            }
         }
 
         return promptMessage;
@@ -95,12 +107,15 @@ public class Interactable : MonoBehaviour, IInteractable
 
         if (TryGetComponent<Carryable>(out var carryable) && carryable.enabled)
         {
-            if (carryable.IsCarried)
+            if (carryable.IsCarried && !carryable.IsCoopWaiting)
                 return false;
 
             if (interactor != null && interactor.TryGetComponent<PlayerCarry>(out var playerCarry))
             {
                 if (playerCarry.IsCarrying())
+                    return false;
+
+                if (playerCarry.IsCoopCarrying() && (!carryable.IsCoopWaiting || carryable.CoopCarrierAId != playerCarry.NetworkObjectId))
                     return false;
             }
         }
@@ -125,11 +140,8 @@ public class Interactable : MonoBehaviour, IInteractable
                     if (playerDrag.IsDragging && playerDrag.DraggedProp == draggable)
                         playerDrag.TryToggle(draggable);
                 }
-                else if (interactor.TryGetComponent<PlayerController>(out var playerController) &&
-                         draggable.CanPlayerDrag(playerController, playerDrag))
-                {
+                else if (interactor.TryGetComponent<PlayerController>(out var playerController) && draggable.CanPlayerDrag(playerController, playerDrag))
                     playerDrag.TryToggle(draggable);
-                }
             }
 
             onInteracted?.Invoke(interactor);
@@ -139,11 +151,15 @@ public class Interactable : MonoBehaviour, IInteractable
         if (TryGetComponent<Carryable>(out var carryable) && carryable.enabled)
         {
             if (interactor != null &&
-                interactor.TryGetComponent<PlayerController>(out var playerController) &&
-                carryable.PickupWeightRequirement > playerController.weightCarried)
+                interactor.TryGetComponent<PlayerController>(out var playerController))
             {
-                onInteracted?.Invoke(interactor);
-                return;
+                float weight = carryable.GetWeight();
+                bool canCarry = playerController.CanCarry(weight);
+                if (!canCarry && (!carryable.GetCanBeCooperativelyCarried() || playerController.CarryCapacity <= 0) && !carryable.IsCoopWaiting)
+                {
+                    onInteracted?.Invoke(interactor);
+                    return;
+                }
             }
 
             if (interactor != null && interactor.TryGetComponent<PlayerCarry>(out var playerCarry))
@@ -160,7 +176,6 @@ public class Interactable : MonoBehaviour, IInteractable
         if (!hasCarryable || !hasDraggable)
             return false;
 
-        Debug.LogError($"[{nameof(Interactable)}] '{name}' has both {nameof(Carryable)} and {nameof(DraggableProp)}. They are mutually exclusive.", this);
         return true;
     }
 

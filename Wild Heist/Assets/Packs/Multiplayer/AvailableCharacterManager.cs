@@ -274,7 +274,7 @@ public class AvailableCharacterManager : NetworkBehaviour
         if (oldCharacterObj != null && oldCharacterObj.IsSpawned)
         {
             if (oldCharacterObj.TryGetComponent<PlayerCarry>(out var carry) && carry.IsCarrying())
-                carry.Drop();
+                carry.ForceDropServer();
 
             if (oldCharacterObj.OwnerClientId == clientId && clientId != NetworkManager.ServerClientId)
                 oldCharacterObj.RemoveOwnership();

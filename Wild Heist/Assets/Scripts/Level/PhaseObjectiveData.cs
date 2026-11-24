@@ -11,8 +11,8 @@ public class PhaseObjectiveData : ScriptableObject
     [SerializeField, Min(0)] private int penaltyPerCapturedPlayer = 1000;
 
     [Header("Mandatory Items")]
-    [SerializeField] private TreasureItemData mandatoryItem1;
-    [SerializeField] private TreasureItemData mandatoryItem2;
+    [SerializeField] private LootData mandatoryItem1;
+    [SerializeField] private LootData mandatoryItem2;
 
     [Header("Return Scene")]
     [SerializeField] private SceneData returnSceneData;
@@ -20,8 +20,8 @@ public class PhaseObjectiveData : ScriptableObject
     public string PhaseName => phaseName;
     public int TargetMoney => targetMoney;
     public int PenaltyPerCapturedPlayer => penaltyPerCapturedPlayer;
-    public TreasureItemData MandatoryItem1 => mandatoryItem1;
-    public TreasureItemData MandatoryItem2 => mandatoryItem2;
+    public LootData MandatoryItem1 => mandatoryItem1;
+    public LootData MandatoryItem2 => mandatoryItem2;
     public SceneData ReturnSceneData => returnSceneData;
 
     public string MandatoryItem1Name => mandatoryItem1 != null ? mandatoryItem1.ItemName : "Ostro Stone";

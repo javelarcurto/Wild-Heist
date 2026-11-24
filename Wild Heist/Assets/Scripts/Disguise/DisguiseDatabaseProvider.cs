@@ -4,9 +4,9 @@ using UnityEngine;
 public class DisguiseDatabaseProvider : MonoBehaviour
 {
     [Header("Disguise Database Asset")]
-    [SerializeField] private DisguiseDatabase disguiseDatabase;
+    [SerializeField] private DisguiseRegistry disguiseDatabase;
 
-    public DisguiseDatabase Database => disguiseDatabase;
+    public DisguiseRegistry Database => disguiseDatabase;
 
     private void Awake()
     {
@@ -18,6 +18,6 @@ public class DisguiseDatabaseProvider : MonoBehaviour
     private void RegisterDatabase()
     {
         if (disguiseDatabase != null)
-            DisguiseDatabase.Instance = disguiseDatabase;
+            DisguiseRegistry.Instance = disguiseDatabase;
     }
 }

@@ -152,7 +152,7 @@ public class DraggableProp : NetworkBehaviour
         if (TryGetComponent<Carryable>(out _))
             return false;
 
-        return playerController.weightCarried >= requiredCapacity;
+        return playerController.CarryCapacity >= requiredCapacity;
     }
 
     public bool TryResolveGrabFace(Vector3 grabberPosition, out DragAxis axis, out sbyte pushSign, out Vector3 faceNormal)

@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "ItemDatabase", menuName = "Scriptables/Inventory/Item Database")]
-public class ItemDatabase : ScriptableObject
+public class ItemRegistry : ScriptableObject
 {
-    private static ItemDatabase instance;
-    public static ItemDatabase Instance
+    private static ItemRegistry instance;
+    public static ItemRegistry Instance
     {
         get
         {
@@ -18,10 +18,10 @@ public class ItemDatabase : ScriptableObject
                 }
                 else
                 {
-                    instance = Resources.Load<ItemDatabase>("ItemDatabase");
+                    instance = Resources.Load<ItemRegistry>("ItemDatabase");
                     if (instance == null)
                     {
-                        var allDatabases = Resources.FindObjectsOfTypeAll<ItemDatabase>();
+                        var allDatabases = Resources.FindObjectsOfTypeAll<ItemRegistry>();
                         if (allDatabases != null && allDatabases.Length > 0)
                             instance = allDatabases[0];
                     }
@@ -33,9 +33,9 @@ public class ItemDatabase : ScriptableObject
     }
 
     [Header("All Registered Items")]
-    [SerializeField] private List<ItemDefinition> items = new List<ItemDefinition>();
+    [SerializeField] private List<ItemData> items = new List<ItemData>();
 
-    private readonly Dictionary<int, ItemDefinition> itemLookup = new Dictionary<int, ItemDefinition>();
+    private readonly Dictionary<int, ItemData> itemLookup = new Dictionary<int, ItemData>();
     private bool isLookupInitialized = false;
 
     private void OnEnable()
@@ -50,7 +50,7 @@ public class ItemDatabase : ScriptableObject
 
         for (int i = 0; i < items.Count; i++)
         {
-            ItemDefinition item = items[i];
+            ItemData item = items[i];
             if (item == null)
                 continue;
 
@@ -66,7 +66,7 @@ public class ItemDatabase : ScriptableObject
         isLookupInitialized = true;
     }
 
-    public ItemDefinition GetItem(int itemId)
+    public ItemData GetItem(int itemId)
     {
         if (itemId <= 0)
             return null;
@@ -74,13 +74,13 @@ public class ItemDatabase : ScriptableObject
         if (!isLookupInitialized)
             InitializeLookup();
 
-        if (itemLookup.TryGetValue(itemId, out ItemDefinition def))
+        if (itemLookup.TryGetValue(itemId, out ItemData def))
             return def;
 
         return null;
     }
 
-    public IReadOnlyList<ItemDefinition> GetAllItems() => items;
+    public IReadOnlyList<ItemData> GetAllItems() => items;
 
 #if UNITY_EDITOR
     private void OnValidate()

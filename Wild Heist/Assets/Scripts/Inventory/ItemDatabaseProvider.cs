@@ -4,9 +4,9 @@ using UnityEngine;
 public class ItemDatabaseProvider : MonoBehaviour
 {
     [Header("Item Database Asset")]
-    [SerializeField] private ItemDatabase itemDatabase;
+    [SerializeField] private ItemRegistry itemDatabase;
 
-    public ItemDatabase Database => itemDatabase;
+    public ItemRegistry Database => itemDatabase;
 
     private void Awake()
     {
@@ -18,6 +18,6 @@ public class ItemDatabaseProvider : MonoBehaviour
     private void RegisterDatabase()
     {
         if (itemDatabase != null)
-            ItemDatabase.Instance = itemDatabase;
+            ItemRegistry.Instance = itemDatabase;
     }
 }

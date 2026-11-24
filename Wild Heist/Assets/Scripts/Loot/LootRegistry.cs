@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 [CreateAssetMenu(fileName = "NewLootTable", menuName = "Scriptables/Loot/Loot Table")]
-public class LootTableData : ScriptableObject
+public class LootRegistry : ScriptableObject
 {
     [Serializable]
     public struct LootTableEntry
     {
-        public TreasureItemData itemData;
+        public LootData itemData;
         [Range(0f, 100f)] public float dropChance;
     }
 
@@ -17,7 +17,7 @@ public class LootTableData : ScriptableObject
 
     public IReadOnlyList<LootTableEntry> Entries => entries;
 
-    public TreasureItemData GetRandomItem()
+    public LootData GetRandomItem()
     {
         if (entries == null || entries.Count == 0)
             return null;
