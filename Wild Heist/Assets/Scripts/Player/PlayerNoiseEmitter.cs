@@ -181,7 +181,16 @@ public class PlayerNoiseEmitter : NetworkBehaviour
     private float GetCarryFootstepMultiplier()
     {
         if (playerCarry == null || !playerCarry.IsCarrying())
+        {
+            if (TryGetComponent<PlayerController>(out var pc))
+            {
+                float invWeight = pc.GetInventoryWeight();
+                if (invWeight > 0f && defaultCarryProfile != null)
+                    return defaultCarryProfile.GetFootstepMultiplier(invWeight);
+            }
+
             return 1f;
+        }
 
         Carryable carryable = playerCarry.GetCarriedObject();
         NoiseProfile profile = carryable != null && carryable.CarryNoiseProfile != null
@@ -199,7 +208,10 @@ public class PlayerNoiseEmitter : NetworkBehaviour
             return 1f;
         }
 
-        float weight = carryable != null ? carryable.ResolveMass() : 0f;
+        float weight = carryable != null ? carryable.GetWeight() : 0f;
+        if (TryGetComponent<PlayerController>(out var playerController))
+            weight += playerController.GetInventoryWeight();
+
         return profile.GetFootstepMultiplier(weight);
     }
 

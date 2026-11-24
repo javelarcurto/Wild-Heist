@@ -24,18 +24,16 @@ public class Carryable : NetworkBehaviour
     [SerializeField] private bool canBePushed = true;
     [SerializeField] private bool canBeCarried = true;
 
-    [Header("Pickup Capacity Requirement")]
-    [SerializeField, Range(0f,5f)] public int pickupWeightRequirement; 
+    [Header("Gameplay Weight")]
+    [SerializeField] private float defaultWeight = 1f;
 
     [Header("Drop Physics")]
     [SerializeField] private float safeDropIgnoreDuration = 0.35f;
 
     [Header("Noise")]
-    [Tooltip("Opcional. Vazio = perfil padrão de carga do PlayerNoiseEmitter.")]
     [SerializeField] private NoiseProfile carryNoiseProfile;
 
     [Header("Suspicion")]
-    [Tooltip("Carregar este objeto conta como ação suspeita para os NPCs.")]
     [SerializeField] private bool isSuspiciousToCarry = true;
 
     private readonly NetworkVariable<ulong> carrierNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -49,7 +47,8 @@ public class Carryable : NetworkBehaviour
     public float ObjectMass => objectMass;
     public NoiseProfile CarryNoiseProfile => carryNoiseProfile;
     public bool IsSuspiciousToCarry => isSuspiciousToCarry;
-    public int PickupWeightRequirement => pickupWeightRequirement;
+    public float Weight => GetWeight();
+    public int PickupWeightRequirement => Mathf.RoundToInt(GetWeight());
 
     private PlayerCarry currentCarrier;
     private Coroutine safeDropCoroutine;
@@ -57,7 +56,8 @@ public class Carryable : NetworkBehaviour
     #endregion
     #region Network Lifecycle
 
-    private TreasureItem cachedTreasureItem;
+    private LootObject cachedTreasureItem;
+    private StorableItem cachedStorableItem;
 
     private void Awake()
     {
@@ -67,7 +67,8 @@ public class Carryable : NetworkBehaviour
         if (objectCollider == null)
             objectCollider = GetComponent<Collider>();
 
-        cachedTreasureItem = GetComponent<TreasureItem>();
+        cachedTreasureItem = GetComponent<LootObject>();
+        cachedStorableItem = GetComponent<StorableItem>();
         RejectIfDraggableConfigured();
     }
 
@@ -88,15 +89,26 @@ public class Carryable : NetworkBehaviour
         enabled = false;
     }
 
-    public float ResolveMass()
+    public float GetWeight()
     {
         if (cachedTreasureItem == null)
-            cachedTreasureItem = GetComponent<TreasureItem>();
+            cachedTreasureItem = GetComponent<LootObject>();
 
         if (cachedTreasureItem != null && cachedTreasureItem.ItemData != null)
-            return Mathf.Max(cachedTreasureItem.ItemData.Weight, 0.1f);
+            return cachedTreasureItem.ItemData.Weight;
 
-        return Mathf.Max(objectMass, 0.1f);
+        if (cachedStorableItem == null)
+            cachedStorableItem = GetComponent<StorableItem>();
+
+        if (cachedStorableItem != null && cachedStorableItem.Definition != null)
+            return cachedStorableItem.Definition.Weight;
+
+        return defaultWeight;
+    }
+
+    public float ResolveMass()
+    {
+        return Mathf.Max(GetWeight(), 0.1f);
     }
 
     public override void OnNetworkSpawn()
@@ -203,7 +215,7 @@ public class Carryable : NetworkBehaviour
 
         if (carrier.TryGetComponent<PlayerController>(out var playerController))
         {
-            if (pickupWeightRequirement > playerController.weightCarried)
+            if (!playerController.CanCarry(GetWeight()))
             {
                 return false; 
             }

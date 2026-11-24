@@ -122,12 +122,12 @@ public class PhaseObjectiveManager : NetworkBehaviour
         if (!IsServer)
             return;
 
-        TreasureItem[] existing = FindObjectsByType<TreasureItem>(FindObjectsSortMode.None);
+        LootObject[] existing = FindObjectsByType<LootObject>(FindObjectsSortMode.None);
         bool hasItem1 = false;
         bool hasItem2 = false;
 
-        TreasureItemData data1 = objectiveData != null ? objectiveData.MandatoryItem1 : null;
-        TreasureItemData data2 = objectiveData != null ? objectiveData.MandatoryItem2 : null;
+        LootData data1 = objectiveData != null ? objectiveData.MandatoryItem1 : null;
+        LootData data2 = objectiveData != null ? objectiveData.MandatoryItem2 : null;
         string name1 = objectiveData != null ? objectiveData.MandatoryItem1Name : null;
         string name2 = objectiveData != null ? objectiveData.MandatoryItem2Name : null;
 
@@ -167,7 +167,7 @@ public class PhaseObjectiveManager : NetworkBehaviour
         }
     }
 
-    public void OnTreasureDeliveredServer(TreasureItem treasure)
+    public void OnTreasureDeliveredServer(LootObject treasure)
     {
         if (!IsServer || treasure == null || objectiveData == null)
             return;

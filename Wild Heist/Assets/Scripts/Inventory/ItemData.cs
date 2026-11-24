@@ -1,13 +1,16 @@
 using System;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewItemDefinition", menuName = "Scriptables/Inventory/Item Definition")]
-public class ItemDefinition : ScriptableObject
+[CreateAssetMenu(fileName = "NewItemData", menuName = "Scriptables/Inventory/Item Data")]
+public class ItemData : ScriptableObject
 {
     [Header("Identity")]
     [SerializeField] private int itemId = 0;
     [SerializeField] private string itemName = "Item";
     [SerializeField] private Sprite icon;
+
+    [Header("Physics & Gameplay")]
+    [SerializeField, Min(0.1f)] private float weight = 1f;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject worldPrefab;
@@ -21,6 +24,7 @@ public class ItemDefinition : ScriptableObject
     public int ItemId => itemId;
     public string ItemName => itemName;
     public Sprite Icon => icon;
+    public float Weight => weight;
     public GameObject WorldPrefab => worldPrefab;
     public GameObject HandVisualPrefab => handVisualPrefab;
     public Vector3 HandPositionOffset => handPositionOffset;

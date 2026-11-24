@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DisguiseDatabase", menuName = "Wild Heist/Disguise/Disguise Database")]
-public class DisguiseDatabase : ScriptableObject
+[CreateAssetMenu(fileName = "DisguiseRegistry", menuName = "Wild Heist/Disguise/Disguise Registry")]
+public class DisguiseRegistry : ScriptableObject
 {
-    private static DisguiseDatabase instance;
-    public static DisguiseDatabase Instance
+    private static DisguiseRegistry instance;
+    public static DisguiseRegistry Instance
     {
         get
         {
@@ -16,7 +16,7 @@ public class DisguiseDatabase : ScriptableObject
                     instance = provider.Database;
                 
                 else
-                    Debug.LogWarning($"[{nameof(DisguiseDatabase)}] No DisguiseDatabaseProvider found in scene.");
+                    Debug.LogWarning($"[{nameof(DisguiseRegistry)}] No DisguiseDatabaseProvider found in scene.");
             }
             return instance;
         }
@@ -24,9 +24,9 @@ public class DisguiseDatabase : ScriptableObject
     }
 
     [Header("All Registered Disguises")]
-    [SerializeField] private List<DisguiseDefinition> disguises = new List<DisguiseDefinition>();
+    [SerializeField] private List<DisguiseData> disguises = new List<DisguiseData>();
 
-    private readonly Dictionary<int, DisguiseDefinition> lookup = new Dictionary<int, DisguiseDefinition>();
+    private readonly Dictionary<int, DisguiseData> lookup = new Dictionary<int, DisguiseData>();
     private bool isLookupInitialized = false;
 
     private void OnEnable()
@@ -41,7 +41,7 @@ public class DisguiseDatabase : ScriptableObject
 
         for (int i = 0; i < disguises.Count; i++)
         {
-            DisguiseDefinition def = disguises[i];
+            DisguiseData def = disguises[i];
             if (def == null || def.DisguiseId == 0)
                 continue;
 
@@ -54,7 +54,7 @@ public class DisguiseDatabase : ScriptableObject
         isLookupInitialized = true;
     }
 
-    public DisguiseDefinition GetDisguise(int disguiseId)
+    public DisguiseData GetDisguise(int disguiseId)
     {
         if (disguiseId <= 0)
             return null;
@@ -62,13 +62,13 @@ public class DisguiseDatabase : ScriptableObject
         if (!isLookupInitialized)
             InitializeLookup();
 
-        if (lookup.TryGetValue(disguiseId, out DisguiseDefinition def))
+        if (lookup.TryGetValue(disguiseId, out DisguiseData def))
             return def;
 
         return null;
     }
 
-    public IReadOnlyList<DisguiseDefinition> GetAllDisguises() => disguises;
+    public IReadOnlyList<DisguiseData> GetAllDisguises() => disguises;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()

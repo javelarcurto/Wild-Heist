@@ -1,11 +1,11 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewTreasureItemData", menuName = "Scriptables/Loot/Treasure Item")]
-public class TreasureItemData : ScriptableObject
+[CreateAssetMenu(fileName = "NewLootData", menuName = "Scriptables/Loot/Loot Item")]
+public class LootData : ScriptableObject
 {
     [Header("Basic Info")]
     [SerializeField] private string itemName = "";
-    [SerializeField] private TreasureRarity rarity = TreasureRarity.Common;
+    [SerializeField] private LootRarity rarity = LootRarity.Common;
 
     [Header("Value Range")]
     [SerializeField] private int minValue = 100;
@@ -16,7 +16,7 @@ public class TreasureItemData : ScriptableObject
     [SerializeField] private GameObject itemPrefab;
 
     public string ItemName => itemName;
-    public TreasureRarity Rarity => rarity;
+    public LootRarity Rarity => rarity;
     public int MinValue => minValue;
     public int MaxValue => maxValue;
     public float Weight => weight;

@@ -1,28 +1,21 @@
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>
-/// Permite ao Infiltrado (Papagaio) obter um disfarce a partir de um inimigo nocauteado.
-/// Apenas elegível quando o Enemy estiver em estado KnockedOut e ainda não tiver sido saqueado.
-/// </summary>
 [RequireComponent(typeof(Enemy))]
-public class EnemyDisguise : NetworkBehaviour, IInteractable
+public class EnemyDisguiseDetector : NetworkBehaviour, IInteractable
 {
     [Header("Disguise Data")]
-    [SerializeField] private DisguiseDefinition disguiseDefinition;
+    [SerializeField] private DisguiseData disguiseDefinition;
     [SerializeField] private int disguiseIdOverride = 0;
-    [SerializeField] private string promptAction = "Roubar Disfarce";
+    [SerializeField] private string promptAction = "Steal Disguise";
 
-    private readonly NetworkVariable<bool> isStripped = new NetworkVariable<bool>(
-        false,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> isStripped = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private bool localIsStripped = false;
     private Enemy enemy;
 
     public int EffectiveDisguiseId => disguiseDefinition != null ? disguiseDefinition.DisguiseId : disguiseIdOverride;
-    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disfarce {EffectiveDisguiseId}";
+    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disguise {EffectiveDisguiseId}";
     public bool IsStripped => IsSpawned ? isStripped.Value : localIsStripped;
 
     private void Awake()
@@ -65,7 +58,6 @@ public class EnemyDisguise : NetworkBehaviour, IInteractable
         if (infiltrator == null)
             return false;
 
-        // Se o Infiltrado já tem esse disfarce, não precisa roubar de novo
         if (infiltrator.HasDisguise(EffectiveDisguiseId))
             return false;
 
@@ -88,13 +80,9 @@ public class EnemyDisguise : NetworkBehaviour, IInteractable
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
         {
             if (IsServer)
-            {
                 LootDisguiseServer(infiltrator);
-            }
             else
-            {
                 RequestLootRpc();
-            }
         }
         else
         {
@@ -111,9 +99,7 @@ public class EnemyDisguise : NetworkBehaviour, IInteractable
         {
             PlayerInfiltrator infiltrator = ResolveInfiltrator(client.PlayerObject.gameObject);
             if (infiltrator != null)
-            {
                 LootDisguiseServer(infiltrator);
-            }
         }
     }
 

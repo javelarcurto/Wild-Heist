@@ -4,12 +4,12 @@ using UnityEngine;
 public class StorableItem : MonoBehaviour
 {
     [Header("Item Definition")]
-    [SerializeField] private ItemDefinition itemDefinition;
+    [SerializeField] private ItemData itemDefinition;
 
     [Header("Inventory Settings")]
     [SerializeField] private bool canStoreInInventory = true;
 
-    public ItemDefinition Definition => itemDefinition;
+    public ItemData Definition => itemDefinition;
     public bool CanStoreInInventory => canStoreInInventory;
 
     public int ItemId
@@ -23,7 +23,7 @@ public class StorableItem : MonoBehaviour
         }
     }
 
-    public void SetItemDefinition(ItemDefinition def)
+    public void SetItemDefinition(ItemData def)
     {
         itemDefinition = def;
     }
@@ -37,7 +37,7 @@ public class StorableItem : MonoBehaviour
     private void OnValidate()
     {
         if (itemDefinition == null)
-            Debug.LogWarning($"[{nameof(StorableItem)}] '{name}' has no {nameof(ItemDefinition)} assigned", this);
+            Debug.LogWarning($"[{nameof(StorableItem)}] '{name}' has no {nameof(ItemData)} assigned", this);
     }
 #endif
 }

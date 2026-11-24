@@ -1,4 +1,4 @@
-public enum TreasureRarity
+public enum LootRarity
 {
     Common,
     Uncommon,

@@ -74,7 +74,7 @@ public class PlayerHeldVisual : MonoBehaviour
         if (equippedItemId <= 0)
             return;
 
-        ItemDefinition def = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItem(equippedItemId) : null;
+        ItemData def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(equippedItemId) : null;
         if (def == null || def.HandVisualPrefab == null)
             return;
 

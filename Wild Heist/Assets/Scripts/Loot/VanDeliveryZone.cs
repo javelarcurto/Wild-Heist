@@ -35,7 +35,7 @@ public class VanDeliveryZone : NetworkBehaviour
         if (incomingObject == null)
             return;
 
-        TreasureItem treasureItem = incomingObject.GetComponentInParent<TreasureItem>() ?? incomingObject.GetComponent<TreasureItem>();
+        LootObject treasureItem = incomingObject.GetComponentInParent<LootObject>() ?? incomingObject.GetComponent<LootObject>();
         if (treasureItem == null)
             return;
 

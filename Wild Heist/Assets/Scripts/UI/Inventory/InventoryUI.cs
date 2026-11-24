@@ -130,7 +130,7 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        DisguiseDefinition def = PlayerDisguise.GetDisguiseDefinition(localDisguise.WornDisguiseItemId);
+        DisguiseData def = PlayerDisguise.GetDisguiseDefinition(localDisguise.WornDisguiseItemId);
         wearingLabel.text = def != null ? $"Wearing: {def.ItemName}" : "Wearing: Disguise";
     }
 
@@ -169,7 +169,7 @@ public class InventoryUI : MonoBehaviour
             {
                 if (i == selected)
                 {
-                    ItemDefinition def = GetItemDefinition(localInventory.GetSlotItemId(i));
+                    ItemData def = GetItemDefinition(localInventory.GetSlotItemId(i));
                     slotLabels[i].text = def != null ? def.ItemName : string.Empty;
                 }
                 else
@@ -192,7 +192,7 @@ public class InventoryUI : MonoBehaviour
         if (localInventory == null || slotIcons[slotIndex] == null)
             return;
 
-        ItemDefinition def = GetItemDefinition(localInventory.GetSlotItemId(slotIndex));
+        ItemData def = GetItemDefinition(localInventory.GetSlotItemId(slotIndex));
 
         if (def != null && def.Icon != null)
         {
@@ -206,11 +206,11 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
-    private static ItemDefinition GetItemDefinition(int itemId)
+    private static ItemData GetItemDefinition(int itemId)
     {
-        if (itemId <= 0 || ItemDatabase.Instance == null)
+        if (itemId <= 0 || ItemRegistry.Instance == null)
             return null;
 
-        return ItemDatabase.Instance.GetItem(itemId);
+        return ItemRegistry.Instance.GetItem(itemId);
     }
 }

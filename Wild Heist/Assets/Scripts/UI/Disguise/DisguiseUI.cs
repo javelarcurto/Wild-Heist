@@ -117,7 +117,7 @@ public class DisguiseUI : MonoBehaviour
         int activeId = localInfiltrator.ActiveDisguiseId;
         if (activeId > 0)
         {
-            DisguiseDefinition def = DisguiseDatabase.Instance != null ? DisguiseDatabase.Instance.GetDisguise(activeId) : null;
+            DisguiseData def = DisguiseRegistry.Instance != null ? DisguiseRegistry.Instance.GetDisguise(activeId) : null;
 
             if (slotIcon != null)
             {

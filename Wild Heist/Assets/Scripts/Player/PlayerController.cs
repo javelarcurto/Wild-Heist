@@ -1,6 +1,7 @@
 using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum PlayerMoveMode
 {
@@ -57,7 +58,27 @@ public class PlayerController : NetworkBehaviour
 
 
     [Header("Character Carry Capacity")]
-    [Range(0f,5f)] public int weightCarried;
+    [FormerlySerializedAs("weightCarried")]
+    [SerializeField, Range(0, 5)] private int carryCapacity = 3;
+
+    public int CarryCapacity => carryCapacity;
+    public int weightCarried => carryCapacity;
+
+    public bool CanCarry(float itemWeight)
+    {
+        if (carryCapacity <= 0)
+            return false;
+
+        return itemWeight <= carryCapacity;
+    }
+
+    public bool CanCarry(Carryable carryable)
+    {
+        if (carryable == null)
+            return false;
+
+        return CanCarry(carryable.GetWeight());
+    }
 
     [Header("Others")]
     private Rigidbody playerRigidbody;
@@ -77,6 +98,7 @@ public class PlayerController : NetworkBehaviour
     private PlayerNameController nameController;
     private PlayerCarry playerCarry;
     private PlayerDrag playerDrag;
+    private PlayerInventory playerInventory;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
     private readonly NetworkVariable<bool> isImprisoned = new(
@@ -125,6 +147,7 @@ public class PlayerController : NetworkBehaviour
         playerStamina = GetComponent<PlayerStamina>();
         playerCarry = GetComponent<PlayerCarry>();
         playerDrag = GetComponent<PlayerDrag>();
+        playerInventory = GetComponent<PlayerInventory>();
         nameController = GetComponent<PlayerNameController>();
 
         if (nameController == null)
@@ -417,21 +440,36 @@ public class PlayerController : NetworkBehaviour
         Carryable carried = playerCarry.GetCarriedObject();
         if (carried == null) return 0f;
 
-        return carried.ResolveMass();
+        return carried.GetWeight();
+    }
+
+    public float GetInventoryWeight()
+    {
+        if (playerInventory == null)
+            playerInventory = GetComponent<PlayerInventory>();
+
+        if (playerInventory == null) return 0f;
+
+        return playerInventory.GetTotalInventoryWeight();
+    }
+
+    public float GetTotalCarriedWeight()
+    {
+        return GetCarriedItemWeight() + GetInventoryWeight();
     }
 
     public float GetCarriedItemWeightModifier()
     {
-        float itemWeight = GetCarriedItemWeight();
-        if (itemWeight <= 0f)
+        float totalWeight = GetTotalCarriedWeight();
+        if (totalWeight <= 0f)
             return 1f;
 
-        float normalizedWeight = Mathf.Clamp01(itemWeight / Mathf.Max(maxItemWeight, 0.001f));
+        float normalizedWeight = Mathf.Clamp01(totalWeight / Mathf.Max(maxItemWeight, 0.001f));
         return Mathf.Lerp(1f, minWeightSpeedMultiplier, normalizedWeight);
     }
 
     public float CurrentWeightModifier => GetCarriedItemWeightModifier();
-    public float CurrentCarriedWeight => GetCarriedItemWeight();
+    public float CurrentCarriedWeight => GetTotalCarriedWeight();
 
     private void HandleMovement(float cameraYaw)
     {

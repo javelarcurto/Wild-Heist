@@ -6,7 +6,7 @@ using UnityEngine;
 public class DisguiseDialogueBranch
 {
     [Tooltip("Definição do disfarce que ativa este conjunto de falas.")]
-    [SerializeField] private DisguiseDefinition disguiseDefinition;
+    [SerializeField] private DisguiseData disguiseDefinition;
     [Tooltip("Ou ID direto do disfarce caso não use asset.")]
     [SerializeField] private int disguiseIdOverride = 0;
 
@@ -75,7 +75,7 @@ public class NpcDialogueInfo : ScriptableObject
     [Serializable]
     public struct DisguiseDialogueSet
     {
-        public DisguiseDefinition disguise;
+        public DisguiseData disguise;
         public SpecialOption optionA;
         public SpecialOption optionB;
     }
@@ -195,7 +195,7 @@ public class NpcDialogueInfo : ScriptableObject
         return tier.entries != null && tier.entries.Length > 0;
     }
 
-    public bool TryGetDisguiseSet(DisguiseDefinition disguise, out DisguiseDialogueSet set)
+    public bool TryGetDisguiseSet(DisguiseData disguise, out DisguiseDialogueSet set)
     {
         set = default;
         if (disguiseSets == null || disguise == null)
@@ -221,7 +221,7 @@ public class NpcDialogueInfo : ScriptableObject
 
         for (int i = 0; i < disguiseSets.Length; i++)
         {
-            DisguiseDefinition disguise = disguiseSets[i].disguise;
+            DisguiseData disguise = disguiseSets[i].disguise;
             if (disguise != null)
             {
                 if (disguise.ItemId == itemId || disguise.DisguiseId == itemId)

@@ -61,8 +61,7 @@ public class Interactable : MonoBehaviour, IInteractable
             if (carryable.IsCarried)
                 return string.Empty;
 
-            if (localPlayer != null &&
-                carryable.PickupWeightRequirement > localPlayer.weightCarried)
+            if (localPlayer != null && !localPlayer.CanCarry(carryable.GetWeight()))
                 return "Too heavy";
         }
 
@@ -140,7 +139,7 @@ public class Interactable : MonoBehaviour, IInteractable
         {
             if (interactor != null &&
                 interactor.TryGetComponent<PlayerController>(out var playerController) &&
-                carryable.PickupWeightRequirement > playerController.weightCarried)
+                !playerController.CanCarry(carryable.GetWeight()))
             {
                 onInteracted?.Invoke(interactor);
                 return;

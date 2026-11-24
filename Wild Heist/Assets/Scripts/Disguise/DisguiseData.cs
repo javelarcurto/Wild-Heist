@@ -1,16 +1,16 @@
 using System;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewDisguiseDefinition", menuName = "Wild Heist/Disguise/Disguise Definition")]
-public class DisguiseDefinition : ItemDefinition
+[CreateAssetMenu(fileName = "NewDisguiseData", menuName = "Wild Heist/Disguise/Disguise Data")]
+public class DisguiseData : ItemData
 {
-    [Header("Disguise Identity (Compatibility)")]
+    [Header("Disguise Identity")]
     [SerializeField] private int disguiseId = 0;
     [SerializeField] private string disguiseName = "Disguise";
     [TextArea(2, 4)]
     [SerializeField] private string description;
 
-    [Header("World Representation (Compatibility)")]
+    [Header("World Representation")]
     [SerializeField] private GameObject worldPickupPrefab;
 
     public int DisguiseId => disguiseId != 0 ? disguiseId : ItemId;
