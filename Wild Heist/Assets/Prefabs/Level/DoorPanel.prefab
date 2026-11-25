@@ -327,6 +327,7 @@ GameObject:
   - component: {fileID: 1130990924175336857}
   - component: {fileID: 7154387954830888570}
   - component: {fileID: 7392754499435193323}
+  - component: {fileID: 615297588294305594}
   m_Layer: 7
   m_Name: DoorModel
   m_TagString: Untagged
@@ -505,7 +506,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3621089440
+  GlobalObjectIdHash: 2997672952
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -596,6 +597,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   ShowTopMostFoldoutHeaderGroup: 1
+  navObstacle: {fileID: 615297588294305594}
+--- !u!208 &615297588294305594
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7770983001819784920}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.75, y: 0.5, z: 0.5}
+  m_MoveThreshold: 0.1
+  m_Carve: 0
+  m_CarveOnlyStationary: 1
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.5
 --- !u!1 &8505230091712220214
 GameObject:
   m_ObjectHideFlags: 0
