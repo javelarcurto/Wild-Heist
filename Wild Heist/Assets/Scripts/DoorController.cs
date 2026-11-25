@@ -1,11 +1,13 @@
 using UnityEngine;
 using Unity.Netcode;
+using UnityEngine.AI;
 
 [RequireComponent(typeof(NetworkObject))]
 public class DoorController : NetworkBehaviour
 {
     private readonly NetworkVariable<bool> isLocked = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+    [SerializeField] NavMeshObstacle navObstacle;
     private HoldInteractable holdInteractable;
     private Rigidbody rb;
 
@@ -59,6 +61,11 @@ public class DoorController : NetworkBehaviour
 
             if (IsServer)
                 rb.isKinematic = locked;
+        }
+
+        if (navObstacle != null)
+        {
+            navObstacle.enabled = locked;
         }
     }
 
