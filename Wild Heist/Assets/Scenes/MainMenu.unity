@@ -1386,7 +1386,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.000026703, y: 161}
+  m_AnchoredPosition: {x: -0.000026703, y: 226}
   m_SizeDelta: {x: 545.0347, y: 101.3262}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &489908028
@@ -1418,8 +1418,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4281940390
+  m_fontColor: {r: 0.6509434, g: 0.22414559, b: 0.22414559, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2039,8 +2039,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -35}
-  m_SizeDelta: {x: 790.9952, y: 156.1922}
+  m_AnchoredPosition: {x: -0.00002861, y: -7}
+  m_SizeDelta: {x: 849.105, y: 300.3125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &600491076
 MonoBehaviour:
@@ -2062,7 +2062,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: The host has ended the session. You have been returned to the Main Menu.
+  m_text: 'The Heist Went Wrong! We Lost Contact with the Crew!
+
+
+    Communication
+    has been cut off, and the plan has gone south. Better head back to the hideout!'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f4ff5e5a56c171a4b9a1fe394943ecb7, type: 2}
   m_sharedMaterial: {fileID: -4939458067906633404, guid: f4ff5e5a56c171a4b9a1fe394943ecb7, type: 2}
@@ -2089,8 +2093,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 45
-  m_fontSizeBase: 45
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2128,7 +2132,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0.000061035156, y: 0, z: 1.6141357, w: 1.6142273}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -4681,7 +4685,9 @@ MonoBehaviour:
   matchPanel: {fileID: 1224500235}
   joinMatchPanel: {fileID: 1400303676}
   settingsPanel: {fileID: 1735747320}
+  connectionLostPanel: {fileID: 1132486691}
   multiplayerUIController: {fileID: 1708154239}
+  connectionLostOkButton: {fileID: 4835119577475810885}
 --- !u!1 &1496728542
 GameObject:
   m_ObjectHideFlags: 0
@@ -6344,7 +6350,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -230}
+  m_AnchoredPosition: {x: 0, y: -241}
   m_SizeDelta: {x: 316.3673, y: 109.2583}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7952038767728130343
