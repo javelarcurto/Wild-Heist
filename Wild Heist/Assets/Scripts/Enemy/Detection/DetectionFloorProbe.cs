@@ -3,7 +3,8 @@ using UnityEngine;
 public static class DetectionFloorProbe
 {
     private const float OriginLift = 0.25f;
-    private const float MaxProbeDistance = 12f;
+    private const float MaxProbeDistance = 100f;
+    private const float FallbackSphereRadius = 0.35f;
 
     public static bool TrySampleFloor(Vector3 worldPosition, LayerMask floorMask, out float floorY)
     {
@@ -13,10 +14,19 @@ public static class DetectionFloorProbe
             return false;
 
         Vector3 origin = worldPosition + Vector3.up * OriginLift;
-        if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, MaxProbeDistance, floorMask, QueryTriggerInteraction.Ignore))
-            return false;
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, MaxProbeDistance, floorMask, QueryTriggerInteraction.Ignore))
+        {
+            floorY = hit.point.y;
+            return true;
+        }
 
-        floorY = hit.point.y;
-        return true;
+        Vector3 sphereOrigin = worldPosition + Vector3.up * (OriginLift + FallbackSphereRadius);
+        if (Physics.SphereCast(sphereOrigin, FallbackSphereRadius, Vector3.down, out hit, MaxProbeDistance, floorMask, QueryTriggerInteraction.Ignore))
+        {
+            floorY = hit.point.y;
+            return true;
+        }
+
+        return false;
     }
 }

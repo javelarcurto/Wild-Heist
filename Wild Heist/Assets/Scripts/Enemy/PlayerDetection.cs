@@ -64,7 +64,9 @@ public class PlayerDetection : MonoBehaviour
                 loggedMissingFloorProbe = true;
             }
 
-            return true;
+            float fallbackSensorY = sensorHit ? sensorFloorY : sensorPosition.y;
+            float fallbackPlayerY = playerHit ? playerFloorY : playerPosition.y;
+            return Mathf.Abs(fallbackSensorY - fallbackPlayerY) <= maxFloorSeparation;
         }
 
         return Mathf.Abs(sensorFloorY - playerFloorY) <= maxFloorSeparation;
