@@ -10,6 +10,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
 using Unity.Services.Multiplayer.Components;
 using UnityEngine.SceneManagement;
+using WildHeist.UI;
 
 public class MultiplayerUIController : MonoBehaviour
 {
@@ -335,25 +336,65 @@ public class MultiplayerUIController : MonoBehaviour
 
         if (SceneManager.GetActiveScene().name != mainMenuSceneName)
         {
-            LeaveSessionToMainMenu();
+            LeaveSessionToMainMenu(showConnectionLostPopup: true);
         }
         else
         {
+            if (NetworkManager.Singleton != null && (NetworkManager.Singleton.IsListening || NetworkManager.Singleton.ShutdownInProgress))
+                NetworkManager.Singleton.Shutdown();
+
             currentSessionCode = string.Empty;
             SetButtonsInteractable(true);
             ShowMainMenuPanel();
+
+            MainMenuUIController mainMenu = FindAnyObjectByType<MainMenuUIController>();
+            if (mainMenu != null)
+                mainMenu.ShowConnectionLostPanel();
+            
+            else
+                MainMenuUIController.ShowConnectionLostPopupOnLoad = true;
         }
     }
 
     #endregion
     #region Leave Session
 
-    public async void LeaveSessionToMainMenu()
+    public bool DetermineIfLocalPlayerIsHost()
+    {
+        if (NetworkManager.Singleton != null && (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer))
+            return true;
+
+        if (UnityServices.State == ServicesInitializationState.Initialized)
+        {
+            try
+            {
+                if (MultiplayerService.Instance != null && MultiplayerService.Instance.Sessions != null)
+                {
+                    foreach (ISession session in MultiplayerService.Instance.Sessions.Values)
+                    {
+                        if (session.IsHost)
+                            return true;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+              
+            }
+        }
+
+        return false;
+    }
+
+    public async void LeaveSessionToMainMenu(bool showConnectionLostPopup = false)
     {
         if (isLeavingSession)
             return;
 
         isLeavingSession = true;
+
+        if (DetermineIfLocalPlayerIsHost())
+            showConnectionLostPopup = true;
 
         await LeaveActiveSessionsAsync();
 
@@ -375,7 +416,7 @@ public class MultiplayerUIController : MonoBehaviour
             return;
 
         currentSessionCode = string.Empty;
-        ReturnToMainMenuScene();
+        ReturnToMainMenuScene(showConnectionLostPopup);
     }
 
     private async Task LeaveActiveSessionsAsync()
@@ -401,7 +442,7 @@ public class MultiplayerUIController : MonoBehaviour
         }
     }
 
-    private void ReturnToMainMenuScene()
+    private void ReturnToMainMenuScene(bool showConnectionLostPopup = false)
     {
         // Os objetos persistentes saem junto para a cena do menu usar as próprias instâncias
         UnsubscribeNetworkEvents();
@@ -422,6 +463,8 @@ public class MultiplayerUIController : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        MainMenuUIController.ShowConnectionLostPopupOnLoad = showConnectionLostPopup;
 
         SceneManager.LoadScene(mainMenuSceneName);
     }

@@ -1,12 +1,9 @@
 using Unity.Cinemachine;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using WildHeist.UI;
 
-/// <summary>
-/// Esc / Start abre o menu de pause. Como o jogo e coop, o tempo continua correndo:
-/// o pause so trava o input do jogador local e da acesso as configuracoes.
-/// Os botoes chamam os metodos publicos pelo Inspector.
-/// </summary>
 public sealed class PauseMenuController : MonoBehaviour
 {
     #region References & State
@@ -167,6 +164,10 @@ public sealed class PauseMenuController : MonoBehaviour
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            if (NetworkManager.Singleton != null && (NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer))
+                MainMenuUIController.ShowConnectionLostPopupOnLoad = true;
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+                NetworkManager.Singleton.Shutdown();
             UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
         }
     }

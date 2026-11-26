@@ -4681,7 +4681,9 @@ MonoBehaviour:
   matchPanel: {fileID: 1224500235}
   joinMatchPanel: {fileID: 1400303676}
   settingsPanel: {fileID: 1735747320}
+  connectionLostPanel: {fileID: 1132486691}
   multiplayerUIController: {fileID: 1708154239}
+  connectionLostOkButton: {fileID: 4835119577475810885}
 --- !u!1 &1496728542
 GameObject:
   m_ObjectHideFlags: 0
