@@ -186,6 +186,9 @@ public class ChaseBehavior : MonoBehaviour
         if (playerObject.TryGetComponent(out PlayerController playerController) && playerController.isHidde)
             return false;
 
+        if (!detection.SharesFloor(transform.position, targetPosition))
+            return false;
+
         return !HorizontalLineOfSight.IsBlocked(
             transform,
             playerObject.transform,

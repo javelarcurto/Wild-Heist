@@ -356,6 +356,10 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 128
+  maxFloorSeparation: 2
+  floorMask:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &2601647570677881592
 MonoBehaviour:
   m_ObjectHideFlags: 0

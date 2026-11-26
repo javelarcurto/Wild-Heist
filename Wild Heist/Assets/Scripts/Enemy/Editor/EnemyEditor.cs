@@ -66,7 +66,7 @@ public class EnemyEditor : Editor
 
         showVision = EditorGUILayout.Foldout(showVision, "Vision", true);
         if (showVision)
-            DrawComponentFields(enemy.GetComponent<PlayerDetection>(), "detectionShape", "detectionRadius", "viewAngleDegrees", "obstacleMask");
+            DrawComponentFields(enemy.GetComponent<PlayerDetection>(), "detectionShape", "detectionRadius", "viewAngleDegrees", "obstacleMask", "maxFloorSeparation", "floorMask");
 
         if (noise != NpcNoiseResponse.None)
         {
