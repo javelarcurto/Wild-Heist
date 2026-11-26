@@ -331,6 +331,10 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 128
+  maxFloorSeparation: 2
+  floorMask:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &3111052476261205755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -396,4 +400,4 @@ MonoBehaviour:
   animator: {fileID: 0}
   speedParameter: Speed
   runParameter: Run
-  runSpeedThreshold: 4
+  attackParameter: Attack

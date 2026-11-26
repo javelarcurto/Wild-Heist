@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 8100000000000000001}
   - component: {fileID: 8100000000000000002}
   - component: {fileID: 8100000000000000003}
+  - component: {fileID: 6292548770937917199}
   m_Layer: 11
   m_Name: ChaseNPC
   m_TagString: Untagged
@@ -356,6 +357,10 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 128
+  maxFloorSeparation: 2
+  floorMask:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &2601647570677881592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -539,6 +544,22 @@ MonoBehaviour:
       Synchronize: 1
       ParameterType: 9
   AnimatorParametersExpanded: 0
+--- !u!114 &6292548770937917199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de6d9a4283024bc2b6cfe801ba2dec72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDisguise
+  ShowTopMostFoldoutHeaderGroup: 1
+  disguiseDefinition: {fileID: 11400000, guid: 4c3e2b1a0987654321fedcba01234567, type: 2}
+  disguiseIdOverride: 10
+  promptAction: Roubar Disfarce
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
@@ -1118,18 +1139,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
   m_PrefabInstance: {fileID: 955693848964775413}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6292548770937917199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6292548770937917156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de6d9a4283024bc2b6cfe801ba2dec72, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyDisguise
-  disguiseDefinition: {fileID: 11400000, guid: 4c3e2b1a0987654321fedcba01234567, type: 2}
-  disguiseIdOverride: 10
-  promptAction: Roubar Disfarce

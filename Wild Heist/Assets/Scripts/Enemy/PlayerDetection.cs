@@ -22,6 +22,8 @@ public class PlayerDetection : MonoBehaviour
     [SerializeField] private float detectionRadius = 8f;
     [SerializeField] [Range(1f, 360f)] private float viewAngleDegrees = 90f;
     [SerializeField] private LayerMask obstacleMask = ~0;
+    [SerializeField] [Min(0.1f)] private float maxFloorSeparation = 2f;
+    [SerializeField] private LayerMask floorMask;
 
     public DetectionShapeType DetectionShape => detectionShape;
     public float DetectionRadius => detectionRadius;
@@ -31,6 +33,8 @@ public class PlayerDetection : MonoBehaviour
     private readonly ConeDetectionShape coneShape = new ConeDetectionShape();
     private readonly CircleDetectionShape circleShape = new CircleDetectionShape();
     private readonly HashSet<ulong> visibleThisTick = new();
+    private bool loggedMissingFloorMask;
+    private bool loggedMissingFloorProbe;
 
     public bool TryValidateConfiguration(out string errorMessage)
     {
@@ -42,6 +46,46 @@ public class PlayerDetection : MonoBehaviour
 
         errorMessage = null;
         return true;
+    }
+
+    public bool SharesFloor(Vector3 sensorPosition, Vector3 playerPosition)
+    {
+        LayerMask resolvedFloorMask = ResolveFloorMask();
+        if (resolvedFloorMask.value == 0)
+            return true;
+
+        bool sensorHit = DetectionFloorProbe.TrySampleFloor(sensorPosition, resolvedFloorMask, out float sensorFloorY);
+        bool playerHit = DetectionFloorProbe.TrySampleFloor(playerPosition, resolvedFloorMask, out float playerFloorY);
+        if (!sensorHit || !playerHit)
+        {
+            if (!loggedMissingFloorProbe)
+            {
+                Debug.LogError($"[{nameof(PlayerDetection)}] '{name}' could not sample floor under sensor or player. Assign floor colliders on {nameof(floorMask)} layers.");
+                loggedMissingFloorProbe = true;
+            }
+
+            return true;
+        }
+
+        return Mathf.Abs(sensorFloorY - playerFloorY) <= maxFloorSeparation;
+    }
+
+    private LayerMask ResolveFloorMask()
+    {
+        if (floorMask.value != 0)
+            return floorMask;
+
+        int ground = LayerMask.GetMask("Ground");
+        if (ground != 0)
+            return ground;
+
+        if (!loggedMissingFloorMask)
+        {
+            Debug.LogError($"[{nameof(PlayerDetection)}] '{name}' has no {nameof(floorMask)} and layer Ground was not found. Floor separation will be skipped.");
+            loggedMissingFloorMask = true;
+        }
+
+        return 0;
     }
 
     public bool TryDetectPlayer(out ulong clientId, out Vector3 position, PlayerDetectionFilter filter = PlayerDetectionFilter.Standard)
@@ -157,6 +201,9 @@ public class PlayerDetection : MonoBehaviour
         }
 
         Transform playerTransform = client.PlayerObject.transform;
+        if (!SharesFloor(transform.position, playerTransform.position))
+            return false;
+
         DetectionContext context = new DetectionContext(
             transform,
             playerTransform,
