@@ -637,6 +637,79 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &214690446 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7300672498142777666, guid: 87686651df0d3e340b8b8867884799b5, type: 3}
+  m_PrefabInstance: {fileID: 1556458705}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &214690447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214690446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17737e0516da2445b9b0077ae2bd9b4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Multiplayer.Tools.NetStatsMonitor.Component::Unity.Multiplayer.Tools.NetStatsMonitor.RuntimeNetStatsMonitor
+  m_Visible: 1
+  m_MaxRefreshRate: 30
+  <CustomStyleSheet>k__BackingField: {fileID: 0}
+  <PanelSettingsOverride>k__BackingField: {fileID: 0}
+  <Position>k__BackingField:
+    <OverridePosition>k__BackingField: 1
+    m_PositionLeftToRight: 0
+    m_PositionTopToBottom: 1
+  <Configuration>k__BackingField: {fileID: 11400000, guid: 8f1b4e3792d8446399527749cfb591a2, type: 2}
+--- !u!114 &214690448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214690446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98d9db9626104da59357651088226725, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Multiplayer.Tools.NetworkSimulator.Runtime::Unity.Multiplayer.Tools.NetworkSimulator.Runtime.NetworkSimulator
+  m_PresetAsset: {fileID: 0}
+  m_PresetReference:
+    rid: 1326382235142586640
+  m_Scenario:
+    rid: -2
+  m_IsScenarioSettingsFolded: 0
+  AutoRunScenario: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1326382235142586640
+      type: {class: NetworkSimulatorPreset, ns: Unity.Multiplayer.Tools.NetworkSimulator.Runtime, asm: Unity.Multiplayer.Tools.NetworkSimulator.Runtime}
+      data:
+        <Name>k__BackingField: 'Home Cable [Optimal real-world scenario]'
+        <Description>k__BackingField: Optimal scenario for desktop and console platforms.
+          Very good ping, very good jitter and no packet loss.
+        <PacketDelayMs>k__BackingField: 25
+        <PacketJitterMs>k__BackingField: 5
+        <PacketLossInterval>k__BackingField: 0
+        <PacketLossPercent>k__BackingField: 0
+--- !u!114 &214690454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 214690446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecdfa562138eeb846bf9c613e89dfd73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Simulators
+  sim: {fileID: 214690448}
 --- !u!1001 &250349772
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4991,7 +5064,16 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7300672498142777666, guid: 87686651df0d3e340b8b8867884799b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 214690448}
+    - targetCorrespondingSourceObject: {fileID: 7300672498142777666, guid: 87686651df0d3e340b8b8867884799b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 214690447}
+    - targetCorrespondingSourceObject: {fileID: 7300672498142777666, guid: 87686651df0d3e340b8b8867884799b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 214690454}
   m_SourcePrefab: {fileID: 100100000, guid: 87686651df0d3e340b8b8867884799b5, type: 3}
 --- !u!1 &1708154234
 GameObject:
