@@ -1,4 +1,5 @@
 using UnityEngine;
+using Unity.Netcode;
 
 public class HideDetect : MonoBehaviour, IInteractable
 {
@@ -37,6 +38,22 @@ public class HideDetect : MonoBehaviour, IInteractable
         int clampedIndex = Mathf.Clamp(index, 0, sprites.Length - 1);
         render.sprite = sprites[clampedIndex];
     }
+
+public void OnTriggerStay(Collider other)
+{
+    NetworkObject netObj = other.GetComponentInParent<NetworkObject>();
+    
+    if (netObj == null || !netObj.IsOwner) return;
+
+    if (netObj.gameObject.name.StartsWith("AnteaterPrefab"))
+    {
+        promptMessage = "Impossible to hide, small space";
+    }
+    else
+    {
+        promptMessage = "To hide";
+    }
+}
 
     public void OnTriggerExit(Collider other)
     {

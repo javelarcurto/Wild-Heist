@@ -56,6 +56,12 @@ public class AttackArea : MonoBehaviour
 
         if (other.CompareTag("Player") || other.GetComponentInParent<PlayerController>() != null)
             return;
+        Transform glass = other.transform.Find("COM_IPROP_BreakablePanelGlass");
+        if (glass != null)
+        {
+            Destroy(glass.gameObject);
+            return;
+        }
         if(other.gameObject.layer == LayerMask.NameToLayer("Interactables"))
         {
             carry = other.GetComponentInParent<Carryable>();
@@ -65,6 +71,7 @@ public class AttackArea : MonoBehaviour
                 carry =null;
             }
         }
+
         Enemy enemy = other.GetComponentInParent<Enemy>();
         if (enemy == null || affectedEnemies.Contains(enemy))
             return;
