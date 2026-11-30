@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using WildHeist.UI;
 
 public class SessionSetupController : MonoBehaviour
 {
@@ -318,9 +319,13 @@ public class SessionSetupController : MonoBehaviour
             return;
         }
 
-        // Cena aberta direto no Editor (modo de teste), sem o controlador do menu.
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        {
+            bool isHost = NetworkManager.Singleton.IsHost || NetworkManager.Singleton.IsServer;
             NetworkManager.Singleton.Shutdown();
+            if (isHost)
+                MainMenuUIController.ShowConnectionLostPopupOnLoad = true;
+        }
 
         SceneManager.LoadScene(mainMenuSceneName);
     }

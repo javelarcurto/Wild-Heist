@@ -33,6 +33,7 @@ public class PlayerSpawnManager : MonoBehaviour
     private readonly HashSet<ulong> spawnedClients = new HashSet<ulong>();
     private readonly Dictionary<ulong, int> clientSpawnIndices = new Dictionary<ulong, int>();
     private int nextSpawnIndex = 0;
+    private bool gameplayInitialized = false;
 
     #endregion
     #region Lifecycle
@@ -103,6 +104,9 @@ public class PlayerSpawnManager : MonoBehaviour
         if (sceneData == null)
             return;
 
+        if (sceneData.SceneType == SceneType.Gameplay && !gameplayInitialized)
+            return;
+
         if (sceneData.SceneType == SceneType.Gameplay)
             StartCoroutine(SpawnDelayed(clientId));
     }
@@ -126,6 +130,8 @@ public class PlayerSpawnManager : MonoBehaviour
             ulong clientId = clientPair.Key;
             SpawnOrRepositionPlayer(clientId);
         }
+
+        gameplayInitialized = true;
     }
 
     public void CheckAndSpawnReadyPlayers()
@@ -159,7 +165,10 @@ public class PlayerSpawnManager : MonoBehaviour
             return;
 
         if (spawnPoints == null || spawnPoints.Length == 0)
+        {
+            Debug.LogError($"Client {clientId} cannot be spawned at the correct position.");
             return;
+        }
 
         if (!clientSpawnIndices.TryGetValue(clientId, out int spawnIndex))
         {
@@ -171,7 +180,10 @@ public class PlayerSpawnManager : MonoBehaviour
         Transform spawnPoint = spawnPoints[spawnIndex];
 
         if (spawnPoint == null)
+        {
+            Debug.LogError($"[{nameof(PlayerSpawnManager)}] Player spawn point at index {spawnIndex} is null.");
             return;
+        }
 
         if (characterId < 0 || string.IsNullOrEmpty(playerName))
         {

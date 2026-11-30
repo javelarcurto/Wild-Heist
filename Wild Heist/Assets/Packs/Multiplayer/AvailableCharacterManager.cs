@@ -114,7 +114,7 @@ public class AvailableCharacterManager : NetworkBehaviour
 
     private IEnumerator InitializeAvailableCharactersCoroutine()
     {
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(0.5f);
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
             yield break;
@@ -138,8 +138,11 @@ public class AvailableCharacterManager : NetworkBehaviour
             {
                 if (pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
                 {
+                    bool isPlayerControlled = pc.IsControlled;
                     characterObjects[pc.CharacterId] = netObj;
-                    chosenCharacters.Add(pc.CharacterId);
+
+                    if (isPlayerControlled)
+                        chosenCharacters.Add(pc.CharacterId);
                 }
             }
         }
@@ -177,8 +180,12 @@ public class AvailableCharacterManager : NetworkBehaviour
     private void SpawnAvailableCharacterInVan(int characterId)
     {
         Transform spawnPoint = GetVanSpawnPoint(characterId);
-        Vector3 position = spawnPoint != null ? spawnPoint.position : Vector3.zero;
-        Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+
+        if (spawnPoint == null)
+        {
+            Debug.LogError($"[{nameof(AvailableCharacterManager)}] Van spawn point for character {characterId} not found.");
+            return;
+        }
 
         GameObject prefab = null;
         if (PlayerSpawnManager.Instance != null)
@@ -186,7 +193,7 @@ public class AvailableCharacterManager : NetworkBehaviour
 
         if (prefab == null) return;
 
-        GameObject instance = Instantiate(prefab, position, rotation);
+        GameObject instance = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
         NetworkObject netObj = instance.GetComponent<NetworkObject>();
 
         if (netObj == null)
@@ -220,7 +227,7 @@ public class AvailableCharacterManager : NetworkBehaviour
                 return vanSpawnPoints[characterId].spawnPoint;
         }
 
-        return transform;
+        return null;
     }
 
     #endregion
@@ -267,7 +274,7 @@ public class AvailableCharacterManager : NetworkBehaviour
         if (oldCharacterObj != null && oldCharacterObj.IsSpawned)
         {
             if (oldCharacterObj.TryGetComponent<PlayerCarry>(out var carry) && carry.IsCarrying())
-                carry.Drop();
+                carry.ForceDropServer();
 
             if (oldCharacterObj.OwnerClientId == clientId && clientId != NetworkManager.ServerClientId)
                 oldCharacterObj.RemoveOwnership();
@@ -369,9 +376,9 @@ public class AvailableCharacterManager : NetworkBehaviour
     /// <summary>Server: true se os quatro corpos (0..3) estão spawnados e IsImprisoned.</summary>
     public bool AreAllCharactersImprisoned()
     {
-        for (int characterId = 0; characterId < characterObjects.Length; characterId++)
+        for (int characterId = 0; characterId < 4; characterId++)
         {
-            NetworkObject netObj = characterObjects[characterId];
+            NetworkObject netObj = GetCharacterObject(characterId);
             if (netObj == null || !netObj.IsSpawned)
                 return false;
 
@@ -382,12 +389,61 @@ public class AvailableCharacterManager : NetworkBehaviour
         return true;
     }
 
+    public int GetImprisonedCharactersCount()
+    {
+        int count = 0;
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (IsCharacterImprisoned(charId))
+                count++;
+        }
+        return count;
+    }
+
+    public bool HasAnyFreeCharacter(ulong clientId, int currentCharacterId = -1)
+    {
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (charId == currentCharacterId)
+                continue;
+
+            if (IsCharacterImprisoned(charId))
+                continue;
+
+            if (LobbyNetworkController.Instance != null && 
+                LobbyNetworkController.Instance.IsCharacterOccupiedByOther(charId, clientId))
+                continue;
+
+            return true;
+        }
+        return false;
+    }
+
+    public int GetFirstFreeCharacterId(ulong clientId, int currentCharacterId = -1)
+    {
+        for (int charId = 0; charId < 4; charId++)
+        {
+            if (charId == currentCharacterId)
+                continue;
+
+            if (IsCharacterImprisoned(charId))
+                continue;
+
+            if (LobbyNetworkController.Instance != null && 
+                LobbyNetworkController.Instance.IsCharacterOccupiedByOther(charId, clientId))
+                continue;
+
+            return charId;
+        }
+        return -1;
+    }
+
     public bool IsCharacterImprisoned(int characterId)
     {
         if (characterId < 0 || characterId >= characterObjects.Length)
             return false;
 
-        NetworkObject netObj = characterObjects[characterId];
+        NetworkObject netObj = GetCharacterObject(characterId);
         if (netObj == null || !netObj.IsSpawned)
             return false;
 

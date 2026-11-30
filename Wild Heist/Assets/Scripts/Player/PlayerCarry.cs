@@ -12,10 +12,22 @@ public class PlayerCarry : NetworkBehaviour
     [SerializeField] private Vector3 defaultDropOffset = new Vector3(0f, 0.2f, 1.5f);
 
     private readonly NetworkVariable<ulong> carriedNetworkObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<ulong> coopCarriedObjectId = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public Transform CarryHoldPoint => carryHoldPoint;
     public bool IsCarrying() => carriedNetworkObjectId.Value != 0;
     public ulong CarriedObjectId => carriedNetworkObjectId.Value;
+    public bool IsCoopCarrying() => coopCarriedObjectId.Value != 0;
+
+    public bool IsWaitingForCoopCarry
+    {
+        get
+        {
+            if (coopCarriedObjectId.Value == 0) return false;
+            var carryable = GetCoopCarriedObject();
+            return carryable != null && carryable.IsCoopWaiting;
+        }
+    }
 
     #endregion
     #region Initialization
@@ -41,12 +53,32 @@ public class PlayerCarry : NetworkBehaviour
         }
     }
 
+    public override void OnNetworkDespawn()
+    {
+        if (IsServer)
+        {
+            if (IsCoopCarrying())
+            {
+                var coopCarryable = GetCoopCarriedObject();
+                if (coopCarryable != null)
+                    coopCarryable.OnCoopCarrierRemoved(NetworkObjectId);
+                else
+                    ClearCoopCarryingServer();
+            }
+
+            if (IsCarrying())
+                ForceDropServer();
+        }
+
+        base.OnNetworkDespawn();
+    }
+
     #endregion
     #region Pickup & Drop
 
     public void TryPickup(Carryable carryable)
     {
-        if (carryable == null || IsCarrying())
+        if (carryable == null || IsCarrying() || IsCoopCarrying())
             return;
 
         if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
@@ -55,7 +87,7 @@ public class PlayerCarry : NetworkBehaviour
 
     public void Drop()
     {
-        if (!IsCarrying())
+        if (!IsCarrying() && !IsCoopCarrying())
             return;
 
         if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
@@ -71,12 +103,45 @@ public class PlayerCarry : NetworkBehaviour
         return null;
     }
 
+    public Carryable GetCoopCarriedObject()
+    {
+        if (coopCarriedObjectId.Value != 0 && NetworkManager.Singleton != null &&
+            NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(coopCarriedObjectId.Value, out var netObj))
+            return netObj.GetComponent<Carryable>();
+
+        return null;
+    }
+
     public void ClearCarriedObjectServer()
     {
         if (!IsServer)
             return;
 
         carriedNetworkObjectId.Value = 0;
+    }
+
+    public void SetCarriedObjectServer(ulong networkObjectId)
+    {
+        if (!IsServer)
+            return;
+
+        carriedNetworkObjectId.Value = networkObjectId;
+    }
+
+    public void SetCoopCarryingServer(ulong objectNetworkId)
+    {
+        if (!IsServer)
+            return;
+
+        coopCarriedObjectId.Value = objectNetworkId;
+    }
+
+    public void ClearCoopCarryingServer()
+    {
+        if (!IsServer)
+            return;
+
+        coopCarriedObjectId.Value = 0;
     }
 
     #endregion
@@ -100,28 +165,89 @@ public class PlayerCarry : NetworkBehaviour
         if (targetNetObj.TryGetComponent<DraggableProp>(out _))
             return;
 
-        if (carryable.IsCarried)
+        if (carryable.IsCarried && !carryable.IsCoopWaiting)
             return;
 
-        float distance = Vector3.Distance(transform.position, carryable.transform.position);
-        if (distance > maxPickupDistance + 1.0f)
+        Collider targetCollider = carryable.GetComponent<Collider>();
+        float distance = targetCollider != null ? Vector3.Distance(transform.position, targetCollider.ClosestPoint(transform.position)) : Vector3.Distance(transform.position, carryable.transform.position);
+
+        if (distance > maxPickupDistance + 1.5f)
             return;
+
+        if (carryable.IsCoopWaiting)
+        {
+            if (IsCoopCarrying())
+                return;
+
+            if (carryable.TryJoinCoopCarry(this))
+                Debug.Log($"[{nameof(PlayerCarry)}] Successfully joined cooperative carry for '{carryable.name}'.");
+            else
+                Debug.LogWarning($"[{nameof(PlayerCarry)}] Failed to join cooperative carry for '{carryable.name}'.");
+            
+            return;
+        }
 
         if (carryable.Pickup(this))
+        {
             carriedNetworkObjectId.Value = targetObjectId;
+            return;
+        }
+
+        if (carryable.GetCanBeCooperativelyCarried() && !IsCoopCarrying())
+        {
+            if (carryable.TryStartCoopCarry(this))
+                Debug.Log($"[{nameof(PlayerCarry)}] Started cooperative carry waiting for '{carryable.name}'.");
+            else
+                Debug.LogWarning($"[{nameof(PlayerCarry)}] Cannot start cooperative carry for '{carryable.name}'.");
+            
+            return;
+        }
     }
 
     [ServerRpc]
     private void RequestDropServerRpc(ServerRpcParams rpcParams = default)
     {
         if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+
+        if (IsCoopCarrying())
+        {
+            var coopCarryable = GetCoopCarriedObject();
+            if (coopCarryable != null)
+            {
+                if (coopCarryable.IsCoopWaiting)
+                    coopCarryable.CancelCoopWaiting();
+                else if (coopCarryable.IsCoopCarrying)
+                    coopCarryable.EndCoopCarry("Player dropped");
+            }
+            else
+                ClearCoopCarryingServer();
+            
+            return;
+        }
+
         ForceDropServer();
     }
 
-    /// <summary>Server: solta o item carregado sem RPC do dono (ex.: captura pelo guarda).</summary>
     public void ForceDropServer()
     {
-        if (!IsServer || !IsCarrying())
+        if (!IsServer)
+            return;
+
+        if (IsCoopCarrying())
+        {
+            var coopCarryable = GetCoopCarriedObject();
+            if (coopCarryable != null)
+            {
+                if (coopCarryable.IsCoopWaiting)
+                    coopCarryable.CancelCoopWaiting();
+                else if (coopCarryable.IsCoopCarrying)
+                    coopCarryable.EndCoopCarry("Carrier force-dropped");
+            }
+            else
+                ClearCoopCarryingServer();
+        }
+
+        if (!IsCarrying())
             return;
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carriedNetworkObjectId.Value, out var targetNetObj))

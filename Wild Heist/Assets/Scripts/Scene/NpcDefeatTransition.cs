@@ -43,6 +43,13 @@ public class NpcDefeatTransition : NetworkBehaviour
         else
             Debug.Log($"[{nameof(NpcDefeatTransition)}] Defeat triggered by '{name}'.");
 
+        if (PhaseObjectiveManager.Instance != null)
+        {
+            hasTriggered = true;
+            PhaseObjectiveManager.Instance.TriggerDefeatServer(reason);
+            return;
+        }
+
         TriggerSceneLoad();
     }
 

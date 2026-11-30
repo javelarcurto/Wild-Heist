@@ -6,7 +6,7 @@ public class LootSpawnPoint : MonoBehaviour
     #region Settings & References
 
     [Header("Loot Settings")]
-    [SerializeField] private LootTableData lootTable;
+    [SerializeField] private LootRegistry lootTable;
     [SerializeField, Range(0f, 1f)] private float spawnProbability = 1.0f;
     [SerializeField] private bool spawnOnStart = true;
 
@@ -31,7 +31,7 @@ public class LootSpawnPoint : MonoBehaviour
     #endregion
     #region Server Spawning
 
-    public TreasureItem SpawnLootServer()
+    public LootObject SpawnLootServer()
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || hasSpawned)
             return null;
@@ -41,7 +41,7 @@ public class LootSpawnPoint : MonoBehaviour
         if (Random.value > spawnProbability)
             return null;
 
-        TreasureItemData dataToSpawn = null;
+        LootData dataToSpawn = null;
         if (lootTable != null)
             dataToSpawn = lootTable.GetRandomItem();
 
@@ -53,7 +53,7 @@ public class LootSpawnPoint : MonoBehaviour
         if (spawnedInstance.TryGetComponent<NetworkObject>(out var netObj))
             netObj.Spawn(true);
 
-        if (spawnedInstance.TryGetComponent<TreasureItem>(out var treasureItem))
+        if (spawnedInstance.TryGetComponent<LootObject>(out var treasureItem))
         {
             treasureItem.InitializeServer(dataToSpawn);
             return treasureItem;

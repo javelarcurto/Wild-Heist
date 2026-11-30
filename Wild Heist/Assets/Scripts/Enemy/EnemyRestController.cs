@@ -38,13 +38,6 @@ public class EnemyRestController : NetworkBehaviour
     private bool HasRestConfiguration =>
         restPatrolPath != null && dialogueWhileResting != null;
 
-    private bool HasAuthoringRestFields =>
-        startsResting
-        || restPatrolPath != null
-        || dialogueWhileResting != null
-        || dialogueWhileAwake != null
-        || !string.IsNullOrEmpty(wakeAnimationTrigger);
-
     private void Awake()
     {
         enemy = GetComponent<Enemy>();
@@ -55,15 +48,6 @@ public class EnemyRestController : NetworkBehaviour
 
         if (awakePatrolPath == null && patrol != null)
             awakePatrolPath = patrol.Path;
-
-        if (HasRestConfiguration)
-            return;
-
-        if (HasAuthoringRestFields)
-        {
-            Debug.LogError(
-                $"[{nameof(EnemyRestController)}] '{name}' has incomplete rest setup. Assign both {nameof(restPatrolPath)} and {nameof(dialogueWhileResting)} to enable rest; until then this guard uses default patrol and dialogue.");
-        }
     }
 
     public override void OnNetworkSpawn()

@@ -70,13 +70,8 @@ public class FallDamage : NetworkBehaviour
     [ServerRpc]
     private void ApplyFallDamageServerRpc()
     {
-            if (playerController != null)
-            {
-                playerController.SetImprisonedServer(true);
-            }
-
-            FallTriggerClientRpc(true);
-            StartCoroutine(RecoverFall());
+        FallTriggerClientRpc(true);
+        StartCoroutine(RecoverFall());
     }
 
     [ClientRpc]
@@ -95,12 +90,6 @@ public class FallDamage : NetworkBehaviour
     private System.Collections.IEnumerator RecoverFall()
     {
         yield return new WaitForSeconds(upDelay);
-
-        if (playerController != null && IsServer)
-        {
-            playerController.SetImprisonedServer(false);
-        }
-
         FallTriggerClientRpc(false);
     }
 }

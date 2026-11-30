@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -6,25 +8,32 @@ using UnityEditor;
 
 namespace WildHeist.UI
 {
-    /// <summary>
-    /// Owns the non-networked main-menu views: settings and quit, while delegating
-    /// match creation/joining to MultiplayerUIController.
-    /// Button clicks are configured via Unity Inspector events.
-    /// </summary>
     public sealed class MainMenuUIController : MonoBehaviour
     {
+        public static bool ShowConnectionLostPopupOnLoad { get; set; }
+
         [Header("Panels")]
         [SerializeField] private GameObject mainMenuPanel;
         [SerializeField] private GameObject matchPanel;
         [SerializeField] private GameObject joinMatchPanel;
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject connectionLostPanel;
 
         [Header("References")]
         [SerializeField] private MultiplayerUIController multiplayerUIController;
+        [SerializeField] private Button connectionLostOkButton;
 
         private void Start()
         {
             ShowMainMenu();
+
+            if (ShowConnectionLostPopupOnLoad)
+            {
+                ShowConnectionLostPopupOnLoad = false;
+                ShowConnectionLostPanel();
+            }
+            else
+                HideConnectionLostPanel();
         }
 
         public void ShowMainMenu()
@@ -55,6 +64,30 @@ namespace WildHeist.UI
 
             SetActive(settingsPanel, true);
         }
+
+        public void ShowConnectionLostPanel()
+        {
+            if (connectionLostPanel != null)
+            {
+                connectionLostPanel.SetActive(true);
+
+                Button okBtn = connectionLostOkButton != null ? connectionLostOkButton : connectionLostPanel.GetComponentInChildren<Button>();
+                if (okBtn != null)
+                {
+                    if (EventSystem.current != null)
+                        EventSystem.current.SetSelectedGameObject(okBtn.gameObject);
+                    okBtn.Select();
+                }
+            }
+        }
+
+        public void HideConnectionLostPanel()
+        {
+            if (connectionLostPanel != null)
+                connectionLostPanel.SetActive(false);
+        }
+
+        public void OnConnectionLostOkClicked() => HideConnectionLostPanel();
 
         public void QuitApplication()
         {

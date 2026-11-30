@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b2de53bd4244d999fd1529affa04239, type: 3}
+  m_Name: Disguise_SecurityChief
+  m_EditorClassIdentifier: Assembly-CSharp::DisguiseDefinition
+  itemId: 2
+  itemName: Security Chief
+  icon: {fileID: 21300000, guid: 6135fa03d3800bd44a263a4083758d47, type: 3}
+  worldPrefab: {fileID: 9190744553683913316, guid: 4cb2bdb9ca07a8c4b82e3aac9f098b90, type: 3}
+  handVisualPrefab: {fileID: 9190744553683913316, guid: ca33e468088f5c743819528ff615464a, type: 3}
+  handPositionOffset: {x: 0, y: 0, z: 0}
+  handRotationOffset: {x: 0, y: 0, z: 0}
+  handLocalScale: {x: 1, y: 1, z: 1}
+  disguiseId: 2
+  disguiseName: Security Chief
+  description: 
+  worldPickupPrefab: {fileID: 0}

@@ -17,6 +17,7 @@ public class PlayerInventory : NetworkBehaviour
 
     public event Action<int, int> OnSlotChanged;
     public event Action<int> OnSelectedSlotChanged;
+    public event Action<float> OnInventoryWeightChanged;
 
     private PlayerCarry playerCarry;
     private PlayerController playerController;
@@ -43,6 +44,7 @@ public class PlayerInventory : NetworkBehaviour
         OnSlotChanged?.Invoke(0, slot0.Value);
         OnSlotChanged?.Invoke(1, slot1.Value);
         OnSlotChanged?.Invoke(2, slot2.Value);
+        OnInventoryWeightChanged?.Invoke(GetTotalInventoryWeight());
     }
 
     public override void OnNetworkDespawn()
@@ -55,9 +57,24 @@ public class PlayerInventory : NetworkBehaviour
         base.OnNetworkDespawn();
     }
 
-    private void HandleSlot0Changed(int prev, int current) => OnSlotChanged?.Invoke(0, current);
-    private void HandleSlot1Changed(int prev, int current) => OnSlotChanged?.Invoke(1, current);
-    private void HandleSlot2Changed(int prev, int current) => OnSlotChanged?.Invoke(2, current);
+    private void HandleSlot0Changed(int prev, int current)
+    {
+        OnSlotChanged?.Invoke(0, current);
+        OnInventoryWeightChanged?.Invoke(GetTotalInventoryWeight());
+    }
+
+    private void HandleSlot1Changed(int prev, int current)
+    {
+        OnSlotChanged?.Invoke(1, current);
+        OnInventoryWeightChanged?.Invoke(GetTotalInventoryWeight());
+    }
+
+    private void HandleSlot2Changed(int prev, int current)
+    {
+        OnSlotChanged?.Invoke(2, current);
+        OnInventoryWeightChanged?.Invoke(GetTotalInventoryWeight());
+    }
+
     private void HandleSelectedSlotChanged(int prev, int current) => OnSelectedSlotChanged?.Invoke(current);
 
     #endregion
@@ -99,6 +116,26 @@ public class PlayerInventory : NetworkBehaviour
         if (slot1.Value == 0) return 1;
         if (slot2.Value == 0) return 2;
         return -1;
+    }
+
+    public float GetSlotItemWeight(int slotIndex)
+    {
+        int itemId = GetSlotItemId(slotIndex);
+        if (itemId <= 0)
+            return 0f;
+
+        ItemData def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(itemId) : null;
+        return def != null ? def.Weight : 0f;
+    }
+
+    public float GetTotalInventoryWeight()
+    {
+        float total = 0f;
+        for (int i = 0; i < SlotCount; i++)
+        {
+            total += GetSlotItemWeight(i);
+        }
+        return total;
     }
 
     #endregion
@@ -146,6 +183,28 @@ public class PlayerInventory : NetworkBehaviour
             case 1: slot1.Value = itemId; break;
             case 2: slot2.Value = itemId; break;
         }
+    }
+
+    /// <summary>Server: clears a slot (e.g. disguise leaving inventory when worn).</summary>
+    public void ClearSlotServer(int slotIndex)
+    {
+        if (!IsServer)
+            return;
+
+        SetSlotItemIdServer(slotIndex, 0);
+    }
+
+    /// <summary>Server: stores an item id into a specific inventory slot.</summary>
+    public bool TryStoreItemServer(int slotIndex, int itemId)
+    {
+        if (!IsServer || itemId <= 0 || slotIndex < 0 || slotIndex >= SlotCount)
+            return false;
+
+        if (!IsSlotEmpty(slotIndex))
+            return false;
+
+        SetSlotItemIdServer(slotIndex, itemId);
+        return true;
     }
 
     [ServerRpc]
@@ -222,7 +281,7 @@ public class PlayerInventory : NetworkBehaviour
         int itemIdToDrop = GetSlotItemId(slotIndex);
         if (itemIdToDrop <= 0) return;
 
-        ItemDefinition def = ItemDatabase.Instance != null ? ItemDatabase.Instance.GetItem(itemIdToDrop) : null;
+        ItemData def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(itemIdToDrop) : null;
         if (def == null || def.WorldPrefab == null) return;
 
         Vector3 dropPos = CalculateSafeDropPosition();

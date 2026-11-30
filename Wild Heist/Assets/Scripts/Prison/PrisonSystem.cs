@@ -173,6 +173,16 @@ public class PrisonSystem : NetworkBehaviour
 
     private void TryTriggerDefeatIfAllImprisoned()
     {
+        if (PhaseObjectiveManager.Instance != null)
+        {
+            if (PhaseObjectiveManager.Instance.AreAllActivePlayersImprisonedServer())
+            {
+                PhaseObjectiveManager.Instance.TriggerDefeatServer("Toda a equipe foi capturada pelos guardas!");
+                return;
+            }
+            return;
+        }
+
         if (AvailableCharacterManager.Instance == null)
         {
             Debug.LogError($"[{nameof(PrisonSystem)}] Cannot check all-characters defeat: no {nameof(AvailableCharacterManager)} in the scene.");

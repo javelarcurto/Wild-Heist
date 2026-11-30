@@ -473,6 +473,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   attackPrefab: {fileID: 4335483592956277360, guid: 6ad31cd1b03549d458aa2170da17edef, type: 3}
   attackSpawn: {fileID: 2685727551594591529}
+  attackDuration: 0.2
+  attackRecharge: 5
 --- !u!114 &8956868052466649003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -608,6 +610,7 @@ MonoBehaviour:
   hidePlayer: 0
   cameraTarget: {fileID: 4583925388773094310}
   weightCarried: 5
+  carryCapacity: 5
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -664,7 +667,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   ShowTopMostFoldoutHeaderGroup: 1
   carryHoldPoint: {fileID: 0}
-  maxPickupDistance: 3.5
+  maxPickupDistance: 2.5
   defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
   defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
 --- !u!114 &9100627213654563925
@@ -698,11 +701,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
   ShowTopMostFoldoutHeaderGroup: 1
-  interactionDistance: 5
+  interactionDistance: 3
   detectionRadius: 0.35
   interactLayer:
     serializedVersion: 2
-    m_Bits: 26880
+    m_Bits: 26624
 --- !u!114 &1140000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -829,8 +832,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9190744553683913317}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.87, z: 0}
+  m_LocalRotation: {x: 0.000000029802326, y: 0.6231948, z: 0.00000005960465, w: 0.7820667}
+  m_LocalPosition: {x: 3, y: 1, z: -1.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -207,7 +207,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 0
+  GlobalObjectIdHash: 1220871586
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -354,6 +354,10 @@ MonoBehaviour:
   obstacleMask:
     serializedVersion: 2
     m_Bits: 128
+  maxFloorSeparation: 2
+  floorMask:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &2601647570677881592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -392,10 +396,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NpcDialogue
   ShowTopMostFoldoutHeaderGroup: 1
   promptMessage: Talk
-  info: {fileID: 11400000, guid: f5eb579ea28ee014d8b4d187ac5e998a, type: 2}
+  info: {fileID: 11400000, guid: 8d50426079e72e7489dcb940e8537eb4, type: 2}
+  clientDialogueSyncPool: []
+  gates: []
+  events: []
   turnSpeed: 360
   maxTalkDistance: 5
   maxTalkDuration: 60
+  patienceTimeMultiplier:
+  - 1
+  - 0.8
+  - 0.6
+  - 0.45
+  pissedDuration: 12
+  onPatienceBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &8100000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -424,7 +440,7 @@ MonoBehaviour:
   animator: {fileID: 3567256285251798295}
   speedParameter: Speed
   runParameter: Run
-  runSpeedThreshold: 4
+  attackParameter: Attack
 --- !u!114 &8100000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -441,7 +457,32 @@ MonoBehaviour:
   NetworkAnimatorExpanded: 0
   AuthorityMode: 0
   m_Animator: {fileID: 3567256285251798295}
-  TransitionStateInfoList: []
+  TransitionStateInfoList:
+  - IsCrossFadeExit: 0
+    Layer: 0
+    OriginatingState: 1430129955
+    DestinationState: -1788933338
+    TransitionDuration: 0.25
+    TriggerNameHash: 1080829965
+    TransitionIndex: 0
+  - IsCrossFadeExit: 0
+    Layer: 0
+    OriginatingState: -232126360
+    DestinationState: -1788933338
+    TransitionDuration: 0.25
+    TriggerNameHash: 1080829965
+    TransitionIndex: 1
+  AnimatorParameterEntries:
+    ParameterEntries:
+    - name: Run
+      NameHash: 1748754976
+      Synchronize: 1
+      ParameterType: 4
+    - name: Attack
+      NameHash: 1080829965
+      Synchronize: 1
+      ParameterType: 9
+  AnimatorParametersExpanded: 0
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
@@ -591,7 +632,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d24cf6be4be57794ab8ebfeab139563b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoiseMeterUI
-  hearing: {fileID: 1715083538222695028}
+  hearing: {fileID: 0}
   enemy: {fileID: 3259458209142596785}
   meterCanvas: {fileID: 87560301280501482}
   fillImage: {fileID: 8405250602600909418}
@@ -640,6 +681,18 @@ PrefabInstance:
     - target: {fileID: -9125116888694575931, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
       propertyPath: m_Layer
       value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 191a711b59444194a9dff67b084fbd8a, type: 3}
       propertyPath: m_LocalPosition.x

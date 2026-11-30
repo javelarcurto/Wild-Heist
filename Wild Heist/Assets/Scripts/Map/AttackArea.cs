@@ -65,7 +65,7 @@ public class AttackArea : MonoBehaviour
         if(other.gameObject.layer == LayerMask.NameToLayer("Interactables"))
         {
             carry = other.GetComponentInParent<Carryable>();
-            if(carry != null && carry.pickupWeightRequirement <= 3)
+            if(carry != null && carry.GetWeight() <= 3f)
             {
                 Destroy(other.gameObject);
                 carry =null;

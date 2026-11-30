@@ -35,7 +35,7 @@ public class VanDeliveryZone : NetworkBehaviour
         if (incomingObject == null)
             return;
 
-        TreasureItem treasureItem = incomingObject.GetComponentInParent<TreasureItem>() ?? incomingObject.GetComponent<TreasureItem>();
+        LootObject treasureItem = incomingObject.GetComponentInParent<LootObject>() ?? incomingObject.GetComponent<LootObject>();
         if (treasureItem == null)
             return;
 
@@ -60,6 +60,9 @@ public class VanDeliveryZone : NetworkBehaviour
         string itemName = (treasureItem.ItemData != null) ? treasureItem.ItemData.ItemName : "Item";
         if (LootValueManager.Instance != null)
             LootValueManager.Instance.AddLootValueServer(deliveredValue, itemName);
+
+        if (PhaseObjectiveManager.Instance != null)
+            PhaseObjectiveManager.Instance.OnTreasureDeliveredServer(treasureItem);
 
         onDeliverySuccess?.Invoke(deliveredValue);
     }

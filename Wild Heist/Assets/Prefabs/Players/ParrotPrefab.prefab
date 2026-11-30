@@ -301,6 +301,8 @@ GameObject:
   - component: {fileID: 2715080670627036217}
   - component: {fileID: -7681030178132380800}
   - component: {fileID: 7388070297626971885}
+  - component: {fileID: 2959399975244112909}
+  - component: {fileID: 7850607374053719341}
   m_Layer: 10
   m_Name: ParrotPrefab
   m_TagString: Player
@@ -538,6 +540,7 @@ MonoBehaviour:
   hidePlayer: 1
   cameraTarget: {fileID: 4583925388773094310}
   weightCarried: 0
+  carryCapacity: 0
   characterId: -1
 --- !u!114 &1140000000000000004
 MonoBehaviour:
@@ -594,7 +597,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
   ShowTopMostFoldoutHeaderGroup: 1
   carryHoldPoint: {fileID: 0}
-  maxPickupDistance: 3.5
+  maxPickupDistance: 2.5
   defaultHoldLocalPosition: {x: 0, y: 0.7, z: 1.2}
   defaultDropOffset: {x: 0, y: 0.2, z: 1.2}
 --- !u!114 &5941600726707887867
@@ -628,11 +631,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteraction
   ShowTopMostFoldoutHeaderGroup: 1
-  interactionDistance: 5
+  interactionDistance: 3
   detectionRadius: 0.35
   interactLayer:
     serializedVersion: 2
-    m_Bits: 10496
+    m_Bits: 10240
 --- !u!114 &1140000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -645,13 +648,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6a7b8c9d0e10c1d2e3f405162738456, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionUI
-  crosshairDot: {fileID: 0}
-  promptText: {fileID: 0}
+  cursorContainer: {fileID: 0}
+  reticleRing: {fileID: 0}
+  reticleDot: {fileID: 0}
+  pawClaws: {fileID: 0}
   holdProgressUI: {fileID: 0}
-  normalColor: {r: 1, g: 1, b: 1, a: 0.5}
-  interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
-  normalSize: 6
-  interactableSize: 10
+  promptText: {fileID: 0}
+  cursorBaseSize: 80
+  throwAimSizeMultiplier: 1.35
+  cursorColor: {r: 1, g: 1, b: 1, a: 1}
+  pawPopDuration: 0.18
+  pawRetractDuration: 0.12
 --- !u!114 &583829271143054812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -701,6 +708,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 313dccb736288fe4cbe8c33676b9dd02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInfiltrator
+  ShowTopMostFoldoutHeaderGroup: 1
+  includeNoneInCycle: 1
 --- !u!114 &-7681030178132380800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -731,6 +740,33 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   safeHeight: 3
   upDelay: 2
+--- !u!114 &2959399975244112909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 577f574e861b4640aa68d3dcd33ef4d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &7850607374053719341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b6843730f42e4c4e82d58f7f8214b14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDisguise
+  ShowTopMostFoldoutHeaderGroup: 1
+  holdDuration: 2
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
@@ -756,7 +792,7 @@ Transform:
   m_GameObject: {fileID: 9190744553683913317}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.87, z: 0}
+  m_LocalPosition: {x: 0.5, y: 0.5, z: -1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -102,6 +102,9 @@ public class NoiseHearing : NetworkBehaviour
         if (enemy != null && enemy.IsDisabled)
             return;
 
+        if (noiseEvent.Source != null && noiseEvent.Source.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise)
+            return;
+
         Vector3 delta = noiseEvent.Position - transform.position;
         delta.y = 0f;
         float multiplier = GetDistanceMultiplier(delta.magnitude);
