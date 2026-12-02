@@ -31,11 +31,6 @@ public class TalkStateHandler : IEnemyStateHandler
 
     public void Tick(Enemy enemy)
     {
-        if (enemy.Detection != null
-            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out Vector3 playerPosition)
-            && EnemyReaction.TryReactToSight(enemy, detectedId, playerPosition))
-            return;
-
         NpcDialogue dialogue = enemy.Dialogue;
         elapsed += Time.deltaTime;
 
@@ -47,6 +42,13 @@ public class TalkStateHandler : IEnemyStateHandler
 
         Vector3 toTalker = talker.position - enemy.transform.position;
         toTalker.y = 0f;
+
+        enemy.Detection?.SetDialogueReach(toTalker.magnitude);
+
+        if (enemy.Detection != null
+            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out _, PlayerDetectionFilter.Standard, talkerClientId)
+            && EnemyReaction.TryBeginSpotting(enemy, detectedId, PlayerDetectionFilter.Standard))
+            return;
 
         if (toTalker.sqrMagnitude > dialogue.MaxTalkDistance * dialogue.MaxTalkDistance || elapsed >= dialogue.MaxTalkDuration)
         {
@@ -73,6 +75,7 @@ public class TalkStateHandler : IEnemyStateHandler
 
         restoreAgentRotation = false;
         enemy.Dialogue?.ServerClearTalker();
+        enemy.Detection?.ReleaseRadiusRestore();
     }
 
     private bool TryGetTalkerTransform(out Transform talker)

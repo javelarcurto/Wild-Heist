@@ -45,6 +45,7 @@ public class InvestigateBehavior : MonoBehaviour
 
     public float InvestigateSpeed => investigateSpeed;
     public bool IsActive => phase != InvestigatePhase.Idle;
+    public Vector3 SourcePosition => sourcePosition;
 
     private void Awake()
     {

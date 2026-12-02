@@ -21,6 +21,7 @@ public sealed class ConeDetectionShape : IDetectionShape
             context.PlayerRoot,
             context.Origin,
             context.PlayerPosition,
-            context.ObstacleMask);
+            context.ObstacleMask,
+            context.SeeThroughMask);
     }
 }

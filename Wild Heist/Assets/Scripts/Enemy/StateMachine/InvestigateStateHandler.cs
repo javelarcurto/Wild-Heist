@@ -33,8 +33,8 @@ public class InvestigateStateHandler : IEnemyStateHandler
         {
             enemy.Detection.RefreshInvestigateSpotters(enemy, spottedClientIds);
 
-            if (enemy.Detection.TryDetectPlayer(out ulong clientId, out Vector3 playerPosition, PlayerDetectionFilter.Alerted)
-                && EnemyReaction.TryReactToSight(enemy, clientId, playerPosition))
+            if (enemy.Detection.TryDetectPlayer(out ulong clientId, out _, PlayerDetectionFilter.Alerted)
+                && EnemyReaction.TryBeginSpotting(enemy, clientId, PlayerDetectionFilter.Alerted))
                 return;
         }
 

@@ -213,6 +213,9 @@ GameObject:
   - component: {fileID: 3816988062660521879}
   - component: {fileID: 8200000000000000001}
   - component: {fileID: 8200000000000000002}
+  - component: {fileID: 2775931832564736514}
+  - component: {fileID: 6846788241056936094}
+  - component: {fileID: 8944519900686059296}
   m_Layer: 11
   m_Name: AlarmNPC
   m_TagString: Untagged
@@ -329,7 +332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2425923237
+  GlobalObjectIdHash: 2637717635
   InScenePlacedSourceGlobalObjectIdHash: 3247759231
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -451,7 +454,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4a5b6c7d8e9f0a1b2c3d4e5f6071829, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlarmBehavior
-  cameraActivationDelay: 2
+  ShowTopMostFoldoutHeaderGroup: 1
   approachSpeed: 4.5
   arriveDistance: 1.5
 --- !u!114 &1971444723475521341
@@ -466,16 +469,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2c3d4e5f6789012345678abcdef0123, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetection
+  ShowTopMostFoldoutHeaderGroup: 1
   detectionShape: 0
   detectionRadius: 6
   viewAngleDegrees: 75
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 136
+  seeThroughMask:
+    serializedVersion: 2
+    m_Bits: 65536
   maxFloorSeparation: 2
   floorMask:
     serializedVersion: 2
     m_Bits: 8
+  minimumDialogueRadius: 1
+  dialogueReachMargin: 0.5
+  radiusRestoreSeconds: 1.5
 --- !u!114 &8483009063893715352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -492,6 +502,7 @@ MonoBehaviour:
   defaultViewColor: {r: 1, g: 0.4, b: 0.1, a: 0.28}
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
   suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
+  confirmViewColor: {r: 1, g: 0.55, b: 0.05, a: 0.5}
   disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
   groundMask:
     serializedVersion: 2
@@ -500,6 +511,11 @@ MonoBehaviour:
   raycastOriginLift: 0.25
   rayCount: 48
   raycastBufferSize: 16
+  groundStepLength: 2
+  maxSlopeDegrees: 50
+  maxDropHeight: 1
+  updateIntervalSeconds: 0.05
+  maxUpdateDistance: 35
 --- !u!114 &2042410798532562896
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -598,6 +614,139 @@ MonoBehaviour:
   speedParameter: Speed
   runParameter: Run
   attackParameter: Attack
+--- !u!82 &2775931832564736514
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156438773512479372}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &6846788241056936094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156438773512479372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b1cee15397de643a9e98ccdd96dcb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SightConfirmBehavior
+  ShowTopMostFoldoutHeaderGroup: 1
+  confirmDuration: 2
+  turnSpeed: 180
+  spottingStartedClip: {fileID: 0}
+  playerConfirmedClip: {fileID: 0}
+--- !u!114 &8944519900686059296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156438773512479372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f60718293a4b5c6d7e8f901a2b3c4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardReportBehavior
+  reportSpeed: 4.5
+  repathInterval: 0.5
+  talkDistance: 1.5
+  talkDuration: 2
+  reportTimeout: 20
+  reportCooldown: 5
+  talkAnimationTrigger: 
 --- !u!1 &4236859966185612535
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,15 +1,15 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class CircleDetectionViewShape : IDetectionViewShape
 {
     public bool CloseLoop => true;
 
-    public void BuildPerimeter(in DetectionViewContext context, List<Vector3> perimeter)
+    public void BuildSurface(in DetectionViewContext context, DetectionViewSurface surface)
     {
-        perimeter.Clear();
-
         int rayCount = Mathf.Max(3, context.RayCount);
+        int ringCount = GroundFollowingRay.ResolveRingCount(context.DetectionRadius, context.Ground.StepLength);
+        surface.Reset(context.Origin, rayCount, ringCount, CloseLoop);
+
         Vector3 start = context.ForwardFlat.sqrMagnitude >= 0.0001f
             ? context.ForwardFlat
             : Vector3.forward;
@@ -18,9 +18,7 @@ public sealed class CircleDetectionViewShape : IDetectionViewShape
         {
             float angle = (i / (float)rayCount) * 360f;
             Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * start;
-            Vector3 point = context.RayOrigin + direction * context.DetectionRadius;
-            point.y = context.MeshHeight;
-            perimeter.Add(point);
+            GroundFollowingRay.March(in context, direction, false, surface, i);
         }
     }
 }

@@ -15,26 +15,44 @@ public enum PlayerDetectionFilter
 }
 
 [AddComponentMenu("Wild Heist/NPC/Senses/Player Detection")]
-public class PlayerDetection : MonoBehaviour
+public class PlayerDetection : NetworkBehaviour
 {
+    public const ulong NoExcludedClient = ulong.MaxValue;
+
     [Header("Detection")]
     [SerializeField] private DetectionShapeType detectionShape = DetectionShapeType.Cone;
     [SerializeField] private float detectionRadius = 8f;
     [SerializeField] [Range(1f, 360f)] private float viewAngleDegrees = 90f;
     [SerializeField] private LayerMask obstacleMask = ~0;
+    [Tooltip("Layers listed here never block sight, even when they are also in Obstacle Mask (glass, display windows).")]
+    [SerializeField] private LayerMask seeThroughMask;
     [SerializeField] [Min(0.1f)] private float maxFloorSeparation = 2f;
     [SerializeField] private LayerMask floorMask;
 
+    [Header("Dialogue Reach")]
+    [SerializeField, Min(0.1f)] private float minimumDialogueRadius = 1f;
+    [SerializeField, Min(0f)] private float dialogueReachMargin = 0.5f;
+    [SerializeField, Min(0.05f)] private float radiusRestoreSeconds = 1.5f;
+
+    private readonly NetworkVariable<float> radiusMultiplier = new(
+        1f,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private bool isRestoringRadius;
+    private bool loggedMissingFloorMask;
+    private bool loggedMissingFloorProbe;
+
     public DetectionShapeType DetectionShape => detectionShape;
-    public float DetectionRadius => detectionRadius;
+    public float BaseDetectionRadius => detectionRadius;
+    public float DetectionRadius => detectionRadius * radiusMultiplier.Value;
     public float ViewAngleDegrees => viewAngleDegrees;
     public LayerMask ObstacleMask => obstacleMask;
+    public LayerMask SeeThroughMask => seeThroughMask;
 
     private readonly ConeDetectionShape coneShape = new ConeDetectionShape();
     private readonly CircleDetectionShape circleShape = new CircleDetectionShape();
     private readonly HashSet<ulong> visibleThisTick = new();
-    private bool loggedMissingFloorMask;
-    private bool loggedMissingFloorProbe;
 
     public bool TryValidateConfiguration(out string errorMessage)
     {
@@ -72,6 +90,42 @@ public class PlayerDetection : MonoBehaviour
         return Mathf.Abs(sensorFloorY - playerFloorY) <= maxFloorSeparation;
     }
 
+    /// <summary>Server: aproxima o raio do cone ao jogador que conversa; o alcance mínimo impede cone zero.</summary>
+    public void SetDialogueReach(float distanceToTalker)
+    {
+        if (!IsServer)
+            return;
+
+        isRestoringRadius = false;
+        float targetRadius = Mathf.Clamp(distanceToTalker + dialogueReachMargin, minimumDialogueRadius, detectionRadius);
+        radiusMultiplier.Value = targetRadius / detectionRadius;
+    }
+
+    /// <summary>Server: congela a restauração do raio (usado enquanto um Spotting herda o cone reduzido).</summary>
+    public void HoldRadiusRestore()
+    {
+        if (IsServer)
+            isRestoringRadius = false;
+    }
+
+    /// <summary>Server: volta o raio ao valor do Inspector em <c>radiusRestoreSeconds</c>.</summary>
+    public void ReleaseRadiusRestore()
+    {
+        if (IsServer && radiusMultiplier.Value < 1f)
+            isRestoringRadius = true;
+    }
+
+    private void Update()
+    {
+        if (!IsServer || !isRestoringRadius)
+            return;
+
+        float next = Mathf.MoveTowards(radiusMultiplier.Value, 1f, Time.deltaTime / radiusRestoreSeconds);
+        radiusMultiplier.Value = next;
+        if (next >= 1f)
+            isRestoringRadius = false;
+    }
+
     private LayerMask ResolveFloorMask()
     {
         if (floorMask.value != 0)
@@ -90,7 +144,11 @@ public class PlayerDetection : MonoBehaviour
         return 0;
     }
 
-    public bool TryDetectPlayer(out ulong clientId, out Vector3 position, PlayerDetectionFilter filter = PlayerDetectionFilter.Standard)
+    public bool TryDetectPlayer(
+        out ulong clientId,
+        out Vector3 position,
+        PlayerDetectionFilter filter = PlayerDetectionFilter.Standard,
+        ulong excludedClientId = NoExcludedClient)
     {
         clientId = 0;
         position = Vector3.zero;
@@ -100,16 +158,13 @@ public class PlayerDetection : MonoBehaviour
 
         foreach (ulong connectedClientId in NetworkManager.Singleton.ConnectedClientsIds)
         {
-            if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
+            if (connectedClientId == excludedClientId)
                 continue;
 
-            bool isDisguisedInfiltrator = player.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise;
-            if (isDisguisedInfiltrator)
-            {
-                if (!DetectionRules.ShouldReact(player.gameObject))
-                    continue;
-            }
-            else if (filter == PlayerDetectionFilter.Standard && !DetectionRules.ShouldReact(player.gameObject))
+            if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, DetectionRadius, out NetworkObject player))
+                continue;
+
+            if (!PassesReactionFilter(player, filter))
                 continue;
 
             clientId = connectedClientId;
@@ -120,6 +175,24 @@ public class PlayerDetection : MonoBehaviour
         return false;
     }
 
+    /// <summary>Server: o cliente está dentro do cone de raio <paramref name="radius"/> e passa pelo filtro de reação?</summary>
+    public bool TryFindVisibleClient(ulong clientId, float radius, PlayerDetectionFilter filter, out Vector3 position)
+    {
+        position = Vector3.zero;
+
+        if (NetworkManager.Singleton == null || !TryGetForwardFlat(out Vector3 forwardFlat))
+            return false;
+
+        if (!TryGetVisiblePlayer(clientId, forwardFlat, radius, out NetworkObject player))
+            return false;
+
+        if (!PassesReactionFilter(player, filter))
+            return false;
+
+        position = player.transform.position;
+        return true;
+    }
+
     public void RefreshInvestigateSpotters(Enemy enemy, HashSet<ulong> trackedClientIds)
     {
         visibleThisTick.Clear();
@@ -128,7 +201,7 @@ public class PlayerDetection : MonoBehaviour
         {
             foreach (ulong connectedClientId in NetworkManager.Singleton.ConnectedClientsIds)
             {
-                if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, out NetworkObject player))
+                if (!TryGetVisiblePlayer(connectedClientId, forwardFlat, DetectionRadius, out NetworkObject player))
                     continue;
 
                 if (player.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise && !DetectionRules.ShouldReact(player.gameObject))
@@ -156,6 +229,18 @@ public class PlayerDetection : MonoBehaviour
             SetInvestigateSpotter(enemy, trackedClientId, false);
 
         trackedClientIds.Clear();
+    }
+
+    private static bool PassesReactionFilter(NetworkObject player, PlayerDetectionFilter filter)
+    {
+        bool isDisguisedInfiltrator = player.TryGetComponent(out PlayerInfiltrator infiltrator) && infiltrator.HasActiveDisguise;
+        if (isDisguisedInfiltrator)
+            return DetectionRules.ShouldReact(player.gameObject);
+
+        if (filter == PlayerDetectionFilter.Standard)
+            return DetectionRules.ShouldReact(player.gameObject);
+
+        return true;
     }
 
     private static void SetInvestigateSpotter(Enemy enemy, ulong clientId, bool spotting)
@@ -186,7 +271,7 @@ public class PlayerDetection : MonoBehaviour
         return true;
     }
 
-    private bool TryGetVisiblePlayer(ulong clientId, Vector3 forwardFlat, out NetworkObject player)
+    private bool TryGetVisiblePlayer(ulong clientId, Vector3 forwardFlat, float radius, out NetworkObject player)
     {
         player = null;
 
@@ -212,9 +297,10 @@ public class PlayerDetection : MonoBehaviour
             transform.position,
             forwardFlat,
             playerTransform.position,
-            detectionRadius,
+            radius,
             viewAngleDegrees,
-            obstacleMask);
+            obstacleMask,
+            seeThroughMask);
 
         if (!ResolveShape(detectionShape).IsPlayerDetected(in context))
             return false;
@@ -233,7 +319,7 @@ public class PlayerDetection : MonoBehaviour
     {
         Vector3 origin = transform.position;
         Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.35f);
-        DrawWireCircle(origin, detectionRadius);
+        DrawWireCircle(origin, DetectionRadius);
 
         if (detectionShape == DetectionShapeType.Circle)
             return;
@@ -250,9 +336,9 @@ public class PlayerDetection : MonoBehaviour
         Vector3 rightDir = right * forward;
 
         Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.9f);
-        Gizmos.DrawLine(origin, origin + leftDir * detectionRadius);
-        Gizmos.DrawLine(origin, origin + rightDir * detectionRadius);
-        Gizmos.DrawLine(origin + leftDir * detectionRadius, origin + rightDir * detectionRadius);
+        Gizmos.DrawLine(origin, origin + leftDir * DetectionRadius);
+        Gizmos.DrawLine(origin, origin + rightDir * DetectionRadius);
+        Gizmos.DrawLine(origin + leftDir * DetectionRadius, origin + rightDir * DetectionRadius);
     }
 
     private static void DrawWireCircle(Vector3 center, float radius, int segments = 32)

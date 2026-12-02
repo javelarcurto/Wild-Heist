@@ -7,7 +7,8 @@ public static class HorizontalLineOfSight
         Transform playerRoot,
         Vector3 origin,
         Vector3 playerPosition,
-        LayerMask obstacleMask)
+        LayerMask obstacleMask,
+        LayerMask seeThroughMask)
     {
         Vector3 from = origin;
         Vector3 to = playerPosition;
@@ -20,7 +21,7 @@ public static class HorizontalLineOfSight
             return false;
 
         Vector3 direction = delta / distance;
-        RaycastHit[] hits = Physics.RaycastAll(from, direction, distance, obstacleMask, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = Physics.RaycastAll(from, direction, distance, obstacleMask | seeThroughMask, QueryTriggerInteraction.Ignore);
         if (hits.Length == 0)
             return false;
 
@@ -32,10 +33,18 @@ public static class HorizontalLineOfSight
             if (hitTransform == sensor || hitTransform.IsChildOf(sensor))
                 continue;
 
+            if (IsInLayerMask(hits[i].collider.gameObject.layer, seeThroughMask))
+                continue;
+
             return !IsHitOnPlayer(hitTransform, playerRoot);
         }
 
         return false;
+    }
+
+    public static bool IsInLayerMask(int layer, LayerMask mask)
+    {
+        return (mask.value & (1 << layer)) != 0;
     }
 
     private static bool IsHitOnPlayer(Transform hitTransform, Transform playerRoot)
