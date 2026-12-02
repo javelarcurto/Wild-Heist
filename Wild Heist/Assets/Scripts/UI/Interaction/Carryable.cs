@@ -287,7 +287,7 @@ public class Carryable : NetworkBehaviour
         return true;
     }
 
-    public void Drop(Vector3 dropPosition, Quaternion dropRotation)
+    public virtual void Drop(Vector3 dropPosition, Quaternion dropRotation)
     {
         if (!IsServer || !IsCarried)
             return;
@@ -319,7 +319,7 @@ public class Carryable : NetworkBehaviour
     }
 
     [ClientRpc]
-    private void NotifyDroppedClientRpc(ulong carrierNetObjectId)
+    protected virtual void NotifyDroppedClientRpc(ulong carrierNetObjectId)
     {
         if (IsServer) return;
 
