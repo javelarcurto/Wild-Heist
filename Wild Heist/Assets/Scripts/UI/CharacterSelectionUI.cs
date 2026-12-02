@@ -207,7 +207,7 @@ public class CharacterSelectionUI : MonoBehaviour
             if (heldDuration >= minHoldDuration)
             {
                 // The player held Tab and released it to switch!
-                if (hoveredIndex >= 0 && hoveredIndex < characterSlots.Length)
+                if (IsCharacterSelectable(hoveredIndex))
                 {
                     selectedIndex = hoveredIndex;
                     ConfirmSelection();
@@ -321,7 +321,21 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void SetHoveredIndex(int index)
     {
+        if (characterSlots == null || index < 0 || index >= characterSlots.Length)
+            return;
+
         if (index == hoveredIndex) return;
+
+        if (!IsCharacterSelectable(index))
+        {
+            hoveredIndex = index;
+            selectedIndex = -1;
+            PlaySound(cancelSound);
+            ShowFeedback("Personagem preso na jaula!");
+            RefreshSlotsVisualState();
+            AnimateSlotSelection(-1);
+            return;
+        }
 
         hoveredIndex = index;
         selectedIndex = index;
@@ -329,6 +343,15 @@ public class CharacterSelectionUI : MonoBehaviour
         PlaySound(hoverSound);
         RefreshSlotsVisualState();
         AnimateSlotSelection(index);
+    }
+
+    private bool IsCharacterSelectable(int index)
+    {
+        if (characterSlots == null || index < 0 || index >= characterSlots.Length)
+            return false;
+
+        return AvailableCharacterManager.Instance == null ||
+               !AvailableCharacterManager.Instance.IsCharacterImprisoned(characterSlots[index].characterId);
     }
 
     private void HandleConfirmationAndCancelKeys()
@@ -374,9 +397,10 @@ public class CharacterSelectionUI : MonoBehaviour
     {
         if (!isOpen) return;
 
-        selectedIndex = index;
-        hoveredIndex = index;
-        RefreshSlotsVisualState();
+        SetHoveredIndex(index);
+        if (selectedIndex != index)
+            return;
+
         ConfirmSelection();
     }
 
@@ -452,6 +476,12 @@ public class CharacterSelectionUI : MonoBehaviour
                     selectedIndex = i;
                     hoveredIndex = i;
                     break;
+                }
+
+                if (freeCharacterId < 0)
+                {
+                    selectedIndex = -1;
+                    hoveredIndex = -1;
                 }
             }
         }
@@ -555,6 +585,15 @@ public class CharacterSelectionUI : MonoBehaviour
         int targetCharacterId = characterSlots[selectedIndex].characterId;
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
 
+        if (AvailableCharacterManager.Instance != null &&
+            AvailableCharacterManager.Instance.IsCharacterImprisoned(targetCharacterId))
+        {
+            ShowFeedback("Personagem preso na jaula!");
+            PlaySound(cancelSound);
+            ShakeWheel();
+            return;
+        }
+
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
         {
             if (myData.CharacterId == targetCharacterId)
@@ -571,15 +610,6 @@ public class CharacterSelectionUI : MonoBehaviour
                 ShakeWheel();
                 return;
             }
-        }
-
-        if (AvailableCharacterManager.Instance != null &&
-            AvailableCharacterManager.Instance.IsCharacterImprisoned(targetCharacterId))
-        {
-            ShowFeedback("Personagem preso na jaula!");
-            PlaySound(cancelSound);
-            ShakeWheel();
-            return;
         }
 
         PlaySound(selectSound);
@@ -671,6 +701,14 @@ public class CharacterSelectionUI : MonoBehaviour
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
             myCurrentCharacterId = myData.CharacterId;
 
+        if (selectedIndex >= 0 && selectedIndex < characterSlots.Length &&
+            AvailableCharacterManager.Instance != null &&
+            AvailableCharacterManager.Instance.IsCharacterImprisoned(characterSlots[selectedIndex].characterId))
+        {
+            selectedIndex = -1;
+            AnimateSlotSelection(-1);
+        }
+
         for (int i = 0; i < characterSlots.Length; i++)
         {
             var slot = characterSlots[i];
@@ -682,7 +720,11 @@ public class CharacterSelectionUI : MonoBehaviour
             // 1. Slice Background & Highlight
             if (slot.sliceBackground != null)
             {
-                if (isSelected)
+                if (isImprisoned || isOccupiedByOther)
+                {
+                    slot.sliceBackground.color = disabledSliceColor;
+                }
+                else if (isSelected)
                 {
                     Color highlightCol = slot.themeColor;
                     highlightCol.a = 0.90f;
@@ -696,18 +738,19 @@ public class CharacterSelectionUI : MonoBehaviour
 
             if (slot.sliceHighlight != null)
             {
-                slot.sliceHighlight.gameObject.SetActive(isSelected);
-                if (isSelected)
+                bool showHighlight = isSelected && !isImprisoned && !isOccupiedByOther;
+                slot.sliceHighlight.gameObject.SetActive(showHighlight);
+                if (showHighlight)
                     slot.sliceHighlight.color = slot.themeColor;
             }
 
             // 2. Portrait Icon Tint & Alpha
             if (slot.portraitIcon != null)
             {
-                if (isControlledByMe)
-                    slot.portraitIcon.color = Color.white;
-                else if (isImprisoned || isOccupiedByOther)
+                if (isImprisoned || isOccupiedByOther)
                     slot.portraitIcon.color = new Color(0.6f, 0.6f, 0.6f, 0.75f);
+                else if (isControlledByMe)
+                    slot.portraitIcon.color = Color.white;
                 else
                     slot.portraitIcon.color = Color.white;
             }
@@ -726,14 +769,14 @@ public class CharacterSelectionUI : MonoBehaviour
             // 4. Status Badges & Text
             if (slot.statusText != null)
             {
-                if (isControlledByMe)
-                {
-                    slot.statusText.text = string.Empty;
-                }
-                else if (isImprisoned)
+                if (isImprisoned)
                 {
                     slot.statusText.text = "PRESO";
                     slot.statusText.color = new Color(1f, 0.3f, 0.3f, 1f);
+                }
+                else if (isControlledByMe)
+                {
+                    slot.statusText.text = string.Empty;
                 }
                 else if (isOccupiedByOther)
                 {
@@ -761,7 +804,16 @@ public class CharacterSelectionUI : MonoBehaviour
 
     private void UpdateCenterDisplay(int myCurrentCharacterId, ulong localClientId)
     {
-        if (selectedIndex < 0 || selectedIndex >= characterSlots.Length) return;
+        if (selectedIndex < 0 || selectedIndex >= characterSlots.Length)
+        {
+            if (centerCharacterName != null)
+                centerCharacterName.text = string.Empty;
+            if (centerStatusText != null)
+                centerStatusText.text = string.Empty;
+            if (centerIcon != null)
+                centerIcon.gameObject.SetActive(false);
+            return;
+        }
 
         var currentSlot = characterSlots[selectedIndex];
         bool isControlledByMe = (currentSlot.characterId == myCurrentCharacterId);

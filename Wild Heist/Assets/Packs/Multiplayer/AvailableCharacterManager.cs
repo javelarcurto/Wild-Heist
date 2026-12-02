@@ -84,7 +84,7 @@ public class AvailableCharacterManager : NetworkBehaviour
         PlayerController[] allPlayers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
         foreach (var pc in allPlayers)
         {
-            if (pc.CharacterId == characterId && pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
+            if (ResolveCharacterId(pc) == characterId && pc.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
             {
                 if (characterId >= 0 && characterId < characterObjects.Length)
                     characterObjects[characterId] = netObj;
@@ -93,6 +93,26 @@ public class AvailableCharacterManager : NetworkBehaviour
         }
 
         return null;
+    }
+
+    private static int ResolveCharacterId(PlayerController playerController)
+    {
+        if (playerController == null)
+            return -1;
+
+        if (playerController.CharacterId >= 0 && playerController.CharacterId < 4)
+            return playerController.CharacterId;
+
+        // CharacterId is assigned by the server and may still be -1 on remote prefab replicas.
+        // The hide index is part of each animal prefab, so it remains available on every client.
+        return playerController.AnimalHideIndex switch
+        {
+            4 => 0, // Anteater
+            1 => 1, // Jaguar
+            3 => 2, // Opossum
+            2 => 3, // Parrot
+            _ => -1
+        };
     }
 
     public void HandlePlayerDisconnect(ulong disconnectedClientId, int characterId)
