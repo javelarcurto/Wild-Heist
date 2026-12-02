@@ -28,7 +28,7 @@ public class PatrolStateHandler : IEnemyStateHandler
     {
         enemy.Patrol.TickPatrol(Time.deltaTime);
 
-        if (TryReactToSight(enemy))
+        if (TryBeginSpottingFromSight(enemy))
             return;
 
         TryInvestigateNoise(enemy);
@@ -39,12 +39,12 @@ public class PatrolStateHandler : IEnemyStateHandler
         enemy.Patrol.StopPatrol();
     }
 
-    private bool TryReactToSight(Enemy enemy)
+    private bool TryBeginSpottingFromSight(Enemy enemy)
     {
         if (enemy.Detection == null)
             return false;
 
-        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out Vector3 playerPosition))
+        if (!enemy.Detection.TryDetectPlayer(out ulong clientId, out _))
         {
             holdUntilDetectionClears = false;
             return false;
@@ -53,7 +53,7 @@ public class PatrolStateHandler : IEnemyStateHandler
         if (holdUntilDetectionClears)
             return false;
 
-        return EnemyReaction.TryReactToSight(enemy, clientId, playerPosition);
+        return EnemyReaction.TryBeginSpotting(enemy, clientId, PlayerDetectionFilter.Standard);
     }
 
     private static void TryInvestigateNoise(Enemy enemy)

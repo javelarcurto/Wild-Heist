@@ -33,12 +33,9 @@ public class ReceiveReportStateHandler : IEnemyStateHandler
     public void Tick(Enemy enemy)
     {
         if (enemy.Detection != null
-            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out Vector3 playerPosition)
-            && EnemyReaction.TryReactToSight(enemy, detectedId, playerPosition))
-        {
-            ReleaseReporter();
+            && enemy.Detection.TryDetectPlayer(out ulong detectedId, out _)
+            && EnemyReaction.TryBeginSpotting(enemy, detectedId, PlayerDetectionFilter.Standard))
             return;
-        }
 
         if (reporter != null)
             Face(enemy.transform, reporter.transform.position, 360f);

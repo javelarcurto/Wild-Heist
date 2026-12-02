@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -9,26 +11,47 @@ public enum AlarmTickResult
 }
 
 [AddComponentMenu("Wild Heist/NPC/Capabilities/Alarm")]
-public class AlarmBehavior : MonoBehaviour
+public class AlarmBehavior : NetworkBehaviour
 {
+    private const float ApproachShareOfThreat = 0.8f;
+
+    private static readonly List<AlarmBehavior> activeInstances = new();
+
+    /// <summary>Every enabled alarm capability in the scene; the threat HUD reads it instead of searching the hierarchy.</summary>
+    public static IReadOnlyList<AlarmBehavior> ActiveInstances => activeInstances;
+
     public float ApproachSpeed => approachSpeed;
-    public float CameraActivationDelay => cameraActivationDelay;
     public float ArriveDistance => arriveDistance;
+    public bool IsThreatening => replicatedThreatening.Value;
+    public float ThreatProgress => threatProgress.Value;
+    public float SecondsUntilRaise => secondsUntilRaise.Value;
 
     private enum AlarmPhase
     {
         Idle,
         Approaching,
         Interacting,
-        CameraDelay
+        CameraRaise
     }
-
-    [Header("Camera")]
-    [SerializeField, Min(0f)] private float cameraActivationDelay = 2f;
 
     [Header("Character")]
     [SerializeField, Min(0.1f)] private float approachSpeed = 4.5f;
     [SerializeField, Min(0.05f)] private float arriveDistance = 0.6f;
+
+    private readonly NetworkVariable<bool> replicatedThreatening = new(
+        false,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<float> threatProgress = new(
+        0f,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
+
+    private readonly NetworkVariable<float> secondsUntilRaise = new(
+        0f,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server);
 
     private NavMeshMovement movement;
     private NavMeshAgent agent;
@@ -36,6 +59,7 @@ public class AlarmBehavior : MonoBehaviour
     private AlarmPhase phase = AlarmPhase.Idle;
     private AlarmPoint targetPoint;
     private Vector3 targetPosition;
+    private float approachStartDistance;
     private float timer;
 
     private void Awake()
@@ -43,6 +67,17 @@ public class AlarmBehavior : MonoBehaviour
         movement = GetComponent<NavMeshMovement>();
         agent = GetComponent<NavMeshAgent>();
         enemy = GetComponent<Enemy>();
+    }
+
+    private void OnEnable()
+    {
+        if (!activeInstances.Contains(this))
+            activeInstances.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        activeInstances.Remove(this);
     }
 
     public bool Begin()
@@ -57,8 +92,7 @@ public class AlarmBehavior : MonoBehaviour
 
         if (enemy.Kind == EnemyKind.Camera)
         {
-            phase = AlarmPhase.CameraDelay;
-            timer = cameraActivationDelay;
+            phase = AlarmPhase.CameraRaise;
             return true;
         }
 
@@ -69,11 +103,7 @@ public class AlarmBehavior : MonoBehaviour
     {
         switch (phase)
         {
-            case AlarmPhase.CameraDelay:
-                timer -= deltaTime;
-                if (timer > 0f)
-                    return AlarmTickResult.Continue;
-
+            case AlarmPhase.CameraRaise:
                 return RaiseAndComplete(AlarmSystem.Instance != null && AlarmSystem.Instance.Raise(enemy));
 
             case AlarmPhase.Approaching:
@@ -81,11 +111,15 @@ public class AlarmBehavior : MonoBehaviour
                     return Abort($"'{name}' lost its target {nameof(AlarmPoint)}.");
 
                 if (!HasArrived())
+                {
+                    PublishApproachThreat();
                     return AlarmTickResult.Continue;
+                }
 
                 movement.StopMoving();
                 phase = AlarmPhase.Interacting;
                 timer = targetPoint.InteractDuration;
+                PublishInteractThreat();
                 return AlarmTickResult.Continue;
 
             case AlarmPhase.Interacting:
@@ -94,7 +128,10 @@ public class AlarmBehavior : MonoBehaviour
 
                 timer -= deltaTime;
                 if (timer > 0f)
+                {
+                    PublishInteractThreat();
                     return AlarmTickResult.Continue;
+                }
 
                 return RaiseAndComplete(targetPoint.Activate(enemy));
 
@@ -110,6 +147,7 @@ public class AlarmBehavior : MonoBehaviour
 
         phase = AlarmPhase.Idle;
         targetPoint = null;
+        ClearThreat();
     }
 
     private bool BeginApproach()
@@ -134,19 +172,63 @@ public class AlarmBehavior : MonoBehaviour
         }
 
         phase = AlarmPhase.Approaching;
+        approachStartDistance = HorizontalDistanceToTarget();
         movement.Walk(targetPosition, approachSpeed);
+        PublishApproachThreat();
         return true;
     }
 
     private bool HasArrived()
     {
-        Vector3 delta = targetPosition - transform.position;
-        delta.y = 0f;
         float threshold = Mathf.Max(arriveDistance, agent.stoppingDistance + 0.25f);
-        if (delta.sqrMagnitude <= threshold * threshold)
+        if (HorizontalDistanceToTarget() <= threshold)
             return true;
 
         return movement.HasReachedDestination();
+    }
+
+    private float HorizontalDistanceToTarget()
+    {
+        Vector3 delta = targetPosition - transform.position;
+        delta.y = 0f;
+        return delta.magnitude;
+    }
+
+    private void PublishApproachThreat()
+    {
+        float remainingDistance = HorizontalDistanceToTarget();
+        float travelled = approachStartDistance > 0.01f
+            ? 1f - Mathf.Clamp01(remainingDistance / approachStartDistance)
+            : 1f;
+        float secondsLeft = remainingDistance / approachSpeed + targetPoint.InteractDuration;
+        PublishThreat(travelled * ApproachShareOfThreat, secondsLeft);
+    }
+
+    private void PublishInteractThreat()
+    {
+        float duration = targetPoint.InteractDuration;
+        float interacted = duration > 0f ? 1f - Mathf.Clamp01(timer / duration) : 1f;
+        PublishThreat(ApproachShareOfThreat + interacted * (1f - ApproachShareOfThreat), Mathf.Max(0f, timer));
+    }
+
+    private void PublishThreat(float progress, float secondsLeft)
+    {
+        if (!IsServer)
+            return;
+
+        replicatedThreatening.Value = true;
+        threatProgress.Value = Mathf.Clamp01(progress);
+        secondsUntilRaise.Value = Mathf.Max(0f, secondsLeft);
+    }
+
+    private void ClearThreat()
+    {
+        if (!IsServer)
+            return;
+
+        replicatedThreatening.Value = false;
+        threatProgress.Value = 0f;
+        secondsUntilRaise.Value = 0f;
     }
 
     private AlarmTickResult RaiseAndComplete(bool raised)

@@ -42,6 +42,10 @@ public static class NpcArchetypeRules
     public static bool IsDispatchReceiver(NpcArchetype archetype) =>
         archetype == NpcArchetype.Patroller || archetype == NpcArchetype.Alarmist;
 
+    /// <summary>Alarmist uses GuardReport only as the fallback when the final alarm is already maxed.</summary>
+    public static bool AllowsOptionalGuardReport(NpcArchetype archetype) =>
+        archetype == NpcArchetype.Alarmist;
+
     public static bool CanRest(NpcArchetype archetype) =>
         archetype == NpcArchetype.Patroller || archetype == NpcArchetype.Alarmist;
 
@@ -75,11 +79,11 @@ public static class NpcArchetypeRules
             case NpcArchetype.Sentinel:
                 return "Sentinel: rotates in place, chases with post leash, investigates by walking.";
             case NpcArchetype.Alarmist:
-                return "Alarmist: runs to nearest alarm on sight, investigates noise.";
+                return "Alarmist: runs to nearest alarm after a confirmed sighting; when the final alarm is maxed, reports to nearest guard. Investigates noise.";
             case NpcArchetype.Passive:
                 return "Passive: reports suspicious players to nearest guard.";
             case NpcArchetype.Camera:
-                return "Camera: raises alarm after delay; hackable; ignores noise.";
+                return "Camera: raises alarm after a confirmed sighting; when the final alarm is maxed, calls the nearest guard. Hackable; ignores noise.";
             default:
                 return archetype.ToString();
         }
@@ -113,13 +117,17 @@ public static class NpcArchetypeRules
         ok &= Require(enemy, needsReport, enemy.GuardReport != null, nameof(GuardReportBehavior), errors);
         ok &= Require(enemy, needsHearing, enemy.Hearing != null, nameof(NoiseHearing), errors);
         ok &= Require(enemy, needsInvestigate, enemy.Investigate != null, nameof(InvestigateBehavior), errors);
+        ok &= Require(enemy, SightResponse(archetype) != NpcSightResponse.None, enemy.SightConfirm != null, nameof(SightConfirmBehavior), errors);
 
         if (!needsChase && enemy.Chase != null)
             ForbidOrWarn(enemy, archetype, nameof(ChaseBehavior), errors, warnings, isHardForbid: archetype == NpcArchetype.Camera || archetype == NpcArchetype.Passive || archetype == NpcArchetype.Alarmist, ref ok);
         if (!needsAlarm && enemy.Alarm != null)
             ForbidOrWarn(enemy, archetype, nameof(AlarmBehavior), errors, warnings, isHardForbid: true, ref ok);
-        if (!needsReport && enemy.GuardReport != null)
+        if (!needsReport && enemy.GuardReport != null && !AllowsOptionalGuardReport(archetype))
             ForbidOrWarn(enemy, archetype, nameof(GuardReportBehavior), errors, warnings, isHardForbid: true, ref ok);
+
+        if (archetype == NpcArchetype.Alarmist && enemy.GuardReport == null)
+            warnings?.Add($"[{nameof(NpcArchetypeRules)}] '{enemy.name}' is Alarmist without {nameof(GuardReportBehavior)}. When the final alarm is maxed it cannot report to guards and will only spot.");
 
         if (!needsHearing && enemy.Hearing != null)
             warnings?.Add($"[{nameof(NpcArchetypeRules)}] '{enemy.name}' has {nameof(NoiseHearing)} but {archetype} ignores noise.");

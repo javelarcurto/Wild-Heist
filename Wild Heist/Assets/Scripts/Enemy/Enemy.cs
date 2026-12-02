@@ -28,6 +28,7 @@ public class Enemy : NetworkBehaviour
     private EnemyRestController rest;
     private NpcRoutine routine;
     private EnemyAnimationDriver animationDriver;
+    private SightConfirmBehavior sightConfirm;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
     private readonly NetworkVariable<EnemyState> replicatedState = new(
@@ -69,6 +70,7 @@ public class Enemy : NetworkBehaviour
     public EnemyRestController Rest => rest;
     public NpcRoutine Routine => routine;
     public EnemyAnimationDriver AnimationDriver => animationDriver;
+    public SightConfirmBehavior SightConfirm => sightConfirm;
     public NavMeshMovement Movement => movement;
     public NavMeshAgent Agent => agent;
     public EnemyState CurrentState => replicatedState.Value;
@@ -101,6 +103,7 @@ public class Enemy : NetworkBehaviour
         rest = GetComponent<EnemyRestController>();
         routine = GetComponent<NpcRoutine>();
         animationDriver = GetComponent<EnemyAnimationDriver>();
+        sightConfirm = GetComponent<SightConfirmBehavior>();
 
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
@@ -125,6 +128,7 @@ public class Enemy : NetworkBehaviour
         stateHandlers[EnemyState.ReceiveReport] = new ReceiveReportStateHandler();
         stateHandlers[EnemyState.KnockedOut] = new KnockedOutStateHandler();
         stateHandlers[EnemyState.CagePatrol] = new CagePatrolStateHandler();
+        stateHandlers[EnemyState.Spotting] = new SpottingStateHandler();
     }
 
     public void SetAssignedPost(PrisonCage cage)

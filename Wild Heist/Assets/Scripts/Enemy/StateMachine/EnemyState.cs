@@ -8,5 +8,6 @@ public enum EnemyState
     Talk,
     CagePatrol,
     ReportToGuard,
-    ReceiveReport
+    ReceiveReport,
+    Spotting
 }

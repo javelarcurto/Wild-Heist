@@ -9,6 +9,7 @@ public class EnemyEditor : Editor
     private SerializedProperty archetypeProperty;
     private bool showMovement = true;
     private bool showVision = true;
+    private bool showSightConfirm = true;
     private bool showHearing = true;
     private bool showChase = true;
     private bool showInvestigate = true;
@@ -66,7 +67,17 @@ public class EnemyEditor : Editor
 
         showVision = EditorGUILayout.Foldout(showVision, "Vision", true);
         if (showVision)
-            DrawComponentFields(enemy.GetComponent<PlayerDetection>(), "detectionShape", "detectionRadius", "viewAngleDegrees", "obstacleMask", "maxFloorSeparation", "floorMask");
+        {
+            DrawComponentFields(enemy.GetComponent<PlayerDetection>(), "detectionShape", "detectionRadius", "viewAngleDegrees", "obstacleMask", "seeThroughMask", "maxFloorSeparation", "floorMask");
+            DrawComponentFields(enemy.GetComponent<PlayerDetection>(), "minimumDialogueRadius", "dialogueReachMargin", "radiusRestoreSeconds");
+        }
+
+        if (sight != NpcSightResponse.None)
+        {
+            showSightConfirm = EditorGUILayout.Foldout(showSightConfirm, "Sight Confirm", true);
+            if (showSightConfirm)
+                DrawComponentFields(enemy.GetComponent<SightConfirmBehavior>(), "confirmDuration", "turnSpeed", "spottingStartedClip", "playerConfirmedClip");
+        }
 
         if (noise != NpcNoiseResponse.None)
         {
@@ -92,16 +103,11 @@ public class EnemyEditor : Editor
         if (sight == NpcSightResponse.RaiseAlarm)
         {
             showAlarm = EditorGUILayout.Foldout(showAlarm, "Alarm", true);
-            if (showAlarm)
-            {
-                if (archetype == NpcArchetype.Camera)
-                    DrawComponentFields(enemy.GetComponent<AlarmBehavior>(), "cameraActivationDelay");
-                else
-                    DrawComponentFields(enemy.GetComponent<AlarmBehavior>(), "approachSpeed", "arriveDistance");
-            }
+            if (showAlarm && archetype != NpcArchetype.Camera)
+                DrawComponentFields(enemy.GetComponent<AlarmBehavior>(), "approachSpeed", "arriveDistance");
         }
 
-        if (sight == NpcSightResponse.ReportToGuard)
+        if (sight == NpcSightResponse.ReportToGuard || NpcArchetypeRules.AllowsOptionalGuardReport(archetype))
         {
             showReport = EditorGUILayout.Foldout(showReport, "Report", true);
             if (showReport)

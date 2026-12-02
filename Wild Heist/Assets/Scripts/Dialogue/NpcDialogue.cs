@@ -856,9 +856,9 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
         }
 
         ulong talkerClientId = serverTalkerClientId;
-        if (!EnemyReaction.TryReactToSight(enemy, talkerClientId, talker.position))
+        if (!EnemyReaction.TryBeginSpotting(enemy, talkerClientId, PlayerDetectionFilter.Alerted))
         {
-            Debug.LogError($"[{nameof(NpcDialogue)}] '{name}' patience broke but archetype reaction was not possible.");
+            Debug.LogError($"[{nameof(NpcDialogue)}] '{name}' patience broke but could not start spotting the talker.");
             enemy.ChangeState(EnemyState.Patrol, PatrolEntry.ResumeAfterTalk);
         }
     }

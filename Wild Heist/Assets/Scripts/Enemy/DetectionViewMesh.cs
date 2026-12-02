@@ -1,36 +1,74 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 [AddComponentMenu("Wild Heist/NPC/Presentation/Detection View Mesh")]
 public class DetectionViewMesh : MonoBehaviour
 {
+    private const int PrimaryRenderQueue = 3000;
+    private const int ConfirmRenderQueue = 2999;
+    private const int MaxRebuildsPerFrame = 3;
+    private const int StaggerSlots = 8;
+    private const float PositionChangeSqrTolerance = 0.05f * 0.05f;
+    private const float ForwardDotTolerance = 0.99996f;
+    private const float RadiusChangeTolerance = 0.01f;
+    private const float AngleChangeTolerance = 0.25f;
+    private const float DistanceRebuildTolerance = 0.005f;
+    private const float MinVisibleDistance = 0.01f;
+
+    private static int budgetFrame = -1;
+    private static int rebuildsThisFrame;
+    private static int nextStaggerIndex;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        budgetFrame = -1;
+        rebuildsThisFrame = 0;
+        nextStaggerIndex = 0;
+    }
+
     [SerializeField] private Material viewMaterial;
     [SerializeField] private Color defaultViewColor = new Color(1f, 0.4f, 0.1f, 0.28f);
     [SerializeField] private Color alertViewColor = new Color(1f, 0.1f, 0.1f, 0.4f);
     [SerializeField] private Color suspiciousViewColor = new Color(1f, 0.85f, 0.1f, 0.35f);
+    [Tooltip("Tint of the secondary fan that grows under the main fan while a guard confirms a sighting.")]
+    [SerializeField] private Color confirmViewColor = new Color(1f, 0.55f, 0.05f, 0.5f);
     [SerializeField] private Color disabledViewColor = new Color(0.5f, 0.5f, 0.5f, 0.03f);
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float heightOffset = 0.05f;
-    [Tooltip("Horizontal obstacle rays for the view mesh start this far above the sampled ground.")]
+    [Tooltip("Obstacle rays follow the ground surface at this height above it.")]
     [SerializeField, Min(0.05f)] private float raycastOriginLift = 0.25f;
     [SerializeField] [Min(8)] private int rayCount = 48;
     [SerializeField] [Min(1)] private int raycastBufferSize = 16;
 
+    [Header("Ground Following")]
+    [Tooltip("Distance between rings of the fan. Smaller follows ramps more closely and costs more raycasts.")]
+    [SerializeField, Min(0.25f)] private float groundStepLength = 2f;
+    [Tooltip("Surfaces steeper than this stop the fan (walls, ledges).")]
+    [SerializeField, Range(5f, 80f)] private float maxSlopeDegrees = 50f;
+    [Tooltip("Maximum drop the fan follows before treating it as the edge of the floor.")]
+    [SerializeField, Min(0.1f)] private float maxDropHeight = 1f;
+    [Tooltip("How often the ground and obstacles are re-sampled when the NPC moves or turns.")]
+    [SerializeField, Min(0f)] private float updateIntervalSeconds = 0.05f;
+    [Tooltip("Skip surface updates when farther than this from Camera.main (0 disables distance culling).")]
+    [SerializeField, Min(0f)] private float maxUpdateDistance = 35f;
+
     private Enemy enemy;
     private PlayerDetection detection;
-    private Transform meshTransform;
-    private MeshFilter meshFilter;
-    private MeshRenderer meshRenderer;
-    private Mesh mesh;
-    private Material runtimeMaterial;
     private RaycastHit[] hitsBuffer;
-    private readonly List<Vector3> perimeter = new List<Vector3>(64);
+    private readonly DetectionViewSurface surface = new DetectionViewSurface();
     private readonly ConeDetectionViewShape coneView = new ConeDetectionViewShape();
     private readonly CircleDetectionViewShape circleView = new CircleDetectionViewShape();
+    private FanSlot primaryFan;
+    private FanSlot confirmFan;
+    private bool hasSurface;
+    private Vector3 lastSampledPosition;
+    private Vector3 lastSampledForward;
+    private float surfaceRadius;
+    private float lastSampledAngle;
+    private float nextSurfaceTime;
     private bool loggedMissingDetection;
     private bool loggedMissingMaterial;
     private bool loggedMissingGroundMask;
-    private Color lastAppliedColor;
 
 #if UNITY_EDITOR
     private void Reset()
@@ -52,14 +90,18 @@ public class DetectionViewMesh : MonoBehaviour
                 groundMask = ground;
         }
 
-        CreateMeshObject();
+        primaryFan = CreateFanSlot("DetectionView", PrimaryRenderQueue);
+        confirmFan = CreateFanSlot("DetectionViewConfirm", ConfirmRenderQueue);
+
+        int slot = nextStaggerIndex++ % StaggerSlots;
+        nextSurfaceTime = Time.time + slot * (updateIntervalSeconds / StaggerSlots);
     }
 
     private void LateUpdate()
     {
         if (detection == null || detection.DetectionRadius <= 0f)
         {
-            SetVisible(false);
+            HideAll();
             if (!loggedMissingDetection)
             {
                 Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no valid {nameof(PlayerDetection)}. Add and configure it on the same GameObject.");
@@ -71,72 +113,185 @@ public class DetectionViewMesh : MonoBehaviour
 
         if (enemy != null && (enemy.IsDisabled || enemy.CurrentState == EnemyState.KnockedOut))
         {
-            SetVisible(false);
+            HideAll();
             return;
         }
 
-        if (!EnsureMaterial())
+        if (!EnsureMaterials())
         {
-            SetVisible(false);
+            HideAll();
             return;
         }
 
-        Vector3 forwardFlat = transform.forward;
-        forwardFlat.y = 0f;
-        if (forwardFlat.sqrMagnitude >= 0.0001f)
-            forwardFlat.Normalize();
-        else if (detection.DetectionShape == DetectionShapeType.Cone)
+        if (!TryResolveForwardFlat(out Vector3 forwardFlat))
         {
-            SetVisible(false);
+            HideAll();
             return;
         }
-        else
-            forwardFlat = Vector3.forward;
 
         if (groundMask.value == 0 && !loggedMissingGroundMask)
         {
-            Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no {nameof(groundMask)}. Assign the floor layers (e.g. Ground) so the FOV projects onto the ground.");
+            Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no {nameof(groundMask)}. Assign the floor layers (e.g. Ground) so the FOV follows the ground.");
             loggedMissingGroundMask = true;
         }
 
-        IDetectionViewShape viewShape = ResolveViewShape(detection.DetectionShape);
+        float radius = detection.DetectionRadius;
+        float angle = detection.ViewAngleDegrees;
+        bool surfaceRebuilt = EnsureSurface(transform.position, forwardFlat, radius, angle);
 
-        Vector3 feetPosition = transform.position;
-        float meshHeight = ResolveMeshHeight(feetPosition);
+        RenderFan(primaryFan, radius, ResolveViewColor(), surfaceRebuilt);
 
-        Vector3 rayOrigin = feetPosition;
-        if (DetectionViewGroundSampler.TrySampleGround(feetPosition, groundMask, out float groundY))
-            rayOrigin.y = groundY + raycastOriginLift;
+        if (TryResolveConfirmProgress(out float confirmProgress))
+            RenderFan(confirmFan, radius * confirmProgress, confirmViewColor, surfaceRebuilt);
         else
-            rayOrigin.y += raycastOriginLift;
-
-        DetectionViewContext context = new DetectionViewContext(
-            transform,
-            rayOrigin,
-            forwardFlat,
-            meshHeight,
-            detection.DetectionRadius,
-            detection.ViewAngleDegrees,
-            detection.ObstacleMask,
-            rayCount,
-            hitsBuffer);
-
-        viewShape.BuildPerimeter(in context, perimeter);
-        SnapPerimeterToGround(perimeter);
-
-        Vector3 meshOrigin = feetPosition;
-        meshOrigin.y = meshHeight;
-        DetectionViewMeshBuilder.BuildFan(mesh, meshOrigin, perimeter, viewShape.CloseLoop, meshTransform);
-        SetVisible(perimeter.Count >= 2);
+            confirmFan.SetVisible(false);
     }
 
     private void OnDestroy()
     {
-        if (mesh != null)
-            Destroy(mesh);
+        primaryFan?.Dispose();
+        confirmFan?.Dispose();
+    }
 
-        if (runtimeMaterial != null)
-            Destroy(runtimeMaterial);
+    private bool TryResolveForwardFlat(out Vector3 forwardFlat)
+    {
+        forwardFlat = transform.forward;
+        forwardFlat.y = 0f;
+        if (forwardFlat.sqrMagnitude >= 0.0001f)
+        {
+            forwardFlat.Normalize();
+            return true;
+        }
+
+        if (detection.DetectionShape == DetectionShapeType.Cone)
+            return false;
+
+        forwardFlat = Vector3.forward;
+        return true;
+    }
+
+    private bool EnsureSurface(Vector3 feetPosition, Vector3 forwardFlat, float radius, float angle)
+    {
+        if (!IsWithinCameraRange(feetPosition, radius))
+            return false;
+
+        if (hasSurface && !HasPoseOrShapeChanged(feetPosition, forwardFlat, radius, angle))
+            return false;
+
+        if (hasSurface && Time.time < nextSurfaceTime)
+            return false;
+
+        if (!TryConsumeRebuildBudget())
+            return false;
+
+        if (!DetectionViewGroundSampler.TryFindOriginGround(feetPosition, groundMask, out float groundY))
+            groundY = feetPosition.y;
+
+        Vector3 origin = new Vector3(feetPosition.x, groundY, feetPosition.z);
+
+        DetectionViewGroundSettings ground = new DetectionViewGroundSettings(
+            groundMask,
+            groundStepLength,
+            maxSlopeDegrees,
+            maxDropHeight,
+            raycastOriginLift);
+
+        DetectionViewContext context = new DetectionViewContext(
+            transform,
+            origin,
+            forwardFlat,
+            radius,
+            angle,
+            detection.ObstacleMask,
+            detection.SeeThroughMask,
+            ground,
+            rayCount,
+            hitsBuffer);
+
+        ResolveViewShape(detection.DetectionShape).BuildSurface(in context, surface);
+
+        hasSurface = true;
+        lastSampledPosition = feetPosition;
+        lastSampledForward = forwardFlat;
+        surfaceRadius = radius;
+        lastSampledAngle = angle;
+        nextSurfaceTime = Time.time + updateIntervalSeconds;
+        return true;
+    }
+
+    private bool HasPoseOrShapeChanged(Vector3 feetPosition, Vector3 forwardFlat, float radius, float angle)
+    {
+        if ((feetPosition - lastSampledPosition).sqrMagnitude > PositionChangeSqrTolerance)
+            return true;
+
+        if (Vector3.Dot(forwardFlat, lastSampledForward) < ForwardDotTolerance)
+            return true;
+
+        if (Mathf.Abs(radius - surfaceRadius) > RadiusChangeTolerance)
+            return true;
+
+        return Mathf.Abs(angle - lastSampledAngle) > AngleChangeTolerance;
+    }
+
+    private bool IsWithinCameraRange(Vector3 feetPosition, float radius)
+    {
+        if (maxUpdateDistance <= 0f)
+            return true;
+
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null)
+            return true;
+
+        Transform camTransform = mainCamera.transform;
+        Vector3 toNpc = feetPosition - camTransform.position;
+        float limit = maxUpdateDistance + radius;
+        if (toNpc.sqrMagnitude > limit * limit)
+            return false;
+
+        return Vector3.Dot(toNpc, camTransform.forward) >= -radius;
+    }
+
+    private static bool TryConsumeRebuildBudget()
+    {
+        if (budgetFrame != Time.frameCount)
+        {
+            budgetFrame = Time.frameCount;
+            rebuildsThisFrame = 0;
+        }
+
+        if (rebuildsThisFrame >= MaxRebuildsPerFrame)
+            return false;
+
+        rebuildsThisFrame++;
+        return true;
+    }
+
+    private bool TryResolveConfirmProgress(out float progress)
+    {
+        progress = 0f;
+        if (enemy == null || enemy.CurrentState != EnemyState.Spotting || enemy.SightConfirm == null)
+            return false;
+
+        progress = enemy.SightConfirm.Progress;
+        return progress > 0.001f;
+    }
+
+    private void RenderFan(FanSlot slot, float distance, Color color, bool forceRebuild)
+    {
+        if (!surface.IsValid || distance <= MinVisibleDistance)
+        {
+            slot.SetVisible(false);
+            return;
+        }
+
+        if (forceRebuild || Mathf.Abs(slot.BuiltDistance - distance) > DistanceRebuildTolerance)
+        {
+            DetectionViewMeshBuilder.BuildSurface(slot.Mesh, surface, distance, heightOffset, slot.Transform, ref slot.Topology);
+            slot.BuiltDistance = distance;
+        }
+
+        slot.SetColor(color);
+        slot.SetVisible(true);
     }
 
     private IDetectionViewShape ResolveViewShape(DetectionShapeType shapeType)
@@ -144,63 +299,59 @@ public class DetectionViewMesh : MonoBehaviour
         return shapeType == DetectionShapeType.Circle ? circleView : coneView;
     }
 
-    private void CreateMeshObject()
+    private FanSlot CreateFanSlot(string objectName, int renderQueue)
     {
-        GameObject meshObject = new GameObject("DetectionView");
-        meshTransform = meshObject.transform;
+        GameObject meshObject = new GameObject(objectName);
+        Transform meshTransform = meshObject.transform;
         meshTransform.SetParent(transform, false);
 
-        meshFilter = meshObject.AddComponent<MeshFilter>();
-        meshRenderer = meshObject.AddComponent<MeshRenderer>();
+        MeshFilter meshFilter = meshObject.AddComponent<MeshFilter>();
+        MeshRenderer meshRenderer = meshObject.AddComponent<MeshRenderer>();
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         meshRenderer.receiveShadows = false;
         meshRenderer.enabled = false;
 
-        mesh = new Mesh { name = "DetectionViewMesh" };
+        Mesh mesh = new Mesh { name = objectName + "Mesh" };
         mesh.MarkDynamic();
         meshFilter.sharedMesh = mesh;
+
+        return new FanSlot(meshTransform, meshRenderer, mesh, renderQueue);
     }
 
-    private bool EnsureMaterial()
+    private bool EnsureMaterials()
     {
-        if (meshRenderer.sharedMaterial != null)
+        return EnsureMaterial(primaryFan) && EnsureMaterial(confirmFan);
+    }
+
+    private bool EnsureMaterial(FanSlot slot)
+    {
+        if (slot.Material != null)
+            return true;
+
+        if (viewMaterial != null)
         {
-            Color color = ResolveViewColor();
-            if (color != lastAppliedColor)
-                ApplyColor(meshRenderer.sharedMaterial, color);
+            slot.SetMaterial(new Material(viewMaterial));
             return true;
         }
 
-        Material source;
-        if (viewMaterial != null)
-        {
-            runtimeMaterial = new Material(viewMaterial);
-            source = runtimeMaterial;
-        }
-        else
-        {
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null)
-                shader = Shader.Find("Sprites/Default");
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Sprites/Default");
 
-            if (shader == null)
+        if (shader == null)
+        {
+            if (!loggedMissingMaterial)
             {
-                if (!loggedMissingMaterial)
-                {
-                    Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no view material and no Unlit shader was found. Assign {nameof(viewMaterial)}.");
-                    loggedMissingMaterial = true;
-                }
-
-                return false;
+                Debug.LogError($"[{nameof(DetectionViewMesh)}] '{name}' has no view material and no Unlit shader was found. Assign {nameof(viewMaterial)}.");
+                loggedMissingMaterial = true;
             }
 
-            runtimeMaterial = new Material(shader);
-            MakeTransparentIfPossible(runtimeMaterial);
-            source = runtimeMaterial;
+            return false;
         }
 
-        meshRenderer.sharedMaterial = source;
-        ApplyColor(source, ResolveViewColor());
+        Material material = new Material(shader);
+        MakeTransparentIfPossible(material);
+        slot.SetMaterial(material);
         return true;
     }
 
@@ -215,21 +366,6 @@ public class DetectionViewMesh : MonoBehaviour
         material.SetInt("_ZWrite", 0);
         material.DisableKeyword("_ALPHATEST_ON");
         material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-        material.renderQueue = 3000;
-    }
-
-    private void ApplyColor(Material material, Color color)
-    {
-        if (material == null)
-            return;
-
-        if (material.HasProperty("_BaseColor"))
-            material.SetColor("_BaseColor", color);
-
-        if (material.HasProperty("_Color"))
-            material.SetColor("_Color", color);
-
-        lastAppliedColor = color;
     }
 
     private Color ResolveViewColor()
@@ -243,43 +379,81 @@ public class DetectionViewMesh : MonoBehaviour
             if (state == EnemyState.Chase || state == EnemyState.RaiseAlarm || state == EnemyState.CagePatrol || state == EnemyState.ReportToGuard)
                 return alertViewColor;
 
-            if (state == EnemyState.Investigate || state == EnemyState.ReceiveReport)
+            if (state == EnemyState.Investigate || state == EnemyState.ReceiveReport || state == EnemyState.Spotting)
                 return suspiciousViewColor;
         }
 
         return defaultViewColor;
     }
 
-    private void SetVisible(bool visible)
+    private void HideAll()
     {
-        if (meshRenderer != null && meshRenderer.enabled != visible)
-            meshRenderer.enabled = visible;
+        hasSurface = false;
+        primaryFan?.SetVisible(false);
+        confirmFan?.SetVisible(false);
     }
 
-    private float ResolveMeshHeight(Vector3 worldPosition)
+    private sealed class FanSlot
     {
-        if (DetectionViewGroundSampler.TrySampleGround(worldPosition, groundMask, out float groundY))
-            return groundY + heightOffset;
+        public readonly Transform Transform;
+        public readonly Mesh Mesh;
+        public DetectionViewMeshTopology Topology;
+        public float BuiltDistance = -1f;
+        private readonly MeshRenderer renderer;
+        private readonly int renderQueue;
+        private Material material;
+        private bool hasColor;
+        private Color lastColor;
 
-        return worldPosition.y + heightOffset;
-    }
+        public Material Material => material;
 
-    private void SnapPerimeterToGround(List<Vector3> points)
-    {
-        if (groundMask.value == 0)
-            return;
-
-        float fallbackY = ResolveMeshHeight(transform.position);
-
-        for (int i = 0; i < points.Count; i++)
+        public FanSlot(Transform transform, MeshRenderer renderer, Mesh mesh, int renderQueue)
         {
-            Vector3 point = points[i];
-            if (DetectionViewGroundSampler.TrySampleGround(point, groundMask, out float groundY))
-                point.y = groundY + heightOffset;
-            else
-                point.y = fallbackY;
+            Transform = transform;
+            this.renderer = renderer;
+            Mesh = mesh;
+            this.renderQueue = renderQueue;
+        }
 
-            points[i] = point;
+        public void SetMaterial(Material newMaterial)
+        {
+            material = newMaterial;
+            material.renderQueue = renderQueue;
+            renderer.sharedMaterial = material;
+            hasColor = false;
+        }
+
+        public void SetColor(Color color)
+        {
+            if (material == null || (hasColor && color == lastColor))
+                return;
+
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+
+            lastColor = color;
+            hasColor = true;
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (!visible)
+                BuiltDistance = -1f;
+
+            if (renderer != null && renderer.enabled != visible)
+                renderer.enabled = visible;
+        }
+
+        public void Dispose()
+        {
+            if (Mesh != null)
+                Object.Destroy(Mesh);
+
+            if (material != null)
+                Object.Destroy(material);
         }
     }
 }
