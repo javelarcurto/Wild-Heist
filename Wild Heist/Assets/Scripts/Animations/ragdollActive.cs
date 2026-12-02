@@ -7,7 +7,7 @@ public class ragdollActive : MonoBehaviour
     [SerializeField] GameObject [] joints;
     [SerializeField] Animator animator;
     [SerializeField] bool die= false;
-    void Start()
+    void Awake()
     {
         foreach(GameObject joint in joints)
         {

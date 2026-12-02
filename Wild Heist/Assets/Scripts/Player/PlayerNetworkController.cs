@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -21,6 +22,9 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerInteraction playerInteraction;
     private PlayerClimb playerClimb;
     private bool isLocalPlayerInitialized;
+    private bool hasSpawnPose;
+    private Vector3 spawnPosition;
+    private Quaternion spawnRotation;
 
     public bool IsLocalPlayerInitialized => isLocalPlayerInitialized;
 
@@ -190,16 +194,152 @@ public class PlayerNetworkController : NetworkBehaviour
     public void ForceReleaseLocalControl() => CleanupLocalPlayer();
 
     #endregion
+    #region Spawn Pose
+
+    /// <summary>Server: deve ser chamado antes de <c>SpawnAsPlayerObject</c>; a pose viaja dentro do próprio payload de spawn, não em um RPC posterior.</summary>
+    public void SetSpawnPoseServer(Vector3 position, Quaternion rotation)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+        {
+            Debug.LogError($"[{nameof(PlayerNetworkController)}] {nameof(SetSpawnPoseServer)} can only run on the server.");
+            return;
+        }
+
+        spawnPosition = position;
+        spawnRotation = rotation;
+        hasSpawnPose = true;
+        transform.SetPositionAndRotation(position, rotation);
+    }
+
+    protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
+    {
+        serializer.SerializeValue(ref hasSpawnPose);
+
+        if (hasSpawnPose)
+        {
+            serializer.SerializeValue(ref spawnPosition);
+            serializer.SerializeValue(ref spawnRotation);
+
+            if (serializer.IsReader)
+                transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+        }
+
+        base.OnSynchronize(ref serializer);
+    }
+
+    protected override void OnNetworkPostSpawn()
+    {
+        base.OnNetworkPostSpawn();
+
+        if (!hasSpawnPose)
+            return;
+
+        ResetVelocity();
+
+        if (TryGetComponent<NetworkTransform>(out var netTransform) && netTransform.CanCommitToTransform)
+            netTransform.Teleport(spawnPosition, spawnRotation, transform.localScale);
+
+        LogPoseAfterSpawn("PostSpawn");
+
+        if (IsServer)
+            StartCoroutine(ClearSpawnPoseDelayed());
+        else
+            hasSpawnPose = false;
+
+        if (IsOwner)
+            StartCoroutine(EnforceSpawnPoseOnOwner(spawnPosition, spawnRotation));
+    }
+
+    private IEnumerator ClearSpawnPoseDelayed()
+    {
+        yield return new WaitForSeconds(2f);
+        hasSpawnPose = false;
+    }
+
+    /// <summary>Owner: durante a janela inicial, desfaz deslocamento indevido em X/Z da pose de spawn; queda em Y por gravidade é ignorada.</summary>
+    private IEnumerator EnforceSpawnPoseOnOwner(Vector3 position, Quaternion rotation)
+    {
+        const float windowSeconds = 1.5f;
+        const float maxDeviation = 35f;
+
+        float startTime = Time.time;
+        bool logged = false;
+
+        while (Time.time - startTime < windowSeconds)
+        {
+            yield return new WaitForFixedUpdate();
+
+            Vector3 delta = transform.position - position;
+            if (delta.x * delta.x + delta.z * delta.z <= maxDeviation * maxDeviation)
+                continue;
+
+            if (!logged)
+            {
+                logged = true;
+                LogSpawnPoseDeviation(Time.time - startTime, position);
+            }
+
+            ApplyPoseOnOwner(position, rotation);
+        }
+    }
+
+    private void ApplyPoseOnOwner(Vector3 position, Quaternion rotation)
+    {
+        if (playerRigidbody != null)
+        {
+            bool wasKinematic = playerRigidbody.isKinematic;
+            playerRigidbody.isKinematic = true;
+            playerRigidbody.position = position;
+            playerRigidbody.rotation = rotation;
+            playerRigidbody.isKinematic = wasKinematic;
+        }
+
+        transform.SetPositionAndRotation(position, rotation);
+        Physics.SyncTransforms();
+        ResetVelocity();
+
+        if (TryGetComponent<NetworkTransform>(out var netTransform) && netTransform.CanCommitToTransform)
+            netTransform.Teleport(position, rotation, transform.localScale);
+    }
+
+    private void LogSpawnPoseDeviation(float elapsed, Vector3 expected)
+    {
+        string limbs = string.Empty;
+        foreach (Rigidbody body in GetComponentsInChildren<Rigidbody>())
+        {
+            if (body != playerRigidbody)
+                limbs += $" {body.name}={body.position}(kin={body.isKinematic})";
+        }
+
+        Debug.LogWarning($"[{nameof(PlayerNetworkController)}] Spawn pose deviated after {elapsed:0.000}s client={NetworkManager.LocalClientId} transform={transform.position} rb={(playerRigidbody != null ? playerRigidbody.position.ToString() : "null")} rbKinematic={(playerRigidbody != null && playerRigidbody.isKinematic)} controlling={controllingClientId.Value} expected={expected} horizontalDelta={Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(expected.x, expected.z)):0.00} verticalDelta={transform.position.y - expected.y:0.00} limbs:{limbs}");
+    }
+
+    private void LogPoseAfterSpawn(string label)
+    {
+        Debug.Log($"[{nameof(PlayerNetworkController)}] {label} client={NetworkManager.LocalClientId} owner={OwnerClientId} isOwner={IsOwner} pos={transform.position} expected={spawnPosition} scene='{gameObject.scene.name}'.");
+    }
+
+    #endregion
     #region Teleport
+
+    /// <summary>Server: fixa a pose no próprio servidor e só então avisa os clientes, para que o estado replicado nunca parta de uma pose antiga.</summary>
+    public void TeleportServer(Vector3 position, Quaternion rotation)
+    {
+        if (!IsServer)
+        {
+            Debug.LogError($"[{nameof(PlayerNetworkController)}] {nameof(TeleportServer)} can only run on the server.");
+            return;
+        }
+
+        ResetVelocity();
+        transform.SetPositionAndRotation(position, rotation);
+        TeleportClientRpc(position, rotation);
+    }
 
     [ClientRpc]
     public void TeleportClientRpc(Vector3 position, Quaternion rotation)
     {
-        if (playerRigidbody != null && !playerRigidbody.isKinematic)
-        {
-            playerRigidbody.linearVelocity = Vector3.zero;
-            playerRigidbody.angularVelocity = Vector3.zero;
-        }
+        ResetVelocity();
 
         if (playerController != null)
             playerController.OnTeleported();
@@ -208,11 +348,20 @@ public class PlayerNetworkController : NetworkBehaviour
         {
             if (netTransform.CanCommitToTransform)
                 netTransform.Teleport(position, rotation, transform.localScale);
-            else
+            else if (!IsSpawned || IsServer)
                 transform.SetPositionAndRotation(position, rotation);
         }
         else
             transform.SetPositionAndRotation(position, rotation);
+    }
+
+    private void ResetVelocity()
+    {
+        if (playerRigidbody != null && !playerRigidbody.isKinematic)
+        {
+            playerRigidbody.linearVelocity = Vector3.zero;
+            playerRigidbody.angularVelocity = Vector3.zero;
+        }
     }
 
     #endregion
