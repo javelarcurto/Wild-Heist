@@ -1,7 +1,10 @@
 using UnityEngine;
 using Unity.Cinemachine;
+using Unity.Netcode;
+using Unity.VisualScripting;
 
-public class PanTiltFocusTarget : MonoBehaviour
+
+public class PanTiltFocusTarget : MonoBehaviour, IInteractable
 {
     #region "References"
     [SerializeField] public CinemachineCamera virtualCamera;
@@ -11,6 +14,9 @@ public class PanTiltFocusTarget : MonoBehaviour
     [SerializeField] public GameObject player;
     public CinemachinePanTilt panTilt;
     public bool isFocusing = false;
+
+    [SerializeField] private string promptMessage = "Shine";
+    private Rigidbody gatunoRb;
 
     private PlayerController seekerInside;
 
@@ -107,6 +113,28 @@ public class PanTiltFocusTarget : MonoBehaviour
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null && seeker == seekerInside)
             seekerInside = null;
+        gatunoRb.constraints = RigidbodyConstraints.None;
+        gatunoRb.constraints = RigidbodyConstraints.FreezeRotation;
+    }
+    public void OnTriggerStay(Collider other)
+    {
+        NetworkObject netObj = other.GetComponentInParent<NetworkObject>();
+    
+        if (netObj == null || !netObj.IsOwner) return;
+
+        if (netObj.gameObject.name.StartsWith("JaguarPrefab"))
+        {
+            promptMessage = "Impossible to move near shiny objects";
+            gatunoRb = other.gameObject.GetComponent<Rigidbody>();
+            gatunoRb.constraints = RigidbodyConstraints.FreezePositionZ;
+            gatunoRb.constraints = RigidbodyConstraints.FreezePositionX;
+
+
+        }
+        else
+        {
+            promptMessage = "Move the object away so that Jaguar can regain his senses.";
+        }
     }
 
     private static PlayerController GetShineSeeker(Collider other)
@@ -117,6 +145,15 @@ public class PanTiltFocusTarget : MonoBehaviour
 
         return PlayerShineSeeker.IsShineSeeker(playerController.gameObject) ? playerController : null;
     }
+        public string PromptMessage
+    {
+        get => promptMessage;
+        set => promptMessage = value;
+    }
+
+    public virtual string GetInteractionPrompt() => promptMessage;
+    public virtual bool CanInteract(GameObject interactor) => true;
+    public virtual void Interact(GameObject interactor) { }
 
     #endregion
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class FallDamage : NetworkBehaviour
 {
-    private Rigidbody playerRigidbody;
+    private Rigidbody rb;
     private PlayerController playerController;
 
     [Header("Configurações de Queda")]
@@ -20,7 +20,7 @@ public class FallDamage : NetworkBehaviour
 
     private void Awake()
     {
-        playerRigidbody = GetComponent<Rigidbody>();
+        rb = GetComponent<Rigidbody>();
         playerController = GetComponent<PlayerController>();
     }
 
@@ -80,10 +80,13 @@ public class FallDamage : NetworkBehaviour
         if (activate)
         {
             Debug.Log("Ativando ragdoll / animação de queda pesada.");
+            rb.constraints = RigidbodyConstraints.FreezeAll;
         }
         else
         {
             Debug.Log("Levantando do ragdoll / restaurando controle.");
+            rb.constraints = RigidbodyConstraints.None;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
         }
     }
 
