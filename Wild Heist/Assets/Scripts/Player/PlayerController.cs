@@ -111,12 +111,14 @@ public class PlayerController : NetworkBehaviour
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
     public bool IsImprisoned => isImprisoned.Value;
+    public int AnimalHideIndex => animalHideIndex;
     public bool IsGrounded => isGrounded;
     public bool IsHidden => isHidden;
     public PlayerMoveMode CurrentMoveMode => currentMoveMode;
 
     /// <summary>Parâmetro: segundos no ar antes de tocar o chão.</summary>
     public event System.Action<float> OnLanded;
+    public static event System.Action<PlayerController, bool> OnAnyImprisonedChanged;
     public Vector2 MoveInput => inputHandler != null ? inputHandler.MoveInput : Vector2.zero;
 
     public ulong ControllingClientId => networkController != null ? networkController.ControllingClientId : ulong.MaxValue;
@@ -215,6 +217,7 @@ public class PlayerController : NetworkBehaviour
     private void HandleImprisonedChanged(bool previous, bool current)
     {
         ApplyImprisonedPhysics(current);
+        OnAnyImprisonedChanged?.Invoke(this, current);
 
         if (CharacterSelectionUI.Instance != null && CharacterSelectionUI.Instance.IsOpen)
             CharacterSelectionUI.Instance.RefreshSlotsVisualState();
@@ -851,6 +854,8 @@ private void SetHideState(bool hide, int animalIndex)
     public override void OnNetworkDespawn()
     {
         isImprisoned.OnValueChanged -= HandleImprisonedChanged;
+        if (isImprisoned.Value)
+            OnAnyImprisonedChanged?.Invoke(this, false);
 
         if (playerStamina != null)
         {
