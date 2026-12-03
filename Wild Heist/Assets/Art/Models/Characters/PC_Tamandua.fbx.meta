@@ -12,12 +12,22 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TEX_TamanduaBody.001
+    second: {fileID: 2100000, guid: 1371dbac1be14d34381cd3fffd3078d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TEX_TamanduaCloth
     second: {fileID: 2100000, guid: f765dfdb3eeb88a4da398b7e47875fd3, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: TEX_TamanduaHead
+    second: {fileID: 2100000, guid: a3fccb9594542e74481db802d75c3490, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TEX_TamanduaHead.001
     second: {fileID: 2100000, guid: a3fccb9594542e74481db802d75c3490, type: 2}
   materials:
     materialImportMode: 2
