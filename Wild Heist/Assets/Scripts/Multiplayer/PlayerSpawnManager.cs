@@ -1,8 +1,8 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerSpawnManager : MonoBehaviour
 {
@@ -34,18 +34,14 @@ public class PlayerSpawnManager : MonoBehaviour
     private readonly Dictionary<ulong, int> clientSpawnIndices = new Dictionary<ulong, int>();
     private int nextSpawnIndex = 0;
     private bool gameplayInitialized = false;
+    private NetworkSceneManager subscribedSceneManager;
 
     #endregion
     #region Lifecycle
 
+    /// <summary>A instância da cena recém-carregada assume o singleton, mesmo enquanto a cena anterior ainda está descarregando.</summary>
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Instance = this;
     }
 
@@ -59,8 +55,6 @@ public class PlayerSpawnManager : MonoBehaviour
 
         if (sceneData.SceneType == SceneType.Lobby)
             CheckAndSpawnReadyPlayers();
-        else
-            StartCoroutine(InitializeGameplaySpawningCoroutine());
     }
 
     private void OnEnable()
@@ -71,11 +65,20 @@ public class PlayerSpawnManager : MonoBehaviour
             LobbyNetworkController.Instance.OnPlayerDataListChanged += CheckAndSpawnReadyPlayers;
         }
 
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
-        {
-            NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
-            NetworkManager.Singleton.OnClientConnectedCallback += HandleClientConnected;
-        }
+        NetworkManager networkManager = NetworkManager.Singleton;
+
+        if (networkManager == null || !networkManager.IsServer)
+            return;
+
+        networkManager.OnClientConnectedCallback -= HandleClientConnected;
+        networkManager.OnClientConnectedCallback += HandleClientConnected;
+
+        if (networkManager.SceneManager == null)
+            return;
+
+        subscribedSceneManager = networkManager.SceneManager;
+        subscribedSceneManager.OnLoadEventCompleted -= HandleLoadEventCompleted;
+        subscribedSceneManager.OnLoadEventCompleted += HandleLoadEventCompleted;
     }
 
     private void OnDisable()
@@ -83,8 +86,14 @@ public class PlayerSpawnManager : MonoBehaviour
         if (LobbyNetworkController.Instance != null)
             LobbyNetworkController.Instance.OnPlayerDataListChanged -= CheckAndSpawnReadyPlayers;
 
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
+        if (NetworkManager.Singleton != null)
             NetworkManager.Singleton.OnClientConnectedCallback -= HandleClientConnected;
+
+        if (subscribedSceneManager != null)
+        {
+            subscribedSceneManager.OnLoadEventCompleted -= HandleLoadEventCompleted;
+            subscribedSceneManager = null;
+        }
     }
 
     private void OnDestroy()
@@ -104,41 +113,45 @@ public class PlayerSpawnManager : MonoBehaviour
         if (sceneData == null)
             return;
 
-        if (sceneData.SceneType == SceneType.Gameplay && !gameplayInitialized)
+        if (sceneData.SceneType != SceneType.Gameplay || !gameplayInitialized)
             return;
 
-        if (sceneData.SceneType == SceneType.Gameplay)
-            StartCoroutine(SpawnDelayed(clientId));
-    }
-
-    private IEnumerator SpawnDelayed(ulong clientId)
-    {
-        yield return new WaitForSeconds(0.1f);
         SpawnOrRepositionPlayer(clientId);
     }
 
-    private IEnumerator InitializeGameplaySpawningCoroutine()
+    /// <summary>Server: só spawna os jogadores de uma cena Gameplay depois que todos os clientes terminaram de carregá-la.</summary>
+    private void HandleLoadEventCompleted(
+        string sceneName,
+        LoadSceneMode loadSceneMode,
+        List<ulong> clientsCompleted,
+        List<ulong> clientsTimedOut)
     {
-        yield return null;
-        yield return new WaitForSeconds(0.1f);
+        if (gameplayInitialized || sceneData == null || sceneData.SceneType != SceneType.Gameplay)
+            return;
+
+        if (sceneName != gameObject.scene.name)
+            return;
 
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
-            yield break;
+            return;
 
-        foreach (KeyValuePair<ulong, NetworkClient> clientPair in NetworkManager.Singleton.ConnectedClients)
-        {
-            ulong clientId = clientPair.Key;
-            SpawnOrRepositionPlayer(clientId);
-        }
+        if (clientsTimedOut != null && clientsTimedOut.Count > 0)
+            Debug.LogWarning($"[{nameof(PlayerSpawnManager)}] {clientsTimedOut.Count} client(s) timed out loading '{sceneName}'.");
 
         gameplayInitialized = true;
+
+        List<ulong> connectedClientIds = new List<ulong>(NetworkManager.Singleton.ConnectedClients.Keys);
+
+        for (int i = 0; i < connectedClientIds.Count; i++)
+            SpawnOrRepositionPlayer(connectedClientIds[i]);
     }
 
     public void CheckAndSpawnReadyPlayers()
     {
         if (NetworkManager.Singleton == null ||
             !NetworkManager.Singleton.IsServer ||
-            LobbyNetworkController.Instance == null)
+            LobbyNetworkController.Instance == null ||
+            (sceneData != null && sceneData.SceneType == SceneType.Gameplay))
             return;
 
         foreach (var player in LobbyNetworkController.Instance.Players)
@@ -206,11 +219,22 @@ public class PlayerSpawnManager : MonoBehaviour
         if (string.IsNullOrEmpty(playerName))
             playerName = $"Player {clientId + 1}";
 
-        if (client.PlayerObject != null && client.PlayerObject.IsSpawned)
+        NetworkObject existingPlayer = client.PlayerObject;
+
+        if (existingPlayer != null && existingPlayer.IsSpawned)
         {
-            RepositionExistingPlayer(client.PlayerObject, spawnPoint, playerName);
-            spawnedClients.Add(clientId);
-            return;
+            if (existingPlayer.gameObject.scene == gameObject.scene)
+            {
+                if (spawnedClients.Contains(clientId))
+                    return;
+
+                RepositionExistingPlayer(existingPlayer, spawnPoint, playerName);
+                spawnedClients.Add(clientId);
+                return;
+            }
+
+            Debug.Log($"[{nameof(PlayerSpawnManager)}] Despawning player of client {clientId} left over from scene '{existingPlayer.gameObject.scene.name}' before spawning in '{gameObject.scene.name}'.");
+            existingPlayer.Despawn(true);
         }
 
         SpawnNewPlayer(clientId, characterId, playerName, spawnPoint);
@@ -218,6 +242,8 @@ public class PlayerSpawnManager : MonoBehaviour
 
     private void RepositionExistingPlayer(NetworkObject playerObject, Transform spawnPoint, string playerName)
     {
+        Debug.Log($"[{nameof(PlayerSpawnManager)}] Repositioning existing player of client {playerObject.OwnerClientId} to '{spawnPoint.name}' {spawnPoint.position} in scene '{gameObject.scene.name}'.");
+
         if (playerObject.TryGetComponent<PlayerController>(out PlayerController playerController))
         {
             playerController.SetControllingClientServer(playerObject.OwnerClientId);
@@ -233,18 +259,27 @@ public class PlayerSpawnManager : MonoBehaviour
         GameObject prefabToSpawn = GetPrefabForCharacter(characterId);
 
         if (prefabToSpawn == null)
+        {
+            Debug.LogError($"[{nameof(PlayerSpawnManager)}] No prefab configured for character {characterId}; client {clientId} was not spawned.");
             return;
+        }
 
         GameObject playerInstance = Instantiate(prefabToSpawn, spawnPoint.position, spawnPoint.rotation);
+        SceneManager.MoveGameObjectToScene(playerInstance, gameObject.scene);
         NetworkObject netObj = playerInstance.GetComponent<NetworkObject>();
 
         if (netObj == null)
         {
+            Debug.LogError($"[{nameof(PlayerSpawnManager)}] Prefab '{prefabToSpawn.name}' has no NetworkObject; client {clientId} was not spawned.");
             Destroy(playerInstance);
             return;
         }
 
+        if (playerInstance.TryGetComponent<PlayerNetworkController>(out PlayerNetworkController spawnPoseController))
+            spawnPoseController.SetSpawnPoseServer(spawnPoint.position, spawnPoint.rotation);
+
         netObj.SpawnAsPlayerObject(clientId, true);
+        Debug.Log($"[{nameof(PlayerSpawnManager)}] Spawned character {characterId} for client {clientId} at '{spawnPoint.name}' {spawnPoint.position} in scene '{gameObject.scene.name}'.");
         spawnedClients.Add(clientId);
 
         if (AvailableCharacterManager.Instance != null)

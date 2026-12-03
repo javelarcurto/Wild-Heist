@@ -34,14 +34,9 @@ public class AvailableCharacterManager : NetworkBehaviour
     #endregion
     #region Lifecycle
 
+    /// <summary>A instância da cena recém-carregada assume o singleton, mesmo enquanto a cena anterior ainda está descarregando.</summary>
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Instance = this;
     }
 

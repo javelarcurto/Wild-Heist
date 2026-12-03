@@ -845,7 +845,7 @@ private void SetHideState(bool hide, int animalIndex)
     public void Teleport(Vector3 position, Quaternion rotation)
     {
         if (networkController != null)
-            networkController.TeleportClientRpc(position, rotation);
+            networkController.TeleportServer(position, rotation);
     }
 
     #endregion

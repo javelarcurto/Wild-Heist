@@ -28,7 +28,7 @@ public class CagePatrolStateHandler : IEnemyStateHandler
         if (enemy.Chase == null)
             return;
 
-        enemy.ChangeState(EnemyState.Chase, clientId);
+        EnemyReaction.TryBeginSpotting(enemy, clientId, PlayerDetectionFilter.Standard);
     }
 
     public void Exit(Enemy enemy)

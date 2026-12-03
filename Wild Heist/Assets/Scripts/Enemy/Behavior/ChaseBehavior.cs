@@ -1,6 +1,5 @@
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public enum ChaseTickResult
 {
@@ -14,8 +13,6 @@ public class ChaseBehavior : MonoBehaviour
 {
     [SerializeField] private float chaseSpeed = 5.5f;
     [SerializeField, Min(0.1f)] private float chaseRadius = 12f;
-    [FormerlySerializedAs("loseTargetDistanceMultiplier")]
-    [SerializeField, HideInInspector] private float legacyLoseTargetDistanceMultiplier = 1.5f;
     [SerializeField, Min(0f)] private float loseSightGraceSeconds = 2f;
     [SerializeField, Min(0.1f)] private float postLeashRadius = 10f;
     [SerializeField] private float catchDistance = 1.25f;
@@ -194,7 +191,8 @@ public class ChaseBehavior : MonoBehaviour
             playerObject.transform,
             transform.position,
             targetPosition,
-            detection.ObstacleMask);
+            detection.ObstacleMask,
+            detection.SeeThroughMask);
     }
 
     private bool TryGetTarget(out Vector3 position, out NetworkObject playerObject)

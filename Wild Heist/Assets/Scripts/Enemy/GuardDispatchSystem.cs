@@ -45,6 +45,24 @@ public class GuardDispatchSystem : NetworkBehaviour
 
     public static bool TryFindNearestReceiver(Vector3 worldPosition, Enemy exclude, out Enemy guard)
     {
+        return TryFindNearest(worldPosition, exclude, out guard);
+    }
+
+    /// <summary>Server: sends the nearest dispatch receiver to investigate <paramref name="point"/>, restarting Investigate if it is already busy with one.</summary>
+    public static bool TryAttractNearestInvestigate(Vector3 point, Enemy exclude, out Enemy guard)
+    {
+        if (!TryFindNearest(point, exclude, out guard))
+            return false;
+
+        if (guard.CurrentState == EnemyState.Investigate)
+            guard.ChangeState(EnemyState.Patrol, PatrolEntry.Resume);
+
+        guard.ChangeState(EnemyState.Investigate, point);
+        return guard.CurrentState == EnemyState.Investigate;
+    }
+
+    private static bool TryFindNearest(Vector3 worldPosition, Enemy exclude, out Enemy guard)
+    {
         guard = null;
 
         if (Instance == null || !Instance.IsServer)

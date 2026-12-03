@@ -102,6 +102,8 @@ GameObject:
   - component: {fileID: 8100000000000000001}
   - component: {fileID: 8100000000000000002}
   - component: {fileID: 8100000000000000003}
+  - component: {fileID: 2797152117811223396}
+  - component: {fileID: 7239019114675241717}
   m_Layer: 11
   m_Name: SentinelNPC
   m_TagString: Untagged
@@ -334,7 +336,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChaseBehavior
   chaseSpeed: 6
   chaseRadius: 12
-  legacyLoseTargetDistanceMultiplier: 4
   loseSightGraceSeconds: 2
   postLeashRadius: 25
   catchDistance: 1.25
@@ -350,16 +351,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2c3d4e5f6789012345678abcdef0123, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetection
+  ShowTopMostFoldoutHeaderGroup: 1
   detectionShape: 0
   detectionRadius: 10
   viewAngleDegrees: 65
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 136
+  seeThroughMask:
+    serializedVersion: 2
+    m_Bits: 65536
   maxFloorSeparation: 2
   floorMask:
     serializedVersion: 2
     m_Bits: 8
+  minimumDialogueRadius: 1
+  dialogueReachMargin: 0.5
+  radiusRestoreSeconds: 1.5
 --- !u!114 &2601647570677881592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -376,6 +384,7 @@ MonoBehaviour:
   defaultViewColor: {r: 1, g: 0.4, b: 0.1, a: 0.28}
   alertViewColor: {r: 1, g: 0.1, b: 0.1, a: 0.4}
   suspiciousViewColor: {r: 1, g: 0.85, b: 0.1, a: 0.35}
+  confirmViewColor: {r: 1, g: 0.55, b: 0.05, a: 0.5}
   disabledViewColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.03}
   groundMask:
     serializedVersion: 2
@@ -542,7 +551,125 @@ MonoBehaviour:
       NameHash: 1080829965
       Synchronize: 1
       ParameterType: 9
+    - name: Speed
+      NameHash: -823668238
+      Synchronize: 1
+      ParameterType: 1
   AnimatorParametersExpanded: 0
+--- !u!82 &2797152117811223396
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &7239019114675241717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b1cee15397de643a9e98ccdd96dcb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SightConfirmBehavior
+  ShowTopMostFoldoutHeaderGroup: 1
+  confirmDuration: 2
+  turnSpeed: 180
+  spottingStartedClip: {fileID: 0}
+  playerConfirmedClip: {fileID: 0}
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0

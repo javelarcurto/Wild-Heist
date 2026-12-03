@@ -10,6 +10,7 @@ public readonly struct DetectionContext
     public readonly float DetectionRadius;
     public readonly float ViewAngleDegrees;
     public readonly LayerMask ObstacleMask;
+    public readonly LayerMask SeeThroughMask;
 
     public DetectionContext(
         Transform sensor,
@@ -19,7 +20,8 @@ public readonly struct DetectionContext
         Vector3 playerPosition,
         float detectionRadius,
         float viewAngleDegrees,
-        LayerMask obstacleMask)
+        LayerMask obstacleMask,
+        LayerMask seeThroughMask)
     {
         Sensor = sensor;
         PlayerRoot = playerRoot;
@@ -29,5 +31,6 @@ public readonly struct DetectionContext
         DetectionRadius = detectionRadius;
         ViewAngleDegrees = viewAngleDegrees;
         ObstacleMask = obstacleMask;
+        SeeThroughMask = seeThroughMask;
     }
 }
