@@ -9,6 +9,7 @@ public class PlayerCameraFocus : MonoBehaviour
     [Header("References")]
     [SerializeField] private CinemachinePanTilt panTilt;
     [SerializeField] private CinemachineInputAxisController lookInput;
+    [SerializeField] private CinemachineCamera[] cameras;
 
     [Header("Focus")]
     [SerializeField, Min(0.1f)] private float focusSpeed = 6f;
@@ -35,6 +36,11 @@ public class PlayerCameraFocus : MonoBehaviour
 
         if (lookInput == null)
             Debug.LogError($"[{nameof(PlayerCameraFocus)}] '{name}' has no {nameof(CinemachineInputAxisController)} assigned.");
+
+        //foreach (CinemachineCamera c in cameras)
+        //{
+        //    c.Target.TrackingTarget = 
+        //}
     }
 
     private void OnDestroy()
