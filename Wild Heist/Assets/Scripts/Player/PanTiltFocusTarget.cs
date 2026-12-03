@@ -24,6 +24,8 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
     [SerializeField] private LayerMask obstacleLayer;
     [SerializeField] private bool isBlockedByWall = false;
 
+    public PlayerInteraction jaguarInteract;
+
     #endregion
     #region "Look"
      void Start()
@@ -49,7 +51,6 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
         if (isInsideArea)
         {
             Debug.Log("Player in shine");
-            // Faz um Raycast do objeto/câmera até o player para checar se há paredes no meio
             Vector3 origin = transform.position;
             Vector3 targetPos = seekerInside.transform.position;
             Vector3 directionToPlayer = targetPos - origin;
@@ -106,6 +107,11 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null)
             seekerInside = seeker;
+        if (other.gameObject.name.StartsWith("JaguarPrefab"))
+        {
+            jaguarInteract = other.GetComponent<PlayerInteraction>();
+            jaguarInteract.enabled = false;
+        }
     }
 
     public void OnTriggerExit(Collider other)
@@ -113,27 +119,10 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null && seeker == seekerInside)
             seekerInside = null;
-        gatunoRb.constraints = RigidbodyConstraints.None;
-        gatunoRb.constraints = RigidbodyConstraints.FreezeRotation;
-    }
-    public void OnTriggerStay(Collider other)
-    {
-        NetworkObject netObj = other.GetComponentInParent<NetworkObject>();
-    
-        if (netObj == null || !netObj.IsOwner) return;
-
-        if (netObj.gameObject.name.StartsWith("JaguarPrefab"))
+        if (other.gameObject.name.StartsWith("JaguarPrefab"))
         {
-            promptMessage = "Impossible to move near shiny objects";
-            gatunoRb = other.gameObject.GetComponent<Rigidbody>();
-            gatunoRb.constraints = RigidbodyConstraints.FreezePositionZ;
-            gatunoRb.constraints = RigidbodyConstraints.FreezePositionX;
-
-
-        }
-        else
-        {
-            promptMessage = "Move the object away so that Jaguar can regain his senses.";
+            jaguarInteract.enabled = true;
+            jaguarInteract = null;
         }
     }
 
