@@ -355,6 +355,7 @@ GameObject:
   - component: {fileID: -1258422752622486384}
   - component: {fileID: 8869703046252099539}
   - component: {fileID: 3586530742774188335}
+  - component: {fileID: 1232617034031771771}
   m_Layer: 10
   m_Name: AnteaterPrefab
   m_TagString: Player
@@ -609,7 +610,6 @@ MonoBehaviour:
   colHide: {fileID: 0}
   hidePlayer: 0
   cameraTarget: {fileID: 4583925388773094310}
-  weightCarried: 5
   carryCapacity: 5
   characterId: -1
 --- !u!114 &1140000000000000004
@@ -718,13 +718,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6a7b8c9d0e10c1d2e3f405162738456, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionUI
-  crosshairDot: {fileID: 0}
-  promptText: {fileID: 0}
+  cursorContainer: {fileID: 0}
+  reticleRing: {fileID: 0}
+  reticleDot: {fileID: 0}
+  pawClaws: {fileID: 0}
   holdProgressUI: {fileID: 0}
-  normalColor: {r: 1, g: 1, b: 1, a: 0.5}
-  interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
-  normalSize: 6
-  interactableSize: 10
+  promptText: {fileID: 0}
+  cursorBaseSize: 80
+  throwAimSizeMultiplier: 1.35
+  cursorColor: {r: 1, g: 1, b: 1, a: 1}
+  pawPopDuration: 0.18
+  pawRetractDuration: 0.12
 --- !u!114 &3002601416934768113
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -792,6 +796,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   safeHeight: 3
   upDelay: 2
+  ragdoll: {fileID: 0}
 --- !u!114 &3586530742774188335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -808,6 +813,21 @@ MonoBehaviour:
   maxGrabDistance: 3.5
   rotationSpeed: 12
   followLerp: 18
+--- !u!114 &1232617034031771771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42cfc269fc4d0be43b99e9a85b519bc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ragdollActive
+  joints: []
+  animator: {fileID: 0}
+  die: 0
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

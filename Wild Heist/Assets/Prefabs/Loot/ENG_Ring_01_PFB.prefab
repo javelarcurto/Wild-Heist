@@ -392,10 +392,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PanTiltFocusTarget
   virtualCamera: {fileID: 0}
   targetObject: {fileID: 4351253022688156167}
-  panSpeed: 5
+  panSpeed: 50
   player: {fileID: 0}
   panTilt: {fileID: 0}
   isFocusing: 0
+  promptMessage: Shine
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 136

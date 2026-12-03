@@ -303,6 +303,7 @@ GameObject:
   - component: {fileID: 7388070297626971885}
   - component: {fileID: 2959399975244112909}
   - component: {fileID: 7850607374053719341}
+  - component: {fileID: 3472910190033088399}
   m_Layer: 10
   m_Name: ParrotPrefab
   m_TagString: Player
@@ -539,7 +540,6 @@ MonoBehaviour:
   colHide: {fileID: 0}
   hidePlayer: 1
   cameraTarget: {fileID: 4583925388773094310}
-  weightCarried: 0
   carryCapacity: 0
   characterId: -1
 --- !u!114 &1140000000000000004
@@ -740,6 +740,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   safeHeight: 3
   upDelay: 2
+  ragdoll: {fileID: 0}
 --- !u!114 &2959399975244112909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -767,6 +768,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDisguise
   ShowTopMostFoldoutHeaderGroup: 1
   holdDuration: 2
+--- !u!114 &3472910190033088399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42cfc269fc4d0be43b99e9a85b519bc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ragdollActive
+  joints: []
+  animator: {fileID: 0}
+  die: 0
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0

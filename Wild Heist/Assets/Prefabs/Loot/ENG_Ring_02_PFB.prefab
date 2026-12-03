@@ -191,7 +191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3826166182
+  GlobalObjectIdHash: 3249304035
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -303,13 +303,12 @@ MonoBehaviour:
   carryRotationOffset: {x: 0, y: 0, z: 0}
   objectRigidbody: {fileID: -5984412581028894863}
   objectCollider: {fileID: 0}
-  objectMass: 1
   canBePushed: 1
   canBeCarried: 1
-  pickupWeightRequirement: 0
   safeDropIgnoreDuration: 0.35
   carryNoiseProfile: {fileID: 0}
   isSuspiciousToCarry: 1
+  maxCoopSeparation: 4.5
 --- !u!114 &-4490861355202109974
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -393,10 +392,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PanTiltFocusTarget
   virtualCamera: {fileID: 0}
   targetObject: {fileID: 4351253022688156167}
-  panSpeed: 5
+  panSpeed: 50
   player: {fileID: 0}
   panTilt: {fileID: 0}
   isFocusing: 0
+  promptMessage: Shine
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 128

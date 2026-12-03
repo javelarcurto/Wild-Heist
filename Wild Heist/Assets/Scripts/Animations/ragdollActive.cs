@@ -7,7 +7,7 @@ public class ragdollActive : MonoBehaviour
     [SerializeField] GameObject [] joints;
     [SerializeField] Animator animator;
     [SerializeField] bool die= false;
-    void Start()
+    void Awake()
     {
         foreach(GameObject joint in joints)
         {
@@ -24,13 +24,24 @@ public class ragdollActive : MonoBehaviour
             Die();
         }
     }
-    void Die()
+    public void Die()
     {   
         animator.enabled=false;
         foreach(GameObject joint in joints)
         {
             joint.GetComponent<Rigidbody>(). isKinematic= false;
         }
+        Debug.Log("RagdollAtivado");
+    }
+    public void Live()
+    {
+    {   
+        animator.enabled=true;
+        foreach(GameObject joint in joints)
+        {
+            joint.GetComponent<Rigidbody>(). isKinematic= true;
+        }
+    }
     }
 
  

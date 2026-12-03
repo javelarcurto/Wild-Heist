@@ -18,10 +18,13 @@ public class FallDamage : NetworkBehaviour
     private float highestPoint;
     private bool isFalling;
 
+    public ragdollActive ragdoll;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         playerController = GetComponent<PlayerController>();
+        ragdoll = GetComponent<ragdollActive>();
     }
 
     private void Update()
@@ -80,11 +83,13 @@ public class FallDamage : NetworkBehaviour
         if (activate)
         {
             Debug.Log("Ativando ragdoll / animação de queda pesada.");
+            ragdoll.Die();
             rb.constraints = RigidbodyConstraints.FreezeAll;
         }
         else
         {
             Debug.Log("Levantando do ragdoll / restaurando controle.");
+            ragdoll.Live();
             rb.constraints = RigidbodyConstraints.None;
             rb.constraints = RigidbodyConstraints.FreezeRotation;
         }
