@@ -23,6 +23,7 @@ public class PlayerInteraction : NetworkBehaviour
     private InteractionNoise activeHoldNoise;
     private PlayerSuspicion suspicion;
     private SuspiciousInteraction activeHoldSuspicion;
+    private PlayerPickpocket playerPickpocket;
 
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
@@ -63,6 +64,7 @@ public class PlayerInteraction : NetworkBehaviour
         playerController = GetComponent<PlayerController>();
         noiseEmitter = GetComponent<PlayerNoiseEmitter>();
         suspicion = GetComponent<PlayerSuspicion>();
+        playerPickpocket = GetComponent<PlayerPickpocket>();
 
         if (playerController != null && playerController.IsLocallyControlled)
             EnableInput();
@@ -214,9 +216,9 @@ public class PlayerInteraction : NetworkBehaviour
             if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
                 continue;
 
-            IInteractable candidate = hits[i].collider.GetComponentInParent<IInteractable>() ?? hits[i].collider.GetComponent<IInteractable>() ?? hits[i].collider.GetComponentInChildren<IInteractable>();
+            IInteractable candidate = ResolveBestInteractable(hits[i].collider);
 
-            if (candidate == null || !candidate.CanInteract(gameObject))
+            if (candidate == null)
                 continue;
 
             if (candidate is Component candidateComponent)
@@ -235,6 +237,53 @@ public class PlayerInteraction : NetworkBehaviour
         }
 
         return null;
+    }
+
+    private IInteractable ResolveBestInteractable(Collider hitCollider)
+    {
+        if (hitCollider == null)
+            return null;
+
+        IInteractable fallback = null;
+
+        IInteractable[] parentInteractables = hitCollider.GetComponentsInParent<IInteractable>(true);
+        if (TryPickFromArray(parentInteractables, ref fallback, out IInteractable priority))
+            return priority;
+
+        IInteractable[] localInteractables = hitCollider.GetComponents<IInteractable>();
+        if (TryPickFromArray(localInteractables, ref fallback, out priority))
+            return priority;
+
+        IInteractable[] childInteractables = hitCollider.GetComponentsInChildren<IInteractable>(true);
+        if (TryPickFromArray(childInteractables, ref fallback, out priority))
+            return priority;
+
+        return fallback;
+    }
+
+    private bool TryPickFromArray(IInteractable[] candidates, ref IInteractable fallback, out IInteractable priority)
+    {
+        priority = null;
+        if (candidates == null)
+            return false;
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            IInteractable candidate = candidates[i];
+            if (candidate == null || !candidate.CanInteract(gameObject))
+                continue;
+
+            if (candidate is EnemyPickpocketTarget)
+            {
+                priority = candidate;
+                return true;
+            }
+
+            if (fallback == null)
+                fallback = candidate;
+        }
+
+        return false;
     }
 
     private void UpdateHoldInteraction()
@@ -323,6 +372,13 @@ public class PlayerInteraction : NetworkBehaviour
 
                 activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
                 SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
+
+                if (holdInteractable is EnemyPickpocketTarget pickpocketTarget)
+                {
+                    if (playerPickpocket == null)
+                        playerPickpocket = GetComponent<PlayerPickpocket>();
+                    playerPickpocket?.BeginPickpocket(pickpocketTarget);
+                }
             }
             else
             {
@@ -359,13 +415,20 @@ public class PlayerInteraction : NetworkBehaviour
 
     public void CancelHoldFromExternal()
     {
-        CancelHold();
+        CancelHold(notifyPickpocketServer: false);
     }
 
-    private void CancelHold()
+    private void CancelHold(bool notifyPickpocketServer = true)
     {
         if (!isHoldingInteract && activeHoldInteractable == null && activeDisguiseHold == PlayerDisguise.HoldAction.None)
             return;
+
+        if (notifyPickpocketServer && activeHoldInteractable is EnemyPickpocketTarget)
+        {
+            if (playerPickpocket == null)
+                playerPickpocket = GetComponent<PlayerPickpocket>();
+            playerPickpocket?.CancelPickpocket();
+        }
 
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Cancel);
         activeHoldNoise = null;

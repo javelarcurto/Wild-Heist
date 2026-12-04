@@ -16,7 +16,6 @@ public static class EnemyReaction
         hasLoggedMissingGuardReport = false;
     }
 
-    /// <summary>Server: routes sight reaction by <see cref="NpcArchetype"/>.</summary>
     public static bool TryReactToSight(Enemy enemy, ulong clientId, Vector3 playerPosition)
     {
         if (enemy == null)
@@ -42,19 +41,18 @@ public static class EnemyReaction
         }
     }
 
-    /// <summary>Server: the only sight gateway. Enters Spotting; the archetype reaction runs only after the secondary fan reaches the player.</summary>
     public static bool TryBeginSpotting(Enemy enemy, ulong clientId, PlayerDetectionFilter filter)
     {
         if (enemy == null)
             return false;
 
+        if (TryHandleFlagrantPickpocketSight(enemy, clientId))
+            return true;
+
         if (enemy.SightConfirm == null)
         {
             if (!hasLoggedMissingSightConfirm)
-            {
-                Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' sees players but has no {nameof(SightConfirmBehavior)}. Add it to the NPC prefab.");
                 hasLoggedMissingSightConfirm = true;
-            }
 
             return false;
         }
@@ -64,6 +62,29 @@ public static class EnemyReaction
 
         enemy.ChangeState(EnemyState.Spotting, context);
         return enemy.CurrentState == EnemyState.Spotting;
+    }
+
+    private static bool TryHandleFlagrantPickpocketSight(Enemy enemy, ulong clientId)
+    {
+        if (Unity.Netcode.NetworkManager.Singleton == null || !Unity.Netcode.NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject == null)
+            return false;
+
+        if (!client.PlayerObject.TryGetComponent<PlayerSuspicion>(out var suspicion) || !suspicion.IsPickpocketingServer)
+            return false;
+
+        if (client.PlayerObject.TryGetComponent<PlayerPickpocket>(out var pickpocket))
+            pickpocket.CancelPickpocketServer(notifyClient: true);
+
+        if (enemy.Chase != null)
+        {
+            enemy.ChangeState(EnemyState.Chase, clientId);
+            return true;
+        }
+
+        if (enemy.GuardReport != null)
+            return TryReportToGuard(enemy, clientId, client.PlayerObject.transform.position);
+
+        return false;
     }
 
     private static bool TryResolveSpottingReturn(Enemy enemy, ulong clientId, PlayerDetectionFilter filter, out SpottingContext context)
@@ -96,7 +117,6 @@ public static class EnemyReaction
         }
     }
 
-    /// <summary>Server: Chase or RaiseAlarm based on components (Investigate / Talk Alerted path).</summary>
     public static bool TryReact(Enemy enemy, ulong clientId)
     {
         return TryReactToSight(enemy, clientId, enemy != null ? enemy.transform.position : Vector3.zero);
@@ -110,10 +130,7 @@ public static class EnemyReaction
         if (AlarmSystem.Instance == null)
         {
             if (!hasLoggedMissingAlarmSystem)
-            {
-                Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' detected a player but no {nameof(AlarmSystem)} is in the scene. Add one per gameplay scene.");
                 hasLoggedMissingAlarmSystem = true;
-            }
 
             return false;
         }
@@ -138,10 +155,7 @@ public static class EnemyReaction
         if (enemy.GuardReport == null)
         {
             if (!hasLoggedMissingGuardReport)
-            {
-                Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' must report to guards but has no {nameof(GuardReportBehavior)}. Add it to the NPC prefab.");
                 hasLoggedMissingGuardReport = true;
-            }
 
             return false;
         }
@@ -149,10 +163,7 @@ public static class EnemyReaction
         if (!GuardDispatchSystem.TryFindNearestReceiver(playerPosition, enemy, out Enemy guard))
         {
             if (!hasLoggedMissingGuardCall)
-            {
-                Debug.LogError($"[{nameof(EnemyReaction)}] '{enemy.name}' could not find a dispatch receiver. Add {nameof(GuardDispatchSystem)} and Patroller/Alarmist guards.");
                 hasLoggedMissingGuardCall = true;
-            }
 
             return false;
         }

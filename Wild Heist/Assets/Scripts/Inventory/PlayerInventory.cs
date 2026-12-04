@@ -110,6 +110,23 @@ public class PlayerInventory : NetworkBehaviour
         return slot0.Value != 0 && slot1.Value != 0 && slot2.Value != 0;
     }
 
+    public bool CanStoreAdditionalItem(ItemData item)
+    {
+        if (item == null || item.ItemId <= 0)
+            return false;
+
+        if (FindFirstEmptySlot() == -1)
+            return false;
+
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
+        if (playerController != null && !playerController.CanCarryAdditionalWeight(item.Weight))
+            return false;
+
+        return true;
+    }
+
     public int FindFirstEmptySlot()
     {
         if (slot0.Value == 0) return 0;
