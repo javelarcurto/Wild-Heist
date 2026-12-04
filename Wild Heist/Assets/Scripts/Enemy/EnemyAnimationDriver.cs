@@ -18,6 +18,7 @@ public class EnemyAnimationDriver : MonoBehaviour
     private bool hasRunTrigger;
     private bool parametersResolved;
     private bool runTriggerLatched;
+    private readonly System.Collections.Generic.HashSet<string> warnedMissingParameters = new();
 
     private void Awake()
     {
@@ -73,7 +74,7 @@ public class EnemyAnimationDriver : MonoBehaviour
 
         if (!HasParameter(triggerName, AnimatorControllerParameterType.Trigger))
         {
-            Debug.LogError($"[{nameof(EnemyAnimationDriver)}] '{name}' animator has no trigger '{triggerName}'.");
+            WarnMissingParameterOnce("trigger", triggerName);
             return;
         }
 
@@ -87,11 +88,19 @@ public class EnemyAnimationDriver : MonoBehaviour
 
         if (!HasParameter(boolName, AnimatorControllerParameterType.Bool))
         {
-            Debug.LogError($"[{nameof(EnemyAnimationDriver)}] '{name}' animator has no bool '{boolName}'.");
+            WarnMissingParameterOnce("bool", boolName);
             return;
         }
 
         animator.SetBool(boolName, value);
+    }
+
+    private void WarnMissingParameterOnce(string kind, string parameterName)
+    {
+        if (!warnedMissingParameters.Add($"{kind}:{parameterName}"))
+            return;
+
+        Debug.LogWarning($"[{nameof(EnemyAnimationDriver)}] '{name}' animator has no {kind} '{parameterName}'; animation will be skipped.");
     }
 
     private void EnsureParameters()
