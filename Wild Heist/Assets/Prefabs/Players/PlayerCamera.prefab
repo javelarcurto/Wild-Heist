@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7279098608244801969}
   - component: {fileID: 1371746798719542474}
   - component: {fileID: 5934674792119666164}
+  - component: {fileID: 7418529630147258369}
   m_Layer: 0
   m_Name: PlayerCamera
   m_TagString: Untagged
@@ -62,7 +63,7 @@ MonoBehaviour:
   Lens:
     FieldOfView: 60
     OrthographicSize: 5
-    NearClipPlane: 0.1
+    NearClipPlane: 0.08
     FarClipPlane: 500
     Dutch: 0
     ModeOverride: 0
@@ -91,20 +92,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 625c14eee3ad46c99df7c7c891ef668a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineThirdPersonFollow
-  Damping: {x: 0.1, y: 0.5, z: 0.3}
-  ShoulderOffset: {x: 0.8, y: 0.5, z: 0}
-  VerticalArmLength: 0.5
+  Damping: {x: 0.05, y: 0.12, z: 0.05}
+  ShoulderOffset: {x: 0.55, y: 0.22, z: 0}
+  VerticalArmLength: 0.2
   CameraSide: 1
-  CameraDistance: 2
+  CameraDistance: 2.8
   AvoidObstacles:
     Enabled: 1
     CollisionFilter:
       serializedVersion: 2
       m_Bits: 49289
     IgnoreTag: 
-    CameraRadius: 0.2
-    DampingIntoCollision: 0
-    DampingFromCollision: 0.5
+    CameraRadius: 0.22
+    DampingIntoCollision: 0.03
+    DampingFromCollision: 0.35
 --- !u!114 &7279098608244801969
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,7 +133,7 @@ MonoBehaviour:
   TiltAxis:
     Value: 0
     Center: 0
-    Range: {x: -70, y: 70}
+    Range: {x: -45, y: 65}
     Wrap: 0
     Recentering:
       Enabled: 0
@@ -165,8 +166,8 @@ MonoBehaviour:
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
-        AccelTime: 0.2
-        DecelTime: 0.2
+        AccelTime: 0
+        DecelTime: 0
     - Name: Look Y (Tilt)
       Owner: {fileID: 7279098608244801969}
       Enabled: 1
@@ -176,8 +177,8 @@ MonoBehaviour:
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
-        AccelTime: 0.2
-        DecelTime: 0.2
+        AccelTime: 0
+        DecelTime: 0
   PlayerIndex: -1
   AutoEnableInputs: 1
 --- !u!114 &5934674792119666164
@@ -196,3 +197,55 @@ MonoBehaviour:
   lookInput: {fileID: 1371746798719542474}
   focusSpeed: 6
   focusHeight: 1.5
+--- !u!114 &7418529630147258369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8211283353518108562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4c9f8b2a1d34e5f9c0b7a6d5e4f3a21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCameraController
+  virtualCamera: {fileID: 790021957362101499}
+  thirdPersonFollow: {fileID: 2572610417390735087}
+  panTilt: {fileID: 7279098608244801969}
+  baseShoulderOffset: {x: 0.55, y: 0.22, z: 0}
+  baseVerticalArmLength: 0.2
+  baseDistance: 2.8
+  baseFov: 60
+  environmentMask:
+    serializedVersion: 2
+    m_Bits: 49289
+  tightSpaceCheckRadius: 0.22
+  sideWallCheckDistance: 1.35
+  ceilingCheckDistance: 1.6
+  tightSpaceDistance: 1.45
+  tightSpaceShoulderX: 0.26
+  tightSpaceFovBoost: 5
+  shoulderWallPushMinX: 0.18
+  lookDownDistancePull: 0.35
+  lookDownHeightLift: 0.22
+  lookUpDistancePull: 0.65
+  lookUpArmReduction: 0.15
+  sprintFovBoost: 7
+  sprintDistanceBoost: 0.35
+  sneakFovOffset: -4
+  sneakDistanceOffset: -0.35
+  sneakHeightOffset: -0.22
+  walkBobFrequency: 7.5
+  walkBobAmplitudeY: 0.014
+  walkBobAmplitudeX: 0.009
+  sprintBobFrequency: 11.5
+  sprintBobAmplitudeY: 0.028
+  sprintBobAmplitudeX: 0.018
+  landingDipStrength: 0.22
+  landingMaxAirTime: 1.2
+  landingRecoverySpeed: 12
+  landingDutchKick: 0.85
+  framingSmoothSpeed: 10
+  tightSpaceSmoothSpeed: 14
+  fovSmoothSpeed: 8
+  shoulderSwapSpeed: 10
