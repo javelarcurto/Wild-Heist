@@ -2,32 +2,15 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>
-/// Server: quais ações suspeitas o jogador está fazendo (hack, escalada, lockpick, carregar)
-/// e se está invadindo área restrita (Trespassing, nunca para o Infiltrado).
-/// Lido pela detecção dos NPCs; replicado para o HUD do cliente.
-/// </summary>
 [RequireComponent(typeof(PlayerNetworkController))]
 public class PlayerSuspicion : NetworkBehaviour
 {
-    [Tooltip("Segundos que a suspeita continua depois que a ação termina.")]
     [SerializeField, Min(0f)] private float suspicionLinger = 0.5f;
     [SerializeField] private bool logSuspicion;
 
-    private readonly NetworkVariable<SuspiciousAction> replicatedActions = new(
-        SuspiciousAction.None,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server);
-
-    private readonly NetworkVariable<bool> replicatedIsBeingReactedTo = new(
-        false,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server);
-
-    private readonly NetworkVariable<bool> replicatedIsSpottedByInvestigatingNpc = new(
-        false,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<SuspiciousAction> replicatedActions = new(SuspiciousAction.None, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> replicatedIsBeingReactedTo = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> replicatedIsSpottedByInvestigatingNpc = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private readonly HashSet<Enemy> reactingEnemies = new();
     private readonly HashSet<Enemy> investigateSpotters = new();
@@ -45,12 +28,14 @@ public class PlayerSuspicion : NetworkBehaviour
     private bool isClimbing;
     private ulong climbingClientId;
     private bool lastReportedClimb;
+    private bool isPickpocketing;
 
     private SuspiciousAction lingeringActions;
     private float lastSuspiciousTime = float.NegativeInfinity;
 
     public SuspiciousAction Current => replicatedActions.Value;
     public bool IsSuspiciousServer => ResolveServerActions() != SuspiciousAction.None;
+    public bool IsPickpocketingServer => isPickpocketing;
     public bool IsBeingReactedTo => replicatedIsBeingReactedTo.Value;
     public bool IsSpottedByInvestigatingNpc => replicatedIsSpottedByInvestigatingNpc.Value;
 
@@ -88,7 +73,24 @@ public class PlayerSuspicion : NetworkBehaviour
         }
     }
 
-    /// <summary>Server: chamado pelo Enemy ao entrar/sair de Chase ou RaiseAlarm com este jogador como alvo.</summary>
+    public void SetPickpocketingServer(bool active)
+    {
+        if (!IsSpawned || !IsServer)
+            return;
+
+        if (isPickpocketing == active)
+            return;
+
+        if (!active && isPickpocketing)
+            MarkLingering(SuspiciousAction.Pickpocketing);
+
+        isPickpocketing = active;
+
+        SuspiciousAction resolved = ResolveServerActions();
+        if (replicatedActions.Value != resolved)
+            replicatedActions.Value = resolved;
+    }
+
     public void SetReactingEnemyServer(Enemy enemy, bool reacting)
     {
         if (enemy == null)
@@ -105,7 +107,6 @@ public class PlayerSuspicion : NetworkBehaviour
             replicatedIsBeingReactedTo.Value = reactingEnemies.Count > 0;
     }
 
-    /// <summary>Server: NPC em Investigate passou a ver / deixou de ver este jogador (só HUD; não muda a regra de Patrol).</summary>
     public void SetInvestigateSpotterServer(Enemy enemy, bool spotting)
     {
         if (enemy == null)
@@ -238,6 +239,9 @@ public class PlayerSuspicion : NetworkBehaviour
         if (isTrespassing)
             live |= SuspiciousAction.Trespassing;
 
+        if (isPickpocketing)
+            live |= SuspiciousAction.Pickpocketing;
+
         if (live != SuspiciousAction.None)
         {
             lingeringActions = live;
@@ -281,6 +285,7 @@ public class PlayerSuspicion : NetworkBehaviour
         activeInteractionElapsed = 0f;
         isClimbing = false;
         isTrespassing = false;
+        isPickpocketing = false;
         lastReportedClimb = false;
         reactingEnemies.Clear();
         investigateSpotters.Clear();

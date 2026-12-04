@@ -72,6 +72,14 @@ public class PlayerController : NetworkBehaviour
         return itemWeight <= (carryCapacity + 0.001f);
     }
 
+    public bool CanCarryAdditionalWeight(float additionalWeight)
+    {
+        if (carryCapacity <= 0)
+            return false;
+
+        return GetTotalCarriedWeight() + additionalWeight <= (carryCapacity + 0.001f);
+    }
+
     public bool CanCarry(Carryable carryable)
     {
         if (carryable == null)

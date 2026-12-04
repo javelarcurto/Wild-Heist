@@ -56,7 +56,6 @@ public class Explosive : NetworkBehaviour
             holdInteractable.enabled = true;
             holdInteractable.OnHoldCompleted.RemoveListener(Detonate);
             holdInteractable.OnHoldCompleted.AddListener(Detonate);
-            print(holdInteractable.OnHoldCompleted);
         }
     }
 
@@ -74,7 +73,6 @@ public class Explosive : NetworkBehaviour
         {
             holdInteractable.enabled = false;
             holdInteractable.OnHoldCompleted.RemoveListener(Detonate);
-            print(holdInteractable.OnHoldCompleted);
         }
 
         if (target == t)

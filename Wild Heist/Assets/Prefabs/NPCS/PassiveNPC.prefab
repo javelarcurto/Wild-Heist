@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 8100000000000000003}
   - component: {fileID: -4676761353048901753}
   - component: {fileID: 8673162655661275392}
+  - component: {fileID: -7507050142245698995}
   m_Layer: 11
   m_Name: PassiveNPC
   m_TagString: Untagged
@@ -392,6 +393,11 @@ MonoBehaviour:
   raycastOriginLift: 0.25
   rayCount: 48
   raycastBufferSize: 16
+  groundStepLength: 2
+  maxSlopeDegrees: 50
+  maxDropHeight: 1
+  updateIntervalSeconds: 0.05
+  maxUpdateDistance: 35
 --- !u!114 &6859815267017283703
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -611,6 +617,29 @@ MonoBehaviour:
   turnSpeed: 180
   spottingStartedClip: {fileID: 0}
   playerConfirmedClip: {fileID: 0}
+--- !u!114 &-7507050142245698995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dab4041746c32a428636f0d6b35b616, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPickpocketTarget
+  ShowTopMostFoldoutHeaderGroup: 1
+  stealableItem: {fileID: 0}
+  itemVisualObject: {fileID: 0}
+  pickpocketDuration: 2
+  maxDistance: 2.2
+  maxBehindAngle: 70
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  lineOfSightHeight: 1.1
+  promptFormat: Pickpocket {0}
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
