@@ -806,8 +806,11 @@ private void SetHideState(bool hide, int animalIndex)
         {
             cinemachineCam.Target.TrackingTarget = cameraTarget;
             cinemachineCam.Follow = cameraTarget;
-            cinemachineCam.LookAt = cameraTarget;
+            cinemachineCam.LookAt = null;
             cinemachineCam.PreviousStateIsValid = false;
+
+            if (cinemachineCam.TryGetComponent<ThirdPersonCameraController>(out var camController))
+                camController.BindPlayer(this);
         }
 
         Camera mainCam = Camera.main;
