@@ -1,5 +1,6 @@
 using Unity.Cinemachine;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -101,6 +102,7 @@ public class PlayerController : NetworkBehaviour
     private bool isHidden = false;
     private PlayerPushController pushController;
     private PlayerNetworkController networkController;
+    private NetworkAnimator networkAnimator;
     private PlayerInputHandler inputHandler;
     private PlayerStamina playerStamina;
     private PlayerNameController nameController;
@@ -152,6 +154,7 @@ public class PlayerController : NetworkBehaviour
         movementOverride = GetComponent<IPlayerMovementOverride>();
         pushController = GetComponent<PlayerPushController>();
         networkController = GetComponent<PlayerNetworkController>();
+        networkAnimator = GetComponent<NetworkAnimator>();
         inputHandler = GetComponent<PlayerInputHandler>();
         playerStamina = GetComponent<PlayerStamina>();
         playerCarry = GetComponent<PlayerCarry>();
@@ -161,6 +164,14 @@ public class PlayerController : NetworkBehaviour
 
         if (nameController == null)
             nameController = GetComponentInChildren<PlayerNameController>(true);
+
+        if (animator == null)
+        {
+            if (networkAnimator != null && networkAnimator.Animator != null)
+                animator = networkAnimator.Animator;
+            else
+                animator = GetComponentInChildren<Animator>();
+        }
 
         EnsureInventoryComponents();
     }
@@ -188,6 +199,18 @@ public class PlayerController : NetworkBehaviour
         Vector2 entrada = MoveInput;
         animator.SetFloat(inputXHash, entrada.x, animationDampTime, Time.deltaTime);
         animator.SetFloat(inputYHash, entrada.y, animationDampTime, Time.deltaTime);
+    }
+
+    private void TriggerAnimation(string triggerName)
+    {
+        if (networkAnimator != null && networkAnimator.IsSpawned)
+        {
+            networkAnimator.SetTrigger(triggerName);
+            return;
+        }
+
+        if (animator != null)
+            animator.SetTrigger(triggerName);
     }
 
     private void EnsureInventoryComponents()
@@ -710,7 +733,7 @@ private void SetHideState(bool hide, int animalIndex)
         if (playerRigidbody != null)
         {
             playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
-            if (animator != null)  animator.SetTrigger("Jump");
+            TriggerAnimation("Jump");
         }
 
     }
@@ -757,8 +780,7 @@ private void SetHideState(bool hide, int animalIndex)
 
         if (!wasGrounded)
         {
-            if (animator != null)
-                animator.SetTrigger("Landing");
+            TriggerAnimation("Landing");
             OnLanded?.Invoke(airborneTime);
         }
         airborneTime = 0f;
