@@ -7,19 +7,16 @@ public class Trapdoor : NetworkBehaviour
     private readonly NetworkVariable<bool> isOpen = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     [SerializeField] Vector3 openAngle;
     private Interactable interactable;
-    private Rigidbody rb;
+    [SerializeField] GameObject hinge;
 
     public bool IsOpen => isOpen.Value;
 
     private void Awake()
     {
         interactable = GetComponent<Interactable>();
-        rb = GetComponent<Rigidbody>();
-
-        if (rb != null)
+        if (hinge == null)
         {
-            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
-            rb.interpolation = RigidbodyInterpolation.None;
+            hinge = gameObject;
         }
     }
 
@@ -57,7 +54,7 @@ public class Trapdoor : NetworkBehaviour
 
         if (opened)
         {
-            LeanTween.rotate(gameObject, openAngle, 1f);
+            LeanTween.rotate(hinge, openAngle, 1f);
         }
     }
 
