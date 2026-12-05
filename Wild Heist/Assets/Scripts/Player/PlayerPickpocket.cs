@@ -222,6 +222,9 @@ public class PlayerPickpocket : NetworkBehaviour
             return;
         }
 
+        if (playerInventory.SelectedSlotIndex == emptySlot)
+            playerInventory.ClearSelectedSlotServer();
+
         if (!playerInventory.TryStoreItemServer(emptySlot, stolenItem.ItemId))
         {
             CancelPickpocketServer(notifyClient: true);

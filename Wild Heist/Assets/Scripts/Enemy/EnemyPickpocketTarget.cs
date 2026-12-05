@@ -24,11 +24,26 @@ public class EnemyPickpocketTarget : NetworkBehaviour, IHoldInteractable
     private Enemy enemy;
     private bool localIsStolen;
     public ItemData StealableItem => stealableItem;
+    public GameObject ItemVisualObject => itemVisualObject;
     public bool HasStealableItem => stealableItem != null && stealableItem.ItemId > 0;
     public bool IsStolen => IsSpawned ? isStolen.Value : localIsStolen;
     public ulong ActiveThiefNetId => IsSpawned ? activeThiefNetId.Value : 0;
     public float HoldDuration => pickpocketDuration;
     public float MaxDistance => maxDistance;
+
+    public event System.Action<bool> OnStolenStateChanged;
+
+    public void SetStealableItem(ItemData item)
+    {
+        stealableItem = item;
+        UpdateVisualState();
+    }
+
+    public void SetItemVisualObject(GameObject visualObject)
+    {
+        itemVisualObject = visualObject;
+        UpdateVisualState();
+    }
 
     private void Awake()
     {
@@ -52,11 +67,12 @@ public class EnemyPickpocketTarget : NetworkBehaviour, IHoldInteractable
     private void HandleIsStolenChanged(bool previous, bool current)
     {
         UpdateVisualState();
+        OnStolenStateChanged?.Invoke(current);
     }
 
     private void UpdateVisualState()
     {
-        if (itemVisualObject == null)
+        if (itemVisualObject == null || !itemVisualObject.scene.IsValid())
             return;
 
         bool shouldShow = HasStealableItem && !IsStolen;

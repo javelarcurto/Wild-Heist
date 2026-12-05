@@ -31,6 +31,7 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
     }
 
     public UnityEvent<GameObject> OnHoldCompleted => onHoldCompleted;
+    public System.Func<GameObject, bool> CanInteractValidator { get; set; }
 
     #endregion
     #region Interactable Implementation
@@ -43,6 +44,9 @@ public class HoldInteractable : MonoBehaviour, IHoldInteractable
     public virtual bool CanInteract(GameObject interactor)
     {
         if (!isInteractable || !enabled || !gameObject.activeInHierarchy)
+            return false;
+
+        if (CanInteractValidator != null && !CanInteractValidator(interactor))
             return false;
 
         return true;

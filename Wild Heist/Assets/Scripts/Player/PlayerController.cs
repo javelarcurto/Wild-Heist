@@ -109,12 +109,12 @@ public class PlayerController : NetworkBehaviour
     private PlayerInventory playerInventory;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
-    private readonly NetworkVariable<bool> isImprisoned = new(
-        false,
-        NetworkVariableReadPermission.Everyone,
-        NetworkVariableWritePermission.Server);
+    private readonly NetworkVariable<bool> isImprisoned = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private bool wasKinematicBeforeImprison;
     private bool hasStoredKinematicState;
+    private Vector3 externalKnockbackVelocity;
+    private float knockbackEndTime = -10f;
+    private const float KnockbackDamping = 6f;
 
     public static PlayerController LocalInstance { get; set; }
     public bool IsInputBlocked => isInputBlocked;
@@ -124,7 +124,6 @@ public class PlayerController : NetworkBehaviour
     public bool IsHidden => isHidden;
     public PlayerMoveMode CurrentMoveMode => currentMoveMode;
 
-    /// <summary>Parâmetro: segundos no ar antes de tocar o chão.</summary>
     public event System.Action<float> OnLanded;
     public static event System.Action<PlayerController, bool> OnAnyImprisonedChanged;
     public Vector2 MoveInput => inputHandler != null ? inputHandler.MoveInput : Vector2.zero;
@@ -168,8 +167,7 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleAnimation()
     {
-        if (animator == null)
-            return;
+        if (animator == null) return;
 
         bool isDragging = playerDrag != null && playerDrag.IsDragging;
         animator.SetBool(isDraggingHash, isDragging);
@@ -205,15 +203,11 @@ public class PlayerController : NetworkBehaviour
     {
         base.OnNetworkSpawn();
 
-        if (cameraTarget == null)
-            cameraTarget = transform;
-
+        if (cameraTarget == null) cameraTarget = transform;
         isImprisoned.OnValueChanged += HandleImprisonedChanged;
-        if (isImprisoned.Value)
-            HandleImprisonedChanged(false, true);
+        if (isImprisoned.Value) HandleImprisonedChanged(false, true);
     }
 
-    /// <summary>Server: prende ou libera o jogador (incapacitado, sem SetInputBlocked).</summary>
     public void SetImprisonedServer(bool imprisoned)
     {
         if (!IsServer)
@@ -230,8 +224,7 @@ public class PlayerController : NetworkBehaviour
         if (CharacterSelectionUI.Instance != null && CharacterSelectionUI.Instance.IsOpen)
             CharacterSelectionUI.Instance.RefreshSlotsVisualState();
 
-        if (!current || !IsLocallyControlled)
-            return;
+        if (!current || !IsLocallyControlled) return;
 
         if (movementOverride is PlayerClimb climb && climb.IsClimbing)
             climb.ExitClimb();
@@ -371,8 +364,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (!IsLocallyControlled)
         {
-            if (IsServer && !IsControlled)
-                CheckGrounded();
+            if (IsServer && !IsControlled) CheckGrounded();
 
             return;
         }
@@ -436,16 +428,13 @@ public class PlayerController : NetworkBehaviour
         if (!firstCall && !yawChanged) return;
 
         Quaternion targetRotation = Quaternion.Euler(0f, cameraYaw, 0f);
-
         playerRigidbody.MoveRotation(targetRotation);
         lastAppliedYaw = cameraYaw;
     }
 
     public float GetCarriedItemWeight()
     {
-        if (playerCarry == null)
-            playerCarry = GetComponent<PlayerCarry>();
-
+        if (playerCarry == null) playerCarry = GetComponent<PlayerCarry>();
         if (playerCarry == null) return 0f;
 
         if (playerCarry.IsCarrying())
@@ -540,7 +529,6 @@ public class PlayerController : NetworkBehaviour
             relativeMovement.Normalize();
 
         float currentSpeed;
-
         bool isSneak = inputHandler != null && inputHandler.IsSneak;
         bool isSprinting = inputHandler != null && inputHandler.IsSprinting;
         bool hasMovementInput = relativeMovement.sqrMagnitude > 0.001f;
@@ -573,21 +561,18 @@ public class PlayerController : NetworkBehaviour
         if (playerStamina != null)
         {
             bool isSneakGrounded = isSneak && isGrounded && !isActuallySprinting;
-
             playerStamina.SetSprinting(isActuallySprinting);
             playerStamina.SetSneaking(isSneakGrounded);
 
             if (isActuallySprinting)
             {
                 playerStamina.ConsumeSprintStamina();
-                if (playerStamina.IsExhausted)
-                    playerStamina.SetSprinting(false);
+                if (playerStamina.IsExhausted) playerStamina.SetSprinting(false);
             }
         }
 
         float weightModifier = GetCarriedItemWeightModifier();
         currentSpeed *= weightModifier;
-
         Vector3 targetVelocity = relativeMovement * currentSpeed;
 
         if (playerRigidbody != null)
@@ -601,9 +586,7 @@ public class PlayerController : NetworkBehaviour
                 if (playerRigidbody.SweepTest(relativeMovement, out RaycastHit hit, stepDist + 0.08f, QueryTriggerInteraction.Ignore))
                 {
                     bool shouldBlock = false;
-
-                    if (hit.rigidbody == null)
-                        shouldBlock = true;
+                    if (hit.rigidbody == null) shouldBlock = true;
                     
                     else
                     {
@@ -611,8 +594,7 @@ public class PlayerController : NetworkBehaviour
                         bool hasHinge = hit.rigidbody.TryGetComponent<HingeJoint>(out HingeJoint hinge);
                         bool isDoorLocked = hasDoor && door.IsLocked;
 
-                        if (isDoorLocked)
-                            shouldBlock = true;
+                        if (isDoorLocked) shouldBlock = true;
                         
                         else if (hasHinge || hasDoor)
                         {
@@ -647,26 +629,29 @@ public class PlayerController : NetworkBehaviour
                 }
             }
 
+            if (Time.time < knockbackEndTime && externalKnockbackVelocity.sqrMagnitude > 0.001f)
+            {
+                targetVelocity += externalKnockbackVelocity;
+                externalKnockbackVelocity = Vector3.Lerp(externalKnockbackVelocity, Vector3.zero, KnockbackDamping * Time.fixedDeltaTime);
+            }
+            else
+                externalKnockbackVelocity = Vector3.zero;
+
             playerRigidbody.linearVelocity = new Vector3(targetVelocity.x, playerRigidbody.linearVelocity.y, targetVelocity.z);
         }
     }
     private void HandleHideToggle()
     {
-        if (isImprisoned.Value)
-            return;
+        if (isImprisoned.Value) return;
 
         if (hidePlayer == true)
         {
             if (inputHandler != null && inputHandler.ConsumeHide())
             {
                 if (isHidden)
-                {
                     SetHideState(false, 0);
-                }
                 else if (canHide && isGrounded)
-                {
                     SetHideState(true, animalHideIndex);
-                }
             }
         }
     }
@@ -677,11 +662,8 @@ private void SetHideState(bool hide, int animalIndex)
             if (colHide != null)
             {
                 colHide.enabled = false;
-                
                 if (colHide.TryGetComponent<HideDetect>(out var hideDetect))
-                {
                     hideDetect.SetHideSpriteByIndex(animalIndex);
-                }
             }
             jumpForce = 0;
         }
@@ -690,9 +672,7 @@ private void SetHideState(bool hide, int animalIndex)
             if (colHide != null)
             {
                 if (colHide.TryGetComponent<HideDetect>(out var hideDetect))
-                {
                     hideDetect.SetHideSpriteByIndex(0);
-                }
                 
                 colHide.enabled = true;
                 colHide = null;
@@ -702,7 +682,6 @@ private void SetHideState(bool hide, int animalIndex)
  
         isHidden = hide;
         isHidde = hide;
-        
         SetHideStateServerRpc(hide, animalIndex);
     }
 
@@ -715,15 +694,10 @@ private void SetHideState(bool hide, int animalIndex)
     [ClientRpc]
     private void SetHideStateClientRpc(bool hide, int animalIndex)
     {
-        if (meshPlayer != null)
-        {
-            meshPlayer.SetActive(!hide);
-        }
+        if (meshPlayer != null) meshPlayer.SetActive(!hide);
 
         if (colHide != null && colHide.TryGetComponent<HideDetect>(out var hideDetect))
-        {
             hideDetect.SetHideSpriteByIndex(hide ? animalIndex : 0);
-        }
     }
     private void HandleJump()
     {
@@ -735,20 +709,15 @@ private void SetHideState(bool hide, int animalIndex)
 
         if (playerRigidbody != null)
         {
-            playerRigidbody.linearVelocity = new Vector3(
-                playerRigidbody.linearVelocity.x,
-                jumpForce,
-                playerRigidbody.linearVelocity.z);
-            if (animator != null)
-                animator.SetTrigger("Jump");
+            playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, jumpForce, playerRigidbody.linearVelocity.z);
+            if (animator != null)  animator.SetTrigger("Jump");
         }
 
     }
 
     private void ApplyJumpReleaseCut()
     {
-        if (isGrounded || playerRigidbody == null)
-            return;
+        if (isGrounded || playerRigidbody == null) return;
 
         if (inputHandler != null && Time.time < lastJumpTime + 0.5f && !inputHandler.IsHoldingJump)
         {
@@ -760,8 +729,8 @@ private void SetHideState(bool hide, int animalIndex)
 
     private void ClampUnintendedUpwardVelocity()
     {
-        if (playerRigidbody == null || playerRigidbody.isKinematic)
-            return;
+        if (playerRigidbody == null || playerRigidbody.isKinematic) return;
+        if (Time.time < knockbackEndTime) return;
 
         if (Time.time > lastJumpTime + 0.6f && playerRigidbody.linearVelocity.y > 2.5f)
             playerRigidbody.linearVelocity = new Vector3(playerRigidbody.linearVelocity.x, 2.0f, playerRigidbody.linearVelocity.z);
@@ -814,20 +783,54 @@ private void SetHideState(bool hide, int animalIndex)
         }
 
         Camera mainCam = Camera.main;
-        if (mainCam != null)
-            mainCameraTransform = mainCam.transform;
+        if (mainCam != null) mainCameraTransform = mainCam.transform;
     }
 
     public void ForceLocalControl()
     {
-        if (networkController != null)
-            networkController.ForceLocalControl();
+        if (networkController != null) networkController.ForceLocalControl();
     }
 
     public void ForceReleaseLocalControl()
     {
-        if (networkController != null)
-            networkController.ForceReleaseLocalControl();
+        if (networkController != null) networkController.ForceReleaseLocalControl();
+    }
+
+    public void ApplyKnockbackServer(Vector3 impulse)
+    {
+        if (!IsServer || isImprisoned.Value) return;
+
+        if (IsLocallyControlled)
+        {
+            ApplyKnockbackLocal(impulse);
+            return;
+        }
+
+        if (IsControlled && ControllingClientId != ulong.MaxValue)
+            ApplyKnockbackClientRpc(impulse);
+        else if (playerRigidbody != null && !playerRigidbody.isKinematic)
+            ApplyKnockbackLocal(impulse);
+    }
+
+    [Rpc(SendTo.Everyone)]
+    private void ApplyKnockbackClientRpc(Vector3 impulse)
+    {
+        if (!IsLocallyControlled)
+            return;
+
+        ApplyKnockbackLocal(impulse);
+    }
+
+    private void ApplyKnockbackLocal(Vector3 impulse)
+    {
+        if (isImprisoned.Value)
+            return;
+
+        externalKnockbackVelocity = new Vector3(impulse.x, 0f, impulse.z);
+        knockbackEndTime = Time.time + 0.45f;
+
+        if (playerRigidbody != null && !playerRigidbody.isKinematic)
+            playerRigidbody.linearVelocity = new Vector3(impulse.x, Mathf.Max(playerRigidbody.linearVelocity.y, impulse.y), impulse.z);
     }
 
     public void SetVelocity(Vector3 linearVelocity, Vector3 angularVelocity)
@@ -907,5 +910,4 @@ private void SetHideState(bool hide, int animalIndex)
         }
     }
         #endregion
-
 }
