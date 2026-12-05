@@ -1,3 +1,4 @@
+using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,6 +12,7 @@ public class EnemyAnimationDriver : MonoBehaviour
 
     private NavMeshAgent agent;
     private PatrolBehavior patrol;
+    private NetworkAnimator networkAnimator;
     private bool loggedMissingSpeed;
     private bool loggedMissingRun;
     private bool hasSpeed;
@@ -23,6 +25,7 @@ public class EnemyAnimationDriver : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         patrol = GetComponent<PatrolBehavior>();
+        networkAnimator = GetComponent<NetworkAnimator>();
         if (animator == null)
             animator = GetComponentInChildren<Animator>();
     }
@@ -53,7 +56,7 @@ public class EnemyAnimationDriver : MonoBehaviour
         {
             if (running && !runTriggerLatched)
             {
-                animator.SetTrigger(runParameter);
+                SetAnimatorTrigger(runParameter);
                 runTriggerLatched = true;
             }
             else if (!running)
@@ -77,7 +80,19 @@ public class EnemyAnimationDriver : MonoBehaviour
             return;
         }
 
-        animator.SetTrigger(triggerName);
+        SetAnimatorTrigger(triggerName);
+    }
+
+    private void SetAnimatorTrigger(string triggerName)
+    {
+        if (networkAnimator != null && networkAnimator.IsSpawned)
+        {
+            networkAnimator.SetTrigger(triggerName);
+            return;
+        }
+
+        if (animator != null)
+            animator.SetTrigger(triggerName);
     }
 
     public void SetBool(string boolName, bool value)

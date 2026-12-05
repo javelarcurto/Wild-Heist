@@ -1,5 +1,6 @@
 using System.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 /// <summary>Server: optional guard rest — vision stays active; noise and dispatch suppressed until awake.</summary>
@@ -171,6 +172,8 @@ public class EnemyRestController : NetworkBehaviour
         {
             if (animationDriver != null)
                 animationDriver.PlayTrigger(wakeAnimationTrigger);
+            else if (TryGetComponent<NetworkAnimator>(out var netAnimator) && netAnimator.IsSpawned)
+                netAnimator.SetTrigger(wakeAnimationTrigger);
             else
             {
                 Animator animator = GetComponentInChildren<Animator>();

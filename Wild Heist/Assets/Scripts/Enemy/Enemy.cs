@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Serialization;
@@ -28,6 +29,7 @@ public class Enemy : NetworkBehaviour
     private EnemyRestController rest;
     private NpcRoutine routine;
     private EnemyAnimationDriver animationDriver;
+    private NetworkAnimator networkAnimator;
     private SightConfirmBehavior sightConfirm;
     private readonly Dictionary<EnemyState, IEnemyStateHandler> stateHandlers = new();
     private IEnemyStateHandler currentHandler;
@@ -103,6 +105,7 @@ public class Enemy : NetworkBehaviour
         rest = GetComponent<EnemyRestController>();
         routine = GetComponent<NpcRoutine>();
         animationDriver = GetComponent<EnemyAnimationDriver>();
+        networkAnimator = GetComponent<NetworkAnimator>();
         sightConfirm = GetComponent<SightConfirmBehavior>();
 
         if (animator == null)
@@ -181,8 +184,8 @@ public class Enemy : NetworkBehaviour
     {
         if (animationDriver != null)
             animationDriver.PlayTrigger(slipAnimationTrigger);
-        else if (animator != null && !string.IsNullOrEmpty(slipAnimationTrigger))
-            animator.SetTrigger(slipAnimationTrigger);
+        else if (!string.IsNullOrEmpty(slipAnimationTrigger))
+            TriggerFallbackAnimation(slipAnimationTrigger);
 
         OnKnockedOut?.Invoke();
     }
@@ -191,10 +194,22 @@ public class Enemy : NetworkBehaviour
     {
         if (animationDriver != null)
             animationDriver.PlayTrigger(recoverAnimationTrigger);
-        else if (animator != null && !string.IsNullOrEmpty(recoverAnimationTrigger))
-            animator.SetTrigger(recoverAnimationTrigger);
+        else if (!string.IsNullOrEmpty(recoverAnimationTrigger))
+            TriggerFallbackAnimation(recoverAnimationTrigger);
 
         OnRecovered?.Invoke();
+    }
+
+    private void TriggerFallbackAnimation(string triggerName)
+    {
+        if (networkAnimator != null && networkAnimator.IsSpawned)
+        {
+            networkAnimator.SetTrigger(triggerName);
+            return;
+        }
+
+        if (animator != null)
+            animator.SetTrigger(triggerName);
     }
 
     public void SetKnockedOutEnded()
