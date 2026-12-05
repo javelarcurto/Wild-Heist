@@ -5339,7 +5339,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DevelopmentGameBootstrap
   enableTestMode: 1
-  character: 2
+  character: 3
   playerName: Test Player
   customSpawnPoint: {fileID: 1315782281}
   framesBeforeStartHost: 1
@@ -12847,6 +12847,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2505640187
       objectReference: {fileID: 0}
+    - target: {fileID: 7048523722506393034, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: itemData
+      value: 
+      objectReference: {fileID: 11400000, guid: 94814af1b9c0301489adc7f39471c040, type: 2}
+    - target: {fileID: 7048523722506393034, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: itemPrefab
+      value: 
+      objectReference: {fileID: 3117010628850780936, guid: ef68c78e49776064bae9a7f932e818ca, type: 3}
     - target: {fileID: 7059653398727922210, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12951,6 +12959,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3335737780
       objectReference: {fileID: 0}
+    - target: {fileID: 7318088624692802631, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: itemData
+      value: 
+      objectReference: {fileID: 11400000, guid: 94814af1b9c0301489adc7f39471c040, type: 2}
+    - target: {fileID: 7318088624692802631, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: itemPrefab
+      value: 
+      objectReference: {fileID: 3117010628850780936, guid: ef68c78e49776064bae9a7f932e818ca, type: 3}
     - target: {fileID: 7324380476111533193, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
