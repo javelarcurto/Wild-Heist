@@ -344,9 +344,9 @@ public class InteractionUI : MonoBehaviour
 
     private void UpdateVisualState(IInteractable interactable, bool isCarrying, bool isHolding, float holdProgress)
     {
+        IHoldInteractable carriedHold = isCarrying && localPlayerInteraction != null ? localPlayerInteraction.GetCarriedHoldInteractable() : null;
         bool hasInteractable = (interactable != null) || isCarrying;
 
-        // Atualização da transição da Pata (Hover)
         if (hasInteractable != isHoveringInteractable)
         {
             isHoveringInteractable = hasInteractable;
@@ -356,10 +356,8 @@ public class InteractionUI : MonoBehaviour
                 AnimatePawExit();
         }
 
-        // Prompt de texto
-        UpdatePromptText(interactable, isCarrying);
+        UpdatePromptText(interactable, isCarrying, carriedHold);
 
-        // Barra de progresso circular (Hold Timer)
         if (holdProgressUI != null)
         {
             bool disguiseHoldAvailable = !isCarrying
@@ -367,7 +365,9 @@ public class InteractionUI : MonoBehaviour
                 && localPlayerDisguise != null
                 && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
 
-            if (!isCarrying && interactable is IHoldInteractable)
+            bool hasHoldInteractable = carriedHold != null || (!isCarrying && interactable is IHoldInteractable);
+
+            if (hasHoldInteractable)
             {
                 if (isHolding)
                 {
@@ -417,8 +417,7 @@ public class InteractionUI : MonoBehaviour
         {
             LeanTween.cancel(cursorContainer.gameObject);
             cursorContainer.localScale = Vector3.one;
-            LeanTween.scale(cursorContainer.gameObject, Vector3.one * 1.08f, pawPopDuration * 0.7f)
-                .setEase(LeanTweenType.punch);
+            LeanTween.scale(cursorContainer.gameObject, Vector3.one * 1.08f, pawPopDuration * 0.7f).setEase(LeanTweenType.punch);
         }
     }
 
@@ -427,8 +426,7 @@ public class InteractionUI : MonoBehaviour
         if (pawClaws == null) return;
 
         LeanTween.cancel(pawClaws.gameObject);
-        LeanTween.scale(pawClaws.gameObject, Vector3.zero, pawRetractDuration)
-            .setEase(LeanTweenType.easeInQuad)
+        LeanTween.scale(pawClaws.gameObject, Vector3.zero, pawRetractDuration).setEase(LeanTweenType.easeInQuad)
             .setOnComplete(() =>
             {
                 if (!isHoveringInteractable && pawClaws != null)
@@ -441,11 +439,10 @@ public class InteractionUI : MonoBehaviour
         if (cursorContainer == null) return;
 
         LeanTween.cancel(cursorContainer.gameObject);
-        LeanTween.scale(cursorContainer.gameObject, Vector3.one * 1.25f, 0.18f)
-            .setEase(LeanTweenType.punch);
+        LeanTween.scale(cursorContainer.gameObject, Vector3.one * 1.25f, 0.18f).setEase(LeanTweenType.punch);
     }
 
-    private void UpdatePromptText(IInteractable interactable, bool isCarrying)
+    private void UpdatePromptText(IInteractable interactable, bool isCarrying, IHoldInteractable carriedHold)
     {
         if (promptText == null) return;
 
@@ -455,7 +452,14 @@ public class InteractionUI : MonoBehaviour
         {
             Carryable carried = (localPlayerCarry != null) ? localPlayerCarry.GetCarriedObject() : null;
 
-            if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
+            if (carriedHold != null)
+            {
+                string holdPrompt = carriedHold.GetInteractionPrompt();
+                promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {holdPrompt}  |  {dropPrompt}";
+            }
+            else if (carried != null && carried.TryGetComponent<Explosive>(out var carriedExplosive) && carriedExplosive.IsArmed)
+                promptText.text = $"<color=#FF4444>ARMED!</color>  |  {dropPrompt}";
+            else if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
                 promptText.text = storeOrDropPrompt;
             else
                 promptText.text = dropPrompt;
@@ -486,9 +490,7 @@ public class InteractionUI : MonoBehaviour
                 promptText.gameObject.SetActive(true);
             }
             else
-            {
                 promptText.gameObject.SetActive(false);
-            }
         }
     }
 

@@ -199,6 +199,7 @@ public class PlayerInteraction : NetworkBehaviour
         if (currentInteractable != previousInteractable)
         {
             if (isHoldingInteract && activeDisguiseHold == PlayerDisguise.HoldAction.None
+                && !IsCarriedObjectHoldInteractable(activeHoldInteractable)
                 && (currentInteractable as IHoldInteractable) != activeHoldInteractable)
                 CancelHold();
 
@@ -291,7 +292,15 @@ public class PlayerInteraction : NetworkBehaviour
         if (!isHoldingInteract || activeHoldInteractable == null)
             return;
 
-        if (currentInteractable == null || (currentInteractable as IHoldInteractable) != activeHoldInteractable || !activeHoldInteractable.CanInteract(gameObject))
+        bool isCarriedTarget = IsCarriedObjectHoldInteractable(activeHoldInteractable);
+
+        if (!isCarriedTarget && (currentInteractable == null || (currentInteractable as IHoldInteractable) != activeHoldInteractable))
+        {
+            CancelHold();
+            return;
+        }
+
+        if (!activeHoldInteractable.CanInteract(gameObject))
         {
             CancelHold();
             return;
@@ -360,26 +369,8 @@ public class PlayerInteraction : NetworkBehaviour
         if (currentInteractable != null && currentInteractable.CanInteract(gameObject))
         {
             if (currentInteractable is IHoldInteractable holdInteractable)
-            {
-                isHoldingInteract = true;
-                activeHoldInteractable = holdInteractable;
-                activeDisguiseHold = PlayerDisguise.HoldAction.None;
-                holdTimer = 0f;
-                OnHoldProgressChanged?.Invoke(0f, true);
-
-                activeHoldNoise = ResolveInteractionNoise(holdInteractable);
-                SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
-
-                activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
-                SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
-
-                if (holdInteractable is EnemyPickpocketTarget pickpocketTarget)
-                {
-                    if (playerPickpocket == null)
-                        playerPickpocket = GetComponent<PlayerPickpocket>();
-                    playerPickpocket?.BeginPickpocket(pickpocketTarget);
-                }
-            }
+                BeginHoldInteractable(holdInteractable);
+            
             else
             {
                 SendInteractionNoise(ResolveInteractionNoise(currentInteractable), InteractionNoisePhase.Instant);
@@ -387,6 +378,13 @@ public class PlayerInteraction : NetworkBehaviour
                 currentInteractable.Interact(gameObject);
             }
 
+            return;
+        }
+
+        IHoldInteractable carriedHold = GetCarriedHoldInteractable();
+        if (carriedHold != null)
+        {
+            BeginHoldInteractable(carriedHold);
             return;
         }
 
@@ -405,6 +403,53 @@ public class PlayerInteraction : NetworkBehaviour
         activeDisguiseHold = disguiseAction;
         holdTimer = 0f;
         OnHoldProgressChanged?.Invoke(0f, true);
+    }
+
+    private void BeginHoldInteractable(IHoldInteractable holdInteractable)
+    {
+        isHoldingInteract = true;
+        activeHoldInteractable = holdInteractable;
+        activeDisguiseHold = PlayerDisguise.HoldAction.None;
+        holdTimer = 0f;
+        OnHoldProgressChanged?.Invoke(0f, true);
+
+        activeHoldNoise = ResolveInteractionNoise(holdInteractable);
+        SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Begin);
+
+        activeHoldSuspicion = ResolveSuspiciousInteraction(holdInteractable);
+        SendSuspicion(activeHoldSuspicion, InteractionNoisePhase.Begin);
+
+        if (holdInteractable is EnemyPickpocketTarget pickpocketTarget)
+        {
+            if (playerPickpocket == null)
+                playerPickpocket = GetComponent<PlayerPickpocket>();
+            playerPickpocket?.BeginPickpocket(pickpocketTarget);
+        }
+    }
+
+    public IHoldInteractable GetCarriedHoldInteractable()
+    {
+        if (playerCarry == null || !playerCarry.IsCarrying())
+            return null;
+
+        Carryable carried = playerCarry.GetCarriedObject();
+        if (carried == null)
+            return null;
+
+        IHoldInteractable hold = carried.GetComponent<IHoldInteractable>();
+        if (hold != null && hold.CanInteract(gameObject))
+            return hold;
+
+        return null;
+    }
+
+    private bool IsCarriedObjectHoldInteractable(IHoldInteractable target)
+    {
+        if (target == null || playerCarry == null || !playerCarry.IsCarrying())
+            return false;
+
+        Carryable carried = playerCarry.GetCarriedObject();
+        return carried != null && ReferenceEquals(carried.GetComponent<IHoldInteractable>(), target);
     }
 
     public void InteractReleased()

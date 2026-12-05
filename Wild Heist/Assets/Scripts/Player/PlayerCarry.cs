@@ -90,6 +90,9 @@ public class PlayerCarry : NetworkBehaviour
         if (!IsCarrying() && !IsCoopCarrying())
             return;
 
+        if (TryGetComponent<PlayerInteraction>(out var interaction))
+            interaction.CancelHoldFromExternal();
+
         if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
             RequestDropServerRpc();
     }
