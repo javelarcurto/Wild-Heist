@@ -670,6 +670,12 @@ MonoBehaviour:
   interactLayer:
     serializedVersion: 2
     m_Bits: 10240
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 136
+  wallFlushSlack: 0.25
+  chestHeight: 1
+  logOcclusionDebug: 1
 --- !u!114 &1140000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0

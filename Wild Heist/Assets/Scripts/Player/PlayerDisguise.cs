@@ -2,30 +2,20 @@ using System;
 using Unity.Netcode;
 using UnityEngine;
 
-/// <summary>Server: equips/unequips infiltrator disguises via hold Interact. Worn disguise does not occupy an inventory slot.</summary>
+/// <summary>
+/// Legacy worn-disguise item id kept for InventoryUI / dialogue fallbacks.
+/// Active disguise gameplay uses <see cref="PlayerInfiltrator"/> (cycle / collect).
+/// </summary>
 [RequireComponent(typeof(PlayerInventory))]
 public class PlayerDisguise : NetworkBehaviour
 {
-    public enum HoldAction
-    {
-        None,
-        Equip,
-        Unequip
-    }
-
-    [SerializeField, Min(0.1f)] private float holdDuration = 2f;
-
     private readonly NetworkVariable<int> wornDisguiseItemId = new(
         0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
 
-    private PlayerInventory inventory;
-    private PlayerController playerController;
-    private PlayerNetworkController networkController;
     private static bool hasLoggedMissingWearingLabel;
 
-    public float HoldDuration => holdDuration;
     public int WornDisguiseItemId => wornDisguiseItemId.Value;
     public bool IsWearing => wornDisguiseItemId.Value > 0;
     public event Action<int> OnWornDisguiseChanged;
@@ -48,10 +38,6 @@ public class PlayerDisguise : NetworkBehaviour
 
     private void Awake()
     {
-        inventory = GetComponent<PlayerInventory>();
-        playerController = GetComponent<PlayerController>();
-        networkController = GetComponent<PlayerNetworkController>();
-
         if (!PlayerInfiltrator.IsInfiltrator(gameObject))
             Debug.LogError($"[{nameof(PlayerDisguise)}] '{name}' has no {nameof(PlayerInfiltrator)}. Disguise only belongs on the infiltrator.");
     }
@@ -72,111 +58,6 @@ public class PlayerDisguise : NetworkBehaviour
     private void HandleWornChanged(int previous, int current)
     {
         OnWornDisguiseChanged?.Invoke(current);
-    }
-
-    public HoldAction GetAvailableAction()
-    {
-        if (!PlayerInfiltrator.IsInfiltrator(gameObject))
-            return HoldAction.None;
-
-        if (playerController != null && (playerController.IsInputBlocked || playerController.IsImprisoned))
-            return HoldAction.None;
-
-        if (inventory == null)
-            return HoldAction.None;
-
-        int selectedId = inventory.GetEquippedItemId();
-        if (IsDisguiseItem(selectedId))
-            return HoldAction.Equip;
-
-        if (IsWearing && inventory.FindFirstEmptySlot() != -1)
-            return HoldAction.Unequip;
-
-        return HoldAction.None;
-    }
-
-    public string GetHoldPrompt()
-    {
-        HoldAction action = GetAvailableAction();
-        if (action == HoldAction.Equip)
-        {
-            DisguiseData def = GetDisguiseDefinition(inventory.GetEquippedItemId());
-            string name = def != null ? def.ItemName : "disguise";
-            return $"Equip {name}";
-        }
-
-        if (action == HoldAction.Unequip)
-            return "Remove disguise";
-
-        return string.Empty;
-    }
-
-    public void RequestCompleteHold(HoldAction action)
-    {
-        if (action == HoldAction.None)
-            return;
-
-        if (playerController != null && !playerController.IsLocallyControlled)
-            return;
-
-        CompleteHoldServerRpc((byte)action);
-    }
-
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void CompleteHoldServerRpc(byte actionByte, RpcParams rpcParams = default)
-    {
-        if (networkController == null || networkController.ControllingClientId != rpcParams.Receive.SenderClientId)
-            return;
-
-        if (!PlayerInfiltrator.IsInfiltrator(gameObject))
-            return;
-
-        HoldAction action = (HoldAction)actionByte;
-        if (action == HoldAction.Equip)
-            ServerEquipSelected();
-        else if (action == HoldAction.Unequip)
-            ServerUnequipToSlot();
-    }
-
-    private void ServerEquipSelected()
-    {
-        if (!IsServer || inventory == null)
-            return;
-
-        int slot = inventory.SelectedSlotIndex;
-        int selectedId = inventory.GetSlotItemId(slot);
-        DisguiseData next = GetDisguiseDefinition(selectedId);
-        if (next == null)
-            return;
-
-        int previousWorn = wornDisguiseItemId.Value;
-        inventory.ClearSlotServer(slot);
-        wornDisguiseItemId.Value = selectedId;
-
-        if (previousWorn > 0 && !inventory.TryStoreItemServer(slot, previousWorn))
-            Debug.LogError($"[{nameof(PlayerDisguise)}] '{name}' failed to store previous disguise {previousWorn} into freed slot {slot}.");
-    }
-
-    private void ServerUnequipToSlot()
-    {
-        if (!IsServer || inventory == null)
-            return;
-
-        if (!IsWearing)
-            return;
-
-        int targetSlot = inventory.SelectedSlotIndex;
-        if (!inventory.IsSlotEmpty(targetSlot))
-            targetSlot = inventory.FindFirstEmptySlot();
-
-        if (targetSlot < 0)
-            return;
-
-        int wornId = wornDisguiseItemId.Value;
-        if (!inventory.TryStoreItemServer(targetSlot, wornId))
-            return;
-
-        wornDisguiseItemId.Value = 0;
     }
 
     public static void NotifyMissingWearingLabelOnce()

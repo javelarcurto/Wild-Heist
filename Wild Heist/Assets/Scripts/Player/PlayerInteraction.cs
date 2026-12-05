@@ -10,15 +10,16 @@ public class PlayerInteraction : NetworkBehaviour
     [SerializeField] private float interactionDistance = 3.5f;
     [SerializeField] private float detectionRadius = 0.35f;
     [SerializeField] private LayerMask interactLayer = ~0;
+    [SerializeField] private LayerMask obstructionMask;
+    [SerializeField] private float wallFlushSlack = 0.25f;
+    [SerializeField] private float chestHeight = 1.0f;
 
     private IInteractable currentInteractable;
     private PlayerCarry playerCarry;
-    private PlayerDisguise playerDisguise;
     private PlayerInputActions inputActions;
     private bool isHoldingInteract;
     private float holdTimer;
     private IHoldInteractable activeHoldInteractable;
-    private PlayerDisguise.HoldAction activeDisguiseHold;
     private PlayerNoiseEmitter noiseEmitter;
     private InteractionNoise activeHoldNoise;
     private PlayerSuspicion suspicion;
@@ -28,16 +29,12 @@ public class PlayerInteraction : NetworkBehaviour
     public IInteractable CurrentInteractable => currentInteractable;
     public float InteractionDistance => interactionDistance;
     public bool IsHoldingInteract => isHoldingInteract;
-    public bool IsHoldingDisguise => isHoldingInteract && activeDisguiseHold != PlayerDisguise.HoldAction.None;
     public float HoldProgress
     {
         get
         {
             if (activeHoldInteractable != null && activeHoldInteractable.HoldDuration > 0f)
                 return Mathf.Clamp01(holdTimer / activeHoldInteractable.HoldDuration);
-
-            if (activeDisguiseHold != PlayerDisguise.HoldAction.None && playerDisguise != null && playerDisguise.HoldDuration > 0f)
-                return Mathf.Clamp01(holdTimer / playerDisguise.HoldDuration);
 
             return 0f;
         }
@@ -53,6 +50,7 @@ public class PlayerInteraction : NetworkBehaviour
     private void Awake()
     {
         EnsureInteractLayers();
+        EnsureObstructionMask();
     }
 
     public override void OnNetworkSpawn()
@@ -60,7 +58,6 @@ public class PlayerInteraction : NetworkBehaviour
         base.OnNetworkSpawn();
 
         playerCarry = GetComponent<PlayerCarry>();
-        playerDisguise = GetComponent<PlayerDisguise>();
         playerController = GetComponent<PlayerController>();
         noiseEmitter = GetComponent<PlayerNoiseEmitter>();
         suspicion = GetComponent<PlayerSuspicion>();
@@ -74,7 +71,6 @@ public class PlayerInteraction : NetworkBehaviour
     {
         base.OnGainedOwnership();
         playerCarry = GetComponent<PlayerCarry>();
-        playerDisguise = GetComponent<PlayerDisguise>();
         playerController = GetComponent<PlayerController>();
 
         if (playerController != null && playerController.IsLocallyControlled)
@@ -146,6 +142,21 @@ public class PlayerInteraction : NetworkBehaviour
             interactLayer |= 1 << pushableLayer;
     }
 
+    private void EnsureObstructionMask()
+    {
+        int wallLayer = LayerMask.NameToLayer("Wall");
+        if (wallLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Wall' is missing. Interactions will not be blocked by walls.");
+        else
+            obstructionMask |= 1 << wallLayer;
+
+        int groundLayer = LayerMask.NameToLayer("Ground");
+        if (groundLayer < 0)
+            Debug.LogError($"[{nameof(PlayerInteraction)}] '{name}': project layer 'Ground' is missing. Interactions will not be blocked by floors.");
+        else
+            obstructionMask |= 1 << groundLayer;
+    }
+
     #endregion
     #region Detection & Hold Loop
 
@@ -166,7 +177,6 @@ public class PlayerInteraction : NetworkBehaviour
 
         DetectInteractable();
         UpdateHoldInteraction();
-        UpdateDisguiseHold();
     }
 
     public void DetectInteractable()
@@ -179,17 +189,20 @@ public class PlayerInteraction : NetworkBehaviour
         if (mainCam != null)
             ray = mainCam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         else
-            ray = new Ray(transform.position + Vector3.up * 1.0f, transform.forward);
+            ray = new Ray(transform.position + Vector3.up * chestHeight, transform.forward);
 
-        RaycastHit[] hits = Physics.RaycastAll(ray, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
+        float castDistance = interactionDistance + 3.0f;
+        int aimMask = interactLayer | obstructionMask;
+
+        RaycastHit[] hits = Physics.RaycastAll(ray, castDistance, aimMask, QueryTriggerInteraction.Collide);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        detected = FindUsableInteractable(hits);
+        detected = FindUsableInteractableFromAim(hits);
 
         if (detected == null)
         {
-            RaycastHit[] sphereHits = Physics.SphereCastAll(ray, detectionRadius, interactionDistance + 3.0f, interactLayer, QueryTriggerInteraction.Collide);
+            RaycastHit[] sphereHits = Physics.SphereCastAll(ray, detectionRadius, castDistance, interactLayer, QueryTriggerInteraction.Collide);
             System.Array.Sort(sphereHits, (a, b) => a.distance.CompareTo(b.distance));
-            detected = FindUsableInteractable(sphereHits);
+            detected = FindUsableInteractableFromSphere(sphereHits, ray.origin);
         }
 
         currentInteractable = detected;
@@ -198,46 +211,232 @@ public class PlayerInteraction : NetworkBehaviour
 
         if (currentInteractable != previousInteractable)
         {
-            if (isHoldingInteract && activeDisguiseHold == PlayerDisguise.HoldAction.None
+            if (isHoldingInteract
                 && !IsCarriedObjectHoldInteractable(activeHoldInteractable)
                 && (currentInteractable as IHoldInteractable) != activeHoldInteractable)
-                CancelHold();
-
-            if (isHoldingInteract && activeDisguiseHold != PlayerDisguise.HoldAction.None && currentInteractable != null)
                 CancelHold();
 
             OnInteractionStateChanged?.Invoke(currentInteractable, isCarrying);
         }
     }
 
-    private IInteractable FindUsableInteractable(RaycastHit[] hits)
+    private IInteractable FindUsableInteractableFromAim(RaycastHit[] hits)
     {
         for (int i = 0; i < hits.Length; i++)
         {
-            if (hits[i].collider.transform.IsChildOf(transform) || hits[i].collider.gameObject == gameObject)
+            Collider hitCollider = hits[i].collider;
+            if (hitCollider == null)
                 continue;
 
-            IInteractable candidate = ResolveBestInteractable(hits[i].collider);
+            if (IsSelfCollider(hitCollider))
+                continue;
 
+            IInteractable candidate = ResolveBestInteractable(hitCollider);
+            if (candidate != null)
+            {
+                if (!IsWithinInteractionRange(candidate, hits[i]))
+                    continue;
+
+                if (!HasClearChestLineOfSight(hits[i].point, candidate))
+                    return null;
+
+                return candidate;
+            }
+
+            if (!IsObstructionCollider(hitCollider))
+                continue;
+
+            IInteractable flushCandidate = FindFlushInteractableBeyondWall(hits, i, hitCollider, hits[i].distance);
+            if (flushCandidate != null)
+                return flushCandidate;
+
+            return null;
+        }
+
+        return null;
+    }
+
+    private IInteractable FindUsableInteractableFromSphere(RaycastHit[] hits, Vector3 aimOrigin)
+    {
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider hitCollider = hits[i].collider;
+            if (hitCollider == null)
+                continue;
+
+            if (IsSelfCollider(hitCollider))
+                continue;
+
+            IInteractable candidate = ResolveBestInteractable(hitCollider);
             if (candidate == null)
                 continue;
 
-            if (candidate is Component candidateComponent)
-            {
-                float distanceToHit = hits[i].distance;
-                float distanceToPoint = Vector3.Distance(transform.position, hits[i].point);
-                float distanceToPivot = Vector3.Distance(transform.position, candidateComponent.transform.position);
-                float distanceToCollider = hits[i].collider != null ? Vector3.Distance(transform.position, hits[i].collider.ClosestPoint(transform.position)) : float.MaxValue;
+            if (!IsWithinInteractionRange(candidate, hits[i]))
+                continue;
 
-                float effectiveDistance = Mathf.Min(distanceToHit, distanceToPoint, distanceToPivot, distanceToCollider);
-                if (effectiveDistance > interactionDistance + 1.2f)
-                    continue;
-            }
+            if (IsAimPathBlocked(aimOrigin, hits[i].point, hits[i].distance, candidate))
+                continue;
+
+            if (!HasClearChestLineOfSight(hits[i].point, candidate))
+                continue;
 
             return candidate;
         }
 
         return null;
+    }
+
+    private IInteractable FindFlushInteractableBeyondWall(
+        RaycastHit[] hits,
+        int wallHitIndex,
+        Collider wallCollider,
+        float wallDistance)
+    {
+        float flushLimit = wallDistance + wallFlushSlack;
+
+        for (int i = wallHitIndex + 1; i < hits.Length; i++)
+        {
+            if (hits[i].distance > flushLimit)
+                break;
+
+            Collider hitCollider = hits[i].collider;
+            if (hitCollider == null || IsSelfCollider(hitCollider))
+                continue;
+
+            IInteractable candidate = ResolveBestInteractable(hitCollider);
+            if (candidate == null)
+                continue;
+
+            if (!BelongsToInteractable(wallCollider, candidate))
+                continue;
+
+            if (!IsWithinInteractionRange(candidate, hits[i]))
+                continue;
+
+            if (!HasClearChestLineOfSight(hits[i].point, candidate))
+                return null;
+
+            return candidate;
+        }
+
+        return null;
+    }
+
+    private bool IsWithinInteractionRange(IInteractable candidate, RaycastHit hit)
+    {
+        if (!(candidate is Component candidateComponent))
+            return true;
+
+        float distanceToHit = hit.distance;
+        float distanceToPoint = Vector3.Distance(transform.position, hit.point);
+        float distanceToPivot = Vector3.Distance(transform.position, candidateComponent.transform.position);
+        float distanceToCollider = hit.collider != null
+            ? Vector3.Distance(transform.position, hit.collider.ClosestPoint(transform.position))
+            : float.MaxValue;
+
+        float effectiveDistance = Mathf.Min(distanceToHit, distanceToPoint, distanceToPivot, distanceToCollider);
+        return effectiveDistance <= interactionDistance + 1.2f;
+    }
+
+    private bool IsAimPathBlocked(
+        Vector3 origin,
+        Vector3 targetPoint,
+        float targetDistance,
+        IInteractable candidate)
+    {
+        if (obstructionMask.value == 0)
+            return false;
+
+        Vector3 delta = targetPoint - origin;
+        float distance = delta.magnitude;
+        if (distance <= 0.01f)
+            return false;
+
+        RaycastHit[] obstructionHits = Physics.RaycastAll(
+            origin,
+            delta / distance,
+            Mathf.Min(distance, targetDistance),
+            obstructionMask,
+            QueryTriggerInteraction.Ignore);
+
+        System.Array.Sort(obstructionHits, (a, b) => a.distance.CompareTo(b.distance));
+
+        for (int i = 0; i < obstructionHits.Length; i++)
+        {
+            Collider hitCollider = obstructionHits[i].collider;
+            if (hitCollider == null || IsSelfCollider(hitCollider))
+                continue;
+
+            if (BelongsToInteractable(hitCollider, candidate))
+                continue;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HasClearChestLineOfSight(Vector3 targetPoint, IInteractable candidate)
+    {
+        if (obstructionMask.value == 0)
+            return true;
+
+        Vector3 origin = transform.position + Vector3.up * chestHeight;
+        Vector3 delta = targetPoint - origin;
+        float distance = delta.magnitude;
+        if (distance <= 0.01f)
+            return true;
+
+        RaycastHit[] obstructionHits = Physics.RaycastAll(
+            origin,
+            delta / distance,
+            distance,
+            obstructionMask,
+            QueryTriggerInteraction.Ignore);
+
+        System.Array.Sort(obstructionHits, (a, b) => a.distance.CompareTo(b.distance));
+
+        for (int i = 0; i < obstructionHits.Length; i++)
+        {
+            Collider hitCollider = obstructionHits[i].collider;
+            if (hitCollider == null || IsSelfCollider(hitCollider))
+                continue;
+
+            if (BelongsToInteractable(hitCollider, candidate))
+                continue;
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool IsSelfCollider(Collider hitCollider)
+    {
+        return hitCollider.transform.IsChildOf(transform) || hitCollider.gameObject == gameObject;
+    }
+
+    private bool IsObstructionCollider(Collider hitCollider)
+    {
+        return ((1 << hitCollider.gameObject.layer) & obstructionMask) != 0;
+    }
+
+    private static bool BelongsToInteractable(Collider hitCollider, IInteractable candidate)
+    {
+        if (!(candidate is Component candidateComponent))
+            return false;
+
+        Transform candidateTransform = candidateComponent.transform;
+        Transform hitTransform = hitCollider.transform;
+
+        if (hitTransform == candidateTransform
+            || hitTransform.IsChildOf(candidateTransform)
+            || candidateTransform.IsChildOf(hitTransform))
+            return true;
+
+        NetworkObject candidateNet = candidateComponent.GetComponentInParent<NetworkObject>();
+        NetworkObject hitNet = hitCollider.GetComponentInParent<NetworkObject>();
+        return candidateNet != null && hitNet != null && candidateNet == hitNet;
     }
 
     private IInteractable ResolveBestInteractable(Collider hitCollider)
@@ -316,29 +515,6 @@ public class PlayerInteraction : NetworkBehaviour
             CompleteHold();
     }
 
-    private void UpdateDisguiseHold()
-    {
-        if (!isHoldingInteract || activeDisguiseHold == PlayerDisguise.HoldAction.None)
-            return;
-
-        if (playerDisguise == null)
-            playerDisguise = GetComponent<PlayerDisguise>();
-
-        if (playerDisguise == null || currentInteractable != null || playerDisguise.GetAvailableAction() != activeDisguiseHold)
-        {
-            CancelHold();
-            return;
-        }
-
-        float duration = Mathf.Max(0.01f, playerDisguise.HoldDuration);
-        holdTimer += Time.deltaTime;
-        float progress = Mathf.Clamp01(holdTimer / duration);
-        OnHoldProgressChanged?.Invoke(progress, true);
-
-        if (progress >= 1f)
-            CompleteDisguiseHold();
-    }
-
     #endregion
     #region Interaction Execution
 
@@ -383,33 +559,13 @@ public class PlayerInteraction : NetworkBehaviour
 
         IHoldInteractable carriedHold = GetCarriedHoldInteractable();
         if (carriedHold != null)
-        {
             BeginHoldInteractable(carriedHold);
-            return;
-        }
-
-        if (playerDisguise == null)
-            playerDisguise = GetComponent<PlayerDisguise>();
-
-        if (playerDisguise == null)
-            return;
-
-        PlayerDisguise.HoldAction disguiseAction = playerDisguise.GetAvailableAction();
-        if (disguiseAction == PlayerDisguise.HoldAction.None)
-            return;
-
-        isHoldingInteract = true;
-        activeHoldInteractable = null;
-        activeDisguiseHold = disguiseAction;
-        holdTimer = 0f;
-        OnHoldProgressChanged?.Invoke(0f, true);
     }
 
     private void BeginHoldInteractable(IHoldInteractable holdInteractable)
     {
         isHoldingInteract = true;
         activeHoldInteractable = holdInteractable;
-        activeDisguiseHold = PlayerDisguise.HoldAction.None;
         holdTimer = 0f;
         OnHoldProgressChanged?.Invoke(0f, true);
 
@@ -465,7 +621,7 @@ public class PlayerInteraction : NetworkBehaviour
 
     private void CancelHold(bool notifyPickpocketServer = true)
     {
-        if (!isHoldingInteract && activeHoldInteractable == null && activeDisguiseHold == PlayerDisguise.HoldAction.None)
+        if (!isHoldingInteract && activeHoldInteractable == null)
             return;
 
         if (notifyPickpocketServer && activeHoldInteractable is EnemyPickpocketTarget)
@@ -483,7 +639,6 @@ public class PlayerInteraction : NetworkBehaviour
 
         isHoldingInteract = false;
         activeHoldInteractable = null;
-        activeDisguiseHold = PlayerDisguise.HoldAction.None;
         holdTimer = 0f;
         OnHoldProgressChanged?.Invoke(0f, false);
     }
@@ -493,7 +648,6 @@ public class PlayerInteraction : NetworkBehaviour
         IHoldInteractable completedTarget = activeHoldInteractable;
         isHoldingInteract = false;
         activeHoldInteractable = null;
-        activeDisguiseHold = PlayerDisguise.HoldAction.None;
         holdTimer = 0f;
 
         SendInteractionNoise(activeHoldNoise, InteractionNoisePhase.Complete);
@@ -506,18 +660,6 @@ public class PlayerInteraction : NetworkBehaviour
 
         if (completedTarget != null && completedTarget.CanInteract(gameObject))
             completedTarget.Interact(gameObject);
-    }
-
-    private void CompleteDisguiseHold()
-    {
-        PlayerDisguise.HoldAction completed = activeDisguiseHold;
-        isHoldingInteract = false;
-        activeDisguiseHold = PlayerDisguise.HoldAction.None;
-        holdTimer = 0f;
-        OnHoldProgressChanged?.Invoke(1f, false);
-
-        if (playerDisguise != null)
-            playerDisguise.RequestCompleteHold(completed);
     }
 
     private static InteractionNoise ResolveInteractionNoise(IInteractable interactable)

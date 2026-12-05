@@ -28,7 +28,6 @@ public class InteractionUI : MonoBehaviour
 
     private PlayerInteraction localPlayerInteraction;
     private PlayerCarry localPlayerCarry;
-    private PlayerDisguise localPlayerDisguise;
     private bool isInitialized = false;
 
     private bool isHoveringInteractable = false;
@@ -284,7 +283,6 @@ public class InteractionUI : MonoBehaviour
         {
             localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
             localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
-            localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
             return;
         }
 
@@ -295,7 +293,6 @@ public class InteractionUI : MonoBehaviour
             {
                 localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
                 localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
-                localPlayerDisguise = localNetObj.GetComponent<PlayerDisguise>();
             }
         }
     }
@@ -360,11 +357,6 @@ public class InteractionUI : MonoBehaviour
 
         if (holdProgressUI != null)
         {
-            bool disguiseHoldAvailable = !isCarrying
-                && interactable == null
-                && localPlayerDisguise != null
-                && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
-
             bool hasHoldInteractable = carriedHold != null || (!isCarrying && interactable is IHoldInteractable);
 
             if (hasHoldInteractable)
@@ -384,15 +376,6 @@ public class InteractionUI : MonoBehaviour
                     holdProgressUI.ShowIndication();
                     wasHolding = false;
                 }
-            }
-            else if (disguiseHoldAvailable || (localPlayerInteraction != null && localPlayerInteraction.IsHoldingDisguise))
-            {
-                if (isHolding)
-                    holdProgressUI.SetProgress(holdProgress);
-                else
-                    holdProgressUI.ShowIndication();
-
-                wasHolding = false;
             }
             else
             {
@@ -482,16 +465,7 @@ public class InteractionUI : MonoBehaviour
                 promptText.gameObject.SetActive(false);
         }
         else
-        {
-            string disguisePrompt = localPlayerDisguise != null ? localPlayerDisguise.GetHoldPrompt() : string.Empty;
-            if (!string.IsNullOrEmpty(disguisePrompt))
-            {
-                promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {disguisePrompt}";
-                promptText.gameObject.SetActive(true);
-            }
-            else
-                promptText.gameObject.SetActive(false);
-        }
+            promptText.gameObject.SetActive(false);
     }
 
     #endregion
