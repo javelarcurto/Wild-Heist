@@ -17,6 +17,7 @@ namespace WildHeist.UI
         [SerializeField] private GameObject matchPanel;
         [SerializeField] private GameObject joinMatchPanel;
         [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private GameObject creditsPanel;
         [SerializeField] private GameObject connectionLostPanel;
 
         [Header("References")]
@@ -41,6 +42,9 @@ namespace WildHeist.UI
             if (settingsPanel != null)
                 settingsPanel.SetActive(false);
 
+            if (creditsPanel != null)
+                creditsPanel.SetActive(false);
+
             if (multiplayerUIController != null)
                 multiplayerUIController.ShowMainMenuPanel();
             else
@@ -62,7 +66,23 @@ namespace WildHeist.UI
                 SetActive(joinMatchPanel, false);
             }
 
+            SetActive(creditsPanel, false);
             SetActive(settingsPanel, true);
+        }
+
+        public void ShowCredits()
+        {
+            if (multiplayerUIController != null)
+                multiplayerUIController.HideAllPanels();
+            else
+            {
+                SetActive(mainMenuPanel, false);
+                SetActive(matchPanel, false);
+                SetActive(joinMatchPanel, false);
+            }
+
+            SetActive(settingsPanel, false);
+            SetActive(creditsPanel, true);
         }
 
         public void ShowConnectionLostPanel()
