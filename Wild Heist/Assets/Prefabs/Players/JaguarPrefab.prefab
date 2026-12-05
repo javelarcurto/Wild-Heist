@@ -137,6 +137,37 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &3057202729433006706
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3073346991185785966}
+  m_Layer: 0
+  m_Name: ObjectsHandler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3073346991185785966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3057202729433006706}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3449601659160984617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7197767223642216177
 GameObject:
   m_ObjectHideFlags: 0
@@ -294,11 +325,12 @@ GameObject:
   - component: {fileID: 2721904813221441701}
   - component: {fileID: 1140000000000000002}
   - component: {fileID: 1140000000000000003}
-  - component: {fileID: -5725232457243764384}
-  - component: {fileID: 4030265924484063275}
+  - component: {fileID: 9130719092677074775}
   - component: {fileID: 3201802720922441121}
   - component: {fileID: 2071843137065314406}
   - component: {fileID: -7252928260347745838}
+  - component: {fileID: -5725232457243764384}
+  - component: {fileID: 4030265924484063275}
   m_Layer: 10
   m_Name: JaguarPrefab
   m_TagString: Player
@@ -494,7 +526,6 @@ MonoBehaviour:
   colHide: {fileID: 0}
   hidePlayer: 1
   cameraTarget: {fileID: 4583925388773094310}
-  weightCarried: 3
   carryCapacity: 3
   characterId: -1
 --- !u!114 &1140000000000000004
@@ -603,14 +634,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6a7b8c9d0e10c1d2e3f405162738456, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionUI
-  crosshairDot: {fileID: 0}
-  promptText: {fileID: 0}
+  cursorContainer: {fileID: 0}
+  reticleRing: {fileID: 0}
+  reticleDot: {fileID: 0}
+  pawClaws: {fileID: 0}
   holdProgressUI: {fileID: 0}
-  normalColor: {r: 1, g: 1, b: 1, a: 0.5}
-  interactableColor: {r: 0.2, g: 1, b: 0.4, a: 0.95}
-  normalSize: 6
-  interactableSize: 10
---- !u!114 &-5725232457243764384
+  promptText: {fileID: 0}
+  cursorBaseSize: 80
+  throwAimSizeMultiplier: 1.35
+  cursorColor: {r: 1, g: 1, b: 1, a: 1}
+  pawPopDuration: 0.18
+  pawRetractDuration: 0.12
+--- !u!114 &9130719092677074775
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -619,34 +654,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 9190744553683913316}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ec71ec76aa839b74aab474c1f5c861b5, type: 3}
+  m_Script: {fileID: 11500000, guid: 577f574e861b4640aa68d3dcd33ef4d4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Climbing
-  speedClimb: 3
-  speedAttach: 12
-  offsetClimb: 0.45
-  graceTimer: 0.15
-  wallNormalSmoothSpeed: 15
-  playerRotateSpeed: 15
-  climbMask:
-    serializedVersion: 2
-    m_Bits: 64
-  detectPosition: {x: 0, y: 0.5, z: 0.1}
-  detectRadius: 0.35
-  detectDistance: 0.8
-  detectMinAngle: 80
---- !u!114 &4030265924484063275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9190744553683913316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67a3a43305331ae45b594636b8a14516, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerShineSeeker
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  ShowTopMostFoldoutHeaderGroup: 1
+  itemHoldPoint: {fileID: 3073346991185785966}
 --- !u!114 &3201802720922441121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -699,6 +711,43 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   suspicionLinger: 0.5
   logSuspicion: 0
+--- !u!114 &-5725232457243764384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec71ec76aa839b74aab474c1f5c861b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Climbing
+  speedClimb: 3
+  speedAttach: 12
+  offsetClimb: 0.45
+  graceTimer: 0.15
+  wallNormalSmoothSpeed: 15
+  playerRotateSpeed: 15
+  climbMask:
+    serializedVersion: 2
+    m_Bits: 64
+  detectPosition: {x: 0, y: 0.5, z: 0.1}
+  detectRadius: 0.35
+  detectDistance: 0.8
+  detectMinAngle: 80
+--- !u!114 &4030265924484063275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67a3a43305331ae45b594636b8a14516, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerShineSeeker
 --- !u!1 &9190744553683913317
 GameObject:
   m_ObjectHideFlags: 0
@@ -856,7 +905,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8018213018225745771, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3073346991185785966}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8126e402e8e58e2409459604e65bd203, type: 3}
       insertIndex: -1
