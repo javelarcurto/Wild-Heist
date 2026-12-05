@@ -7,7 +7,7 @@ public class PlayerInteraction : NetworkBehaviour
     #region Settings & References
 
     [Header("Detection Settings")]
-    [SerializeField] private float interactionDistance = 3.5f;
+    [SerializeField] public float interactionDistance = 3.5f;
     [SerializeField] private float detectionRadius = 0.35f;
     [SerializeField] private LayerMask interactLayer = ~0;
 

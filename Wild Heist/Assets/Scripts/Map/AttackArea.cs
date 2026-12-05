@@ -56,10 +56,10 @@ public class AttackArea : MonoBehaviour
 
         if (other.CompareTag("Player") || other.GetComponentInParent<PlayerController>() != null)
             return;
-        Transform glass = other.transform.Find("COM_IPROP_BreakablePanelGlass");
-        if (glass != null)
+        
+         if (other.gameObject.name.StartsWith("BreakablePanelGlass"))
         {
-            Destroy(glass.gameObject);
+            Destroy(other.gameObject);
             return;
         }
         if(other.gameObject.layer == LayerMask.NameToLayer("Interactables"))

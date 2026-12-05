@@ -44,10 +44,10 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
             Debug.LogError($"[{nameof(PanTiltFocusTarget)}] '{name}': {nameof(targetObject)} is not assigned.");
     }
 
-     void Update()
+    void Update()
     {
         bool isInsideArea = seekerInside != null && seekerInside.IsLocallyControlled;
-        
+
         if (isInsideArea)
         {
             Debug.Log("Player in shine");
@@ -72,6 +72,11 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
 
         isFocusing = isInsideArea && !isBlockedByWall;
         player = isFocusing ? seekerInside.gameObject : null;
+
+        if (jaguarInteract != null)
+        {
+            jaguarInteract.interactionDistance = isFocusing ? -9999f : 3f;
+        }
 
         if (!isFocusing || panTilt == null || targetObject == null)
             return;
@@ -106,11 +111,13 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
     {
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null)
+        {
             seekerInside = seeker;
+        }
+
         if (other.gameObject.name.StartsWith("JaguarPrefab"))
         {
             jaguarInteract = other.GetComponent<PlayerInteraction>();
-            jaguarInteract.enabled = false;
         }
     }
 
@@ -118,14 +125,23 @@ public class PanTiltFocusTarget : MonoBehaviour, IInteractable
     {
         PlayerController seeker = GetShineSeeker(other);
         if (seeker != null && seeker == seekerInside)
+        {
             seekerInside = null;
+            if (jaguarInteract != null)
+            {
+                jaguarInteract.interactionDistance = 3f;
+            }
+        }
+
         if (other.gameObject.name.StartsWith("JaguarPrefab"))
         {
-            jaguarInteract.enabled = true;
+            if (jaguarInteract != null)
+            {
+                jaguarInteract.interactionDistance = 3f;
+            }
             jaguarInteract = null;
         }
     }
-
     private static PlayerController GetShineSeeker(Collider other)
     {
         PlayerController playerController = other.GetComponentInParent<PlayerController>();
