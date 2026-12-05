@@ -74,7 +74,7 @@ public class SightConfirmBehavior : NetworkBehaviour
         {
             if (!loggedMissing)
             {
-                Debug.LogError($"[{nameof(SightConfirmBehavior)}] '{name}' has no {fieldName}. Assign an AudioClip in the Inspector.");
+                Debug.LogWarning($"[{nameof(SightConfirmBehavior)}] '{name}' has no {fieldName}; nothing will play. Assign an AudioClip when it exists.");
                 loggedMissing = true;
             }
 
