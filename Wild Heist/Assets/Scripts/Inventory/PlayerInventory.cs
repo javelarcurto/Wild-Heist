@@ -8,12 +8,16 @@ public class PlayerInventory : NetworkBehaviour
 
     #region State & Network Variables
 
+    [Header("Visual Point")]
+    [SerializeField] private Transform itemHoldPoint;
+
     private readonly NetworkVariable<int> slot0 = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<int> slot1 = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<int> slot2 = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private readonly NetworkVariable<int> selectedSlot = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public int SelectedSlotIndex => selectedSlot.Value;
+    public Transform ItemHoldPoint => itemHoldPoint;
 
     public event Action<int, int> OnSlotChanged;
     public event Action<int> OnSelectedSlotChanged;
@@ -202,7 +206,6 @@ public class PlayerInventory : NetworkBehaviour
         }
     }
 
-    /// <summary>Server: clears a slot (e.g. disguise leaving inventory when worn).</summary>
     public void ClearSlotServer(int slotIndex)
     {
         if (!IsServer)
@@ -211,7 +214,14 @@ public class PlayerInventory : NetworkBehaviour
         SetSlotItemIdServer(slotIndex, 0);
     }
 
-    /// <summary>Server: stores an item id into a specific inventory slot.</summary>
+    public void ClearSelectedSlotServer()
+    {
+        if (!IsServer)
+            return;
+
+        selectedSlot.Value = -1;
+    }
+
     public bool TryStoreItemServer(int slotIndex, int itemId)
     {
         if (!IsServer || itemId <= 0 || slotIndex < 0 || slotIndex >= SlotCount)
@@ -270,12 +280,12 @@ public class PlayerInventory : NetworkBehaviour
             }
             else
             {
-                selectedSlot.Value = targetSlotIndex;
+                selectedSlot.Value = selectedSlot.Value == targetSlotIndex ? -1 : targetSlotIndex;
                 return;
             }
         }
 
-        selectedSlot.Value = targetSlotIndex;
+        selectedSlot.Value = selectedSlot.Value == targetSlotIndex ? -1 : targetSlotIndex;
     }
 
     private void DespawnAndClearCarriedServer(Carryable carried)

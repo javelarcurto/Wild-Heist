@@ -1,3 +1,5 @@
+using Unity.Netcode;
+using Unity.Netcode.Components;
 using UnityEngine;
 
 public class PlayerHeldVisual : MonoBehaviour
@@ -16,20 +18,7 @@ public class PlayerHeldVisual : MonoBehaviour
 
     private void Start()
     {
-        if (handHoldPoint == null)
-        {
-            PlayerCarry playerCarry = GetComponent<PlayerCarry>();
-            if (playerCarry != null && playerCarry.CarryHoldPoint != null)
-                handHoldPoint = playerCarry.CarryHoldPoint;
-            else
-            {
-                Transform found = transform.Find("HoldPoint");
-                if (found != null)
-                    handHoldPoint = found;
-                else
-                    handHoldPoint = transform;
-            }
-        }
+        ResolveHoldPoint();
 
         if (inventory != null)
         {
@@ -37,6 +26,21 @@ public class PlayerHeldVisual : MonoBehaviour
             inventory.OnSlotChanged += HandleSlotChanged;
             UpdateVisual();
         }
+    }
+
+    private void ResolveHoldPoint()
+    {
+        if (inventory != null && inventory.ItemHoldPoint != null)
+        {
+            handHoldPoint = inventory.ItemHoldPoint;
+            return;
+        }
+
+        if (handHoldPoint != null)
+            return;
+
+        Transform found = transform.Find("ObjectsHandler");
+        handHoldPoint = found != null ? found : transform;
     }
 
     private void OnDestroy()
@@ -75,24 +79,64 @@ public class PlayerHeldVisual : MonoBehaviour
             return;
 
         ItemData def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(equippedItemId) : null;
-        if (def == null || def.HandVisualPrefab == null)
+        if (def == null)
             return;
 
+        GameObject visualPrefab = def.HandVisualPrefab != null ? def.HandVisualPrefab : def.WorldPrefab;
+        if (visualPrefab == null)
+            return;
+
+        ResolveHoldPoint();
         Transform parentTransform = handHoldPoint != null ? handHoldPoint : transform;
-        currentVisualInstance = Instantiate(def.HandVisualPrefab, parentTransform);
+        currentVisualInstance = Instantiate(visualPrefab, parentTransform);
         currentVisualInstance.transform.localPosition = def.HandPositionOffset;
         currentVisualInstance.transform.localRotation = Quaternion.Euler(def.HandRotationOffset);
 
-        Vector3 prefabScale = def.HandVisualPrefab.transform.localScale;
+        Vector3 prefabScale = visualPrefab.transform.localScale;
         if (def.HandLocalScale != Vector3.one && def.HandLocalScale != Vector3.zero)
             currentVisualInstance.transform.localScale = Vector3.Scale(prefabScale, def.HandLocalScale);
         else
             currentVisualInstance.transform.localScale = prefabScale;
 
-        if (currentVisualInstance.TryGetComponent<Collider>(out var col))
-            col.enabled = false;
+        SanitizeVisualInstance(currentVisualInstance);
 
         currentVisualItemId = equippedItemId;
+    }
+
+    private static void SanitizeVisualInstance(GameObject instance)
+    {
+        // Remove componentes de rede e física caso um WorldPrefab seja usado como visual na mão
+        DestroyComponents<NetworkRigidbody>(instance);
+        DestroyComponents<NetworkTransform>(instance);
+        DestroyComponents<Carryable>(instance);
+        DestroyComponents<StorableItem>(instance);
+        DestroyComponents<Interactable>(instance);
+        DestroyComponents<NetworkObject>(instance);
+        DestroyComponents<Rigidbody>(instance);
+
+        Collider[] colliders = instance.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i] != null)
+                Destroy(colliders[i]);
+        }
+
+        MonoBehaviour[] behaviours = instance.GetComponentsInChildren<MonoBehaviour>(true);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            if (behaviours[i] != null)
+                behaviours[i].enabled = false;
+        }
+    }
+
+    private static void DestroyComponents<T>(GameObject root) where T : Component
+    {
+        T[] components = root.GetComponentsInChildren<T>(true);
+        for (int i = 0; i < components.Length; i++)
+        {
+            if (components[i] != null)
+                Destroy(components[i]);
+        }
     }
 
     private void ClearVisual()
