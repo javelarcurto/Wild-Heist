@@ -15,7 +15,6 @@ public class LobbyNetworkController : NetworkBehaviour
 
     public int ReservedAmount => (IsSpawned) ? reservedAmount.Value : fallbackReservedAmount;
     public event Action<int, int> OnReservedAmountChanged;
-
     private NetworkList<NetworkPlayerData> connectedPlayers;
 
     public IReadOnlyList<NetworkPlayerData> Players
@@ -247,6 +246,39 @@ public class LobbyNetworkController : NetworkBehaviour
         NetworkPlayerData data = connectedPlayers[index];
         data.IsReady = false;
         connectedPlayers[index] = data;
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    public void RequestSwitchCharacterInLobbyRpc(int targetCharacterId, Vector3 lastPosition = default, Quaternion lastRotation = default, bool hasClientTransform = false, RpcParams rpcParams = default)
+    {
+        ulong senderClientId = rpcParams.Receive.SenderClientId;
+
+        if (targetCharacterId < 0 || targetCharacterId > 3)
+            return;
+
+        if (PlayerSpawnManager.Instance == null || !PlayerSpawnManager.Instance.IsLobbyScene)
+            return;
+
+        int index = GetPlayerIndex(senderClientId);
+        if (index < 0)
+            return;
+
+        NetworkPlayerData data = connectedPlayers[index];
+        if (!data.HasEnteredHideout || !data.IsReady)
+            return;
+
+        if (data.CharacterId == targetCharacterId)
+            return;
+
+        if (IsCharacterOccupiedByOther(targetCharacterId, senderClientId))
+        {
+            SendSelectResultToClient(senderClientId, targetCharacterId, false, "Personagem já ocupado por outro jogador!");
+            return;
+        }
+
+        data.CharacterId = targetCharacterId;
+        connectedPlayers[index] = data;
+        PlayerSpawnManager.Instance.SwitchPlayerCharacterInLobby(senderClientId, targetCharacterId, data.PlayerName.ToString(), lastPosition, lastRotation, hasClientTransform);
     }
 
     private void SendSelectResultToClient(ulong clientId, int characterId, bool success, string message)

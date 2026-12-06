@@ -36,7 +36,7 @@ public class PlayerNoiseEmitter : NetworkBehaviour
     [SerializeField, Min(0f)] private float runStepNoise = 30f;
     [SerializeField, Min(0.05f)] private float runStepInterval = 0.3f;
 
-    [Header("Jump (landing)")]
+    [Header("Jump - Landing)")]
     [SerializeField, Min(0f)] private float landNoise = 35f;
     [SerializeField, Min(0f)] private float minAirTimeForLanding = 0.2f;
 
@@ -47,10 +47,15 @@ public class PlayerNoiseEmitter : NetworkBehaviour
     [Header("Debug")]
     [SerializeField] private bool logNoise;
 
+    [Header("Audio Playback")]
+    [SerializeField] private string footstepSoundName = "Footstep";
+    [SerializeField] private string landSoundName = "Land";
+
     private SoundEmitter soundEmitter;
     private PlayerController playerController;
     private PlayerNetworkController networkController;
     private PlayerCarry playerCarry;
+    private NetworkAudioEmitter networkAudioEmitter;
     private float stepTimer;
     private readonly float[] lastServerReportTime = { -10f, -10f, -10f, -10f };
     private bool hasLoggedMissingCarryProfile;
@@ -69,6 +74,7 @@ public class PlayerNoiseEmitter : NetworkBehaviour
         playerController = GetComponent<PlayerController>();
         networkController = GetComponent<PlayerNetworkController>();
         playerCarry = GetComponent<PlayerCarry>();
+        networkAudioEmitter = GetComponent<NetworkAudioEmitter>();
     }
 
     public override void OnNetworkSpawn()
@@ -97,7 +103,7 @@ public class PlayerNoiseEmitter : NetworkBehaviour
     }
 
     #endregion
-    #region Local (controlling client)
+    #region Local
 
     private void TickFootsteps(float deltaTime)
     {
@@ -116,6 +122,9 @@ public class PlayerNoiseEmitter : NetworkBehaviour
 
         stepTimer -= interval;
         ReportNoiseRpc(ToNoiseType(mode));
+
+        if (networkAudioEmitter != null && !string.IsNullOrEmpty(footstepSoundName))
+            networkAudioEmitter.PlaySharedSoundFromController(footstepSoundName, transform.position, true, 1f, 1f);
     }
 
     private void HandleLanded(float airTime)
@@ -127,6 +136,9 @@ public class PlayerNoiseEmitter : NetworkBehaviour
             return;
 
         ReportNoiseRpc(PlayerNoiseType.Land);
+
+        if (networkAudioEmitter != null && !string.IsNullOrEmpty(landSoundName))
+            networkAudioEmitter.PlaySharedSoundFromController(landSoundName, transform.position, true, 1f, 1f);
     }
 
     public void SendInteractionNoise(InteractionNoise target, InteractionNoisePhase phase)
@@ -149,7 +161,7 @@ public class PlayerNoiseEmitter : NetworkBehaviour
         SendInteractionNoise(target, completed ? InteractionNoisePhase.Complete : InteractionNoisePhase.Cancel);
 
     #endregion
-    #region Server — footsteps
+    #region Server — Footsteps
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void ReportNoiseRpc(PlayerNoiseType type, RpcParams rpcParams = default)
@@ -224,7 +236,7 @@ public class PlayerNoiseEmitter : NetworkBehaviour
     }
 
     #endregion
-    #region Server — interaction activity
+    #region Server — Interaction Activity
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     private void InteractionNoiseRpc(NetworkBehaviourReference targetRef, InteractionNoisePhase phase, RpcParams rpcParams = default)

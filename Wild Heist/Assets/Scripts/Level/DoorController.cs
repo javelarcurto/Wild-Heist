@@ -8,8 +8,10 @@ public class DoorController : NetworkBehaviour
     private readonly NetworkVariable<bool> isLocked = new NetworkVariable<bool>(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     [SerializeField] NavMeshObstacle navObstacle;
+    private string unlockSoundName = "DoorUnlock";
     private HoldInteractable holdInteractable;
     private Rigidbody rb;
+    private NetworkAudioEmitter networkAudioEmitter;
 
     public bool IsLocked => isLocked.Value;
 
@@ -17,6 +19,7 @@ public class DoorController : NetworkBehaviour
     {
         holdInteractable = GetComponent<HoldInteractable>();
         rb = GetComponent<Rigidbody>();
+        networkAudioEmitter = GetComponent<NetworkAudioEmitter>();
 
         if (rb != null)
         {
@@ -64,9 +67,7 @@ public class DoorController : NetworkBehaviour
         }
 
         if (navObstacle != null)
-        {
             navObstacle.enabled = locked;
-        }
     }
 
     private float lastColLogTime;
@@ -99,10 +100,18 @@ public class DoorController : NetworkBehaviour
 
     public void Unlock()
     {
-        if (!IsServer)
+        if (!IsServer || !isLocked.Value)
             return;
 
         isLocked.Value = false;
-        //TODO add click sound
+
+        if (!string.IsNullOrEmpty(unlockSoundName))
+        {
+            if (networkAudioEmitter != null)
+                networkAudioEmitter.PlaySharedSoundServer(unlockSoundName, transform.position, true, 1f, 1f);
+            
+            else if (NetworkAudio.Instance != null)
+                NetworkAudio.Instance.Play3DSoundAtPositionServer(unlockSoundName, transform.position, 1f, 1f);
+        }
     }
 }

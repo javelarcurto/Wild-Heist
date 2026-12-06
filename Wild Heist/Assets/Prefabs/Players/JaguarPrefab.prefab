@@ -329,6 +329,7 @@ GameObject:
   - component: {fileID: 9130719092677074775}
   - component: {fileID: 3201802720922441121}
   - component: {fileID: 2071843137065314406}
+  - component: {fileID: 4359999180625791721}
   - component: {fileID: -7252928260347745838}
   - component: {fileID: -5725232457243764384}
   - component: {fileID: 4030265924484063275}
@@ -744,6 +745,22 @@ MonoBehaviour:
   minAirTimeForLanding: 0.2
   defaultCarryProfile: {fileID: 11400000, guid: 4c8f3d0a6b1e49c5d0a2b3c4e5f60718, type: 2}
   logNoise: 0
+  footstepSoundName: Footstep
+  landSoundName: Land
+--- !u!114 &4359999180625791721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9190744553683913316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732bdb599ae539846ac630af83fbffbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkAudioEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  minClientRpcInterval: 0.05
 --- !u!114 &-7252928260347745838
 MonoBehaviour:
   m_ObjectHideFlags: 0

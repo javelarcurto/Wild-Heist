@@ -369,6 +369,11 @@ MonoBehaviour:
   raycastOriginLift: 0.25
   rayCount: 48
   raycastBufferSize: 16
+  groundStepLength: 2
+  maxSlopeDegrees: 50
+  maxDropHeight: 1
+  updateIntervalSeconds: 0.05
+  maxUpdateDistance: 35
 --- !u!114 &1647138887734347916
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -521,7 +526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SightConfirmBehavior
   ShowTopMostFoldoutHeaderGroup: 1
-  confirmDuration: 2
+  confirmDuration: 1
   turnSpeed: 180
   spottingStartedClip: {fileID: 0}
   playerConfirmedClip: {fileID: 0}
