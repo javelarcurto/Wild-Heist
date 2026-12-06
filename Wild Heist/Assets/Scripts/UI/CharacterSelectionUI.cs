@@ -82,6 +82,8 @@ public class CharacterSelectionUI : MonoBehaviour
     private bool cameraLookWasEnabled;
     private bool cameraLookIsLocked;
     private Vector3 wheelBaseScale = Vector3.one;
+    private Coroutine lobbyBindCoroutine;
+    private bool isBoundToLobby;
 
     public bool IsOpen => isOpen;
 
@@ -113,10 +115,18 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (AvailableCharacterManager.Instance != null)
             AvailableCharacterManager.Instance.OnCharacterSwitched += HandleCharacterSwitched;
+
+        lobbyBindCoroutine = StartCoroutine(BindLobbyEventsWhenReady());
     }
 
     private void OnDestroy()
     {
+        if (lobbyBindCoroutine != null)
+            StopCoroutine(lobbyBindCoroutine);
+
+        if (isBoundToLobby && LobbyNetworkController.Instance != null)
+            LobbyNetworkController.Instance.OnPlayerDataListChanged -= HandlePlayerDataListChanged;
+
         if (AvailableCharacterManager.Instance != null)
             AvailableCharacterManager.Instance.OnCharacterSwitched -= HandleCharacterSwitched;
 
@@ -124,6 +134,25 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (Instance == this)
             Instance = null;
+    }
+
+    private IEnumerator BindLobbyEventsWhenReady()
+    {
+        while (LobbyNetworkController.Instance == null)
+            yield return null;
+
+        LobbyNetworkController.Instance.OnPlayerDataListChanged -= HandlePlayerDataListChanged;
+        LobbyNetworkController.Instance.OnPlayerDataListChanged += HandlePlayerDataListChanged;
+        isBoundToLobby = true;
+
+        if (isOpen)
+            RefreshSlotsVisualState();
+    }
+
+    private void HandlePlayerDataListChanged()
+    {
+        if (isOpen)
+            RefreshSlotsVisualState();
     }
 
     private void HandleCharacterSwitched(ulong clientId, int oldCharId, int newCharId)
@@ -177,9 +206,11 @@ public class CharacterSelectionUI : MonoBehaviour
         if (PauseMenuController.IsPaused)
             return;
 
+        if (!isOpen && !CanOpenSelectionWheel())
+            return;
+
         bool tabDown = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
         bool tabUp = Keyboard.current != null && Keyboard.current.tabKey.wasReleasedThisFrame;
-
         bool ltDown = Gamepad.current != null && Gamepad.current.leftTrigger.wasPressedThisFrame;
         bool ltUp = Gamepad.current != null && Gamepad.current.leftTrigger.wasReleasedThisFrame;
 
@@ -193,7 +224,6 @@ public class CharacterSelectionUI : MonoBehaviour
             }
             else
             {
-                // If already open in toggle mode, pressing Tab closes it
                 CloseUI();
                 return;
             }
@@ -206,19 +236,14 @@ public class CharacterSelectionUI : MonoBehaviour
 
             if (heldDuration >= minHoldDuration)
             {
-                // The player held Tab and released it to switch!
                 if (IsCharacterSelectable(hoveredIndex))
                 {
                     selectedIndex = hoveredIndex;
                     ConfirmSelection();
                 }
                 else
-                {
-                    // Released in deadzone/center without selecting a new slice
                     CloseUI();
-                }
             }
-            // If held for less than minHoldDuration, keep open in tap/toggle mode
         }
     }
 
@@ -345,6 +370,23 @@ public class CharacterSelectionUI : MonoBehaviour
         AnimateSlotSelection(index);
     }
 
+    private bool CanOpenSelectionWheel()
+    {
+        if (SessionSetupController.Instance != null && SessionSetupController.Instance.IsSetupActive)
+            return false;
+
+        if (PlayerController.LocalInstance == null)
+            return false;
+
+        if (PlayerSpawnManager.Instance != null && PlayerSpawnManager.Instance.IsLobbyScene && LobbyNetworkController.Instance != null && NetworkManager.Singleton != null &&
+            LobbyNetworkController.Instance.GetPlayerData(NetworkManager.Singleton.LocalClientId, out var myData) && !myData.HasEnteredHideout)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     private bool IsCharacterSelectable(int index)
     {
         if (characterSlots == null || index < 0 || index >= characterSlots.Length)
@@ -447,7 +489,6 @@ public class CharacterSelectionUI : MonoBehaviour
 
         SetCameraLookLocked(true);
 
-        // Highlight local controlled character initially
         ulong localClientId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
         {
@@ -493,6 +534,7 @@ public class CharacterSelectionUI : MonoBehaviour
 
     public void CloseUI(bool instant = false)
     {
+        bool wasOpen = isOpen;
         isOpen = false;
         isHoldingTab = false;
         hoveredIndex = -1;
@@ -534,12 +576,10 @@ public class CharacterSelectionUI : MonoBehaviour
                     });
             }
             else if (selectionPanel != null)
-            {
                 selectionPanel.SetActive(false);
-            }
         }
 
-        if (PlayerController.LocalInstance != null)
+        if (wasOpen && PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
 
         SetCameraLookLocked(false);
@@ -617,35 +657,33 @@ public class CharacterSelectionUI : MonoBehaviour
         if (characterSlots[selectedIndex].slotTransform != null)
         {
             LeanTween.cancel(characterSlots[selectedIndex].slotTransform.gameObject);
-            LeanTween.scale(characterSlots[selectedIndex].slotTransform.gameObject, Vector3.one * 1.25f, 0.18f)
-                .setEase(LeanTweenType.punch)
-                .setIgnoreTimeScale(true);
+            LeanTween.scale(characterSlots[selectedIndex].slotTransform.gameObject, Vector3.one * 1.25f, 0.18f).setEase(LeanTweenType.punch).setIgnoreTimeScale(true);
+        }
+
+        Vector3 currentLinearVel = Vector3.zero;
+        Vector3 currentAngularVel = Vector3.zero;
+        Vector3 currentPosition = Vector3.zero;
+        Quaternion currentRotation = Quaternion.identity;
+        bool hasTransform = false;
+
+        if (PlayerController.LocalInstance != null)
+        {
+            currentPosition = PlayerController.LocalInstance.transform.position;
+            currentRotation = PlayerController.LocalInstance.transform.rotation;
+            hasTransform = true;
+
+            if (PlayerController.LocalInstance.TryGetComponent<Rigidbody>(out var rb))
+            {
+                currentLinearVel = rb.linearVelocity;
+                currentAngularVel = rb.angularVelocity;
+            }
         }
 
         if (AvailableCharacterManager.Instance != null)
-        {
-            Vector3 currentLinearVel = Vector3.zero;
-            Vector3 currentAngularVel = Vector3.zero;
-            Vector3 currentPosition = Vector3.zero;
-            Quaternion currentRotation = Quaternion.identity;
-            bool hasTransform = false;
-
-            if (PlayerController.LocalInstance != null)
-            {
-                currentPosition = PlayerController.LocalInstance.transform.position;
-                currentRotation = PlayerController.LocalInstance.transform.rotation;
-                hasTransform = true;
-
-                if (PlayerController.LocalInstance.TryGetComponent<Rigidbody>(out var rb))
-                {
-                    currentLinearVel = rb.linearVelocity;
-                    currentAngularVel = rb.angularVelocity;
-                }
-            }
-
-            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId, currentLinearVel, 
-                currentAngularVel, currentPosition, currentRotation, hasTransform);
-        }
+            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId, currentLinearVel, currentAngularVel, currentPosition, currentRotation, hasTransform);
+        
+        else if (LobbyNetworkController.Instance != null && PlayerSpawnManager.Instance != null && PlayerSpawnManager.Instance.IsLobbyScene)
+            LobbyNetworkController.Instance.RequestSwitchCharacterInLobbyRpc(targetCharacterId, currentPosition, currentRotation, hasTransform);
 
         CloseUI();
     }
@@ -656,9 +694,7 @@ public class CharacterSelectionUI : MonoBehaviour
         {
             LeanTween.cancel(wheelContainer.gameObject);
             Vector3 originalPos = wheelContainer.localPosition;
-            LeanTween.moveLocalX(wheelContainer.gameObject, originalPos.x + 16f, 0.25f)
-                .setEase(LeanTweenType.punch)
-                .setIgnoreTimeScale(true);
+            LeanTween.moveLocalX(wheelContainer.gameObject, originalPos.x + 16f, 0.25f).setEase(LeanTweenType.punch).setIgnoreTimeScale(true);
         }
     }
 
@@ -677,17 +713,9 @@ public class CharacterSelectionUI : MonoBehaviour
             LeanTween.cancel(slot.slotTransform.gameObject);
 
             if (i == selectedIdx)
-            {
-                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one * 1.12f, 0.15f)
-                    .setEaseOutBack()
-                    .setIgnoreTimeScale(true);
-            }
+                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one * 1.12f, 0.15f).setEaseOutBack().setIgnoreTimeScale(true);
             else
-            {
-                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one, 0.12f)
-                    .setEaseOutQuad()
-                    .setIgnoreTimeScale(true);
-            }
+                LeanTween.scale(slot.slotTransform.gameObject, Vector3.one, 0.12f).setEaseOutQuad().setIgnoreTimeScale(true);
         }
     }
 
@@ -701,9 +729,7 @@ public class CharacterSelectionUI : MonoBehaviour
         if (LobbyNetworkController.Instance != null && LobbyNetworkController.Instance.GetPlayerData(localClientId, out var myData))
             myCurrentCharacterId = myData.CharacterId;
 
-        if (selectedIndex >= 0 && selectedIndex < characterSlots.Length &&
-            AvailableCharacterManager.Instance != null &&
-            AvailableCharacterManager.Instance.IsCharacterImprisoned(characterSlots[selectedIndex].characterId))
+        if (selectedIndex >= 0 && selectedIndex < characterSlots.Length && AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(characterSlots[selectedIndex].characterId))
         {
             selectedIndex = -1;
             AnimateSlotSelection(-1);
@@ -717,13 +743,11 @@ public class CharacterSelectionUI : MonoBehaviour
             bool isImprisoned = AvailableCharacterManager.Instance != null && AvailableCharacterManager.Instance.IsCharacterImprisoned(slot.characterId);
             bool isSelected = (i == selectedIndex);
 
-            // 1. Slice Background & Highlight
             if (slot.sliceBackground != null)
             {
                 if (isImprisoned || isOccupiedByOther)
-                {
                     slot.sliceBackground.color = disabledSliceColor;
-                }
+                
                 else if (isSelected)
                 {
                     Color highlightCol = slot.themeColor;
@@ -731,9 +755,7 @@ public class CharacterSelectionUI : MonoBehaviour
                     slot.sliceBackground.color = highlightCol;
                 }
                 else
-                {
                     slot.sliceBackground.color = unselectedSliceColor;
-                }
             }
 
             if (slot.sliceHighlight != null)
@@ -744,7 +766,6 @@ public class CharacterSelectionUI : MonoBehaviour
                     slot.sliceHighlight.color = slot.themeColor;
             }
 
-            // 2. Portrait Icon Tint & Alpha
             if (slot.portraitIcon != null)
             {
                 if (isImprisoned || isOccupiedByOther)
@@ -755,7 +776,6 @@ public class CharacterSelectionUI : MonoBehaviour
                     slot.portraitIcon.color = Color.white;
             }
 
-            // 3. Portrait Border
             if (slot.portraitBorder != null)
             {
                 if (isControlledByMe)
@@ -766,7 +786,6 @@ public class CharacterSelectionUI : MonoBehaviour
                     slot.portraitBorder.color = new Color(1f, 1f, 1f, 0.35f);
             }
 
-            // 4. Status Badges & Text
             if (slot.statusText != null)
             {
                 if (isImprisoned)
@@ -794,9 +813,7 @@ public class CharacterSelectionUI : MonoBehaviour
             }
 
             if (slot.occupiedBadge != null)
-            {
                 slot.occupiedBadge.SetActive(isOccupiedByOther || isImprisoned);
-            }
         }
 
         UpdateCenterDisplay(myCurrentCharacterId, localClientId);
@@ -866,9 +883,7 @@ public class CharacterSelectionUI : MonoBehaviour
     private void ShowFeedback(string message)
     {
         if (feedbackText == null) return;
-
-        if (feedbackCoroutine != null)
-            StopCoroutine(feedbackCoroutine);
+        if (feedbackCoroutine != null) StopCoroutine(feedbackCoroutine);
 
         feedbackCoroutine = StartCoroutine(DisplayFeedbackCoroutine(message, 2.5f));
     }
@@ -879,7 +894,6 @@ public class CharacterSelectionUI : MonoBehaviour
         feedbackText.gameObject.SetActive(true);
 
         yield return new WaitForSecondsRealtime(duration);
-
         feedbackText.text = string.Empty;
     }
 

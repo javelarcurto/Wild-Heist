@@ -20,6 +20,7 @@ public class PlayerSpawnManager : MonoBehaviour
     #region Singleton & Settings
 
     public static PlayerSpawnManager Instance { get; private set; }
+    public bool IsLobbyScene => sceneData != null && sceneData.SceneType == SceneType.Lobby;
 
     [Header("Scene Settings")]
     [SerializeField] private SceneData sceneData;
@@ -39,7 +40,6 @@ public class PlayerSpawnManager : MonoBehaviour
     #endregion
     #region Lifecycle
 
-    /// <summary>A instância da cena recém-carregada assume o singleton, mesmo enquanto a cena anterior ainda está descarregando.</summary>
     private void Awake()
     {
         Instance = this;
@@ -119,12 +119,7 @@ public class PlayerSpawnManager : MonoBehaviour
         SpawnOrRepositionPlayer(clientId);
     }
 
-    /// <summary>Server: só spawna os jogadores de uma cena Gameplay depois que todos os clientes terminaram de carregá-la.</summary>
-    private void HandleLoadEventCompleted(
-        string sceneName,
-        LoadSceneMode loadSceneMode,
-        List<ulong> clientsCompleted,
-        List<ulong> clientsTimedOut)
+    private void HandleLoadEventCompleted(string sceneName, LoadSceneMode loadSceneMode, List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
     {
         if (gameplayInitialized || sceneData == null || sceneData.SceneType != SceneType.Gameplay)
             return;
@@ -148,10 +143,7 @@ public class PlayerSpawnManager : MonoBehaviour
 
     public void CheckAndSpawnReadyPlayers()
     {
-        if (NetworkManager.Singleton == null ||
-            !NetworkManager.Singleton.IsServer ||
-            LobbyNetworkController.Instance == null ||
-            (sceneData != null && sceneData.SceneType == SceneType.Gameplay))
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || LobbyNetworkController.Instance == null || (sceneData != null && sceneData.SceneType == SceneType.Gameplay))
             return;
 
         foreach (var player in LobbyNetworkController.Instance.Players)
@@ -178,10 +170,7 @@ public class PlayerSpawnManager : MonoBehaviour
             return;
 
         if (spawnPoints == null || spawnPoints.Length == 0)
-        {
-            Debug.LogError($"Client {clientId} cannot be spawned at the correct position.");
             return;
-        }
 
         if (!clientSpawnIndices.TryGetValue(clientId, out int spawnIndex))
         {
@@ -193,10 +182,7 @@ public class PlayerSpawnManager : MonoBehaviour
         Transform spawnPoint = spawnPoints[spawnIndex];
 
         if (spawnPoint == null)
-        {
-            Debug.LogError($"[{nameof(PlayerSpawnManager)}] Player spawn point at index {spawnIndex} is null.");
             return;
-        }
 
         if (characterId < 0 || string.IsNullOrEmpty(playerName))
         {
@@ -237,13 +223,55 @@ public class PlayerSpawnManager : MonoBehaviour
             existingPlayer.Despawn(true);
         }
 
-        SpawnNewPlayer(clientId, characterId, playerName, spawnPoint);
+        SpawnNewPlayer(clientId, characterId, playerName, spawnPoint.position, spawnPoint.rotation, spawnPoint.name);
+    }
+
+    public void SwitchPlayerCharacterInLobby(ulong clientId, int newCharacterId, string playerName, Vector3 lastPosition = default, Quaternion lastRotation = default, bool hasClientTransform = false)
+    {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer || !IsLobbyScene)
+            return;
+
+        if (!NetworkManager.Singleton.ConnectedClients.TryGetValue(clientId, out NetworkClient client))
+            return;
+
+        NetworkObject existingPlayer = client.PlayerObject;
+        Vector3 targetPos;
+        Quaternion targetRot;
+
+        if (hasClientTransform)
+        {
+            targetPos = lastPosition;
+            targetRot = lastRotation;
+        }
+        else if (existingPlayer != null && existingPlayer.IsSpawned)
+        {
+            targetPos = existingPlayer.transform.position;
+            targetRot = existingPlayer.transform.rotation;
+        }
+        else if (spawnPoints != null && spawnPoints.Length > 0)
+        {
+            int spawnIndex = clientSpawnIndices.TryGetValue(clientId, out int idx) ? idx : 0;
+            Transform fallbackPoint = spawnPoints[spawnIndex % spawnPoints.Length];
+            targetPos = fallbackPoint != null ? fallbackPoint.position : Vector3.zero;
+            targetRot = fallbackPoint != null ? fallbackPoint.rotation : Quaternion.identity;
+        }
+        else
+        {
+            targetPos = Vector3.zero;
+            targetRot = Quaternion.identity;
+        }
+
+        if (existingPlayer != null && existingPlayer.IsSpawned)
+            existingPlayer.Despawn(true);
+
+        if (string.IsNullOrEmpty(playerName))
+            playerName = $"Player {clientId + 1}";
+
+        SpawnNewPlayer(clientId, newCharacterId, playerName, targetPos, targetRot, "LobbySwitch");
     }
 
     private void RepositionExistingPlayer(NetworkObject playerObject, Transform spawnPoint, string playerName)
     {
-        Debug.Log($"[{nameof(PlayerSpawnManager)}] Repositioning existing player of client {playerObject.OwnerClientId} to '{spawnPoint.name}' {spawnPoint.position} in scene '{gameObject.scene.name}'.");
-
         if (playerObject.TryGetComponent<PlayerController>(out PlayerController playerController))
         {
             playerController.SetControllingClientServer(playerObject.OwnerClientId);
@@ -254,32 +282,27 @@ public class PlayerSpawnManager : MonoBehaviour
             playerObject.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
     }
 
-    private void SpawnNewPlayer(ulong clientId, int characterId, string playerName, Transform spawnPoint)
+    private void SpawnNewPlayer(ulong clientId, int characterId, string playerName, Vector3 spawnPosition, Quaternion spawnRotation, string spawnLabel = "Spawn")
     {
         GameObject prefabToSpawn = GetPrefabForCharacter(characterId);
 
         if (prefabToSpawn == null)
-        {
-            Debug.LogError($"[{nameof(PlayerSpawnManager)}] No prefab configured for character {characterId}; client {clientId} was not spawned.");
             return;
-        }
 
-        GameObject playerInstance = Instantiate(prefabToSpawn, spawnPoint.position, spawnPoint.rotation);
+        GameObject playerInstance = Instantiate(prefabToSpawn, spawnPosition, spawnRotation);
         SceneManager.MoveGameObjectToScene(playerInstance, gameObject.scene);
         NetworkObject netObj = playerInstance.GetComponent<NetworkObject>();
 
         if (netObj == null)
         {
-            Debug.LogError($"[{nameof(PlayerSpawnManager)}] Prefab '{prefabToSpawn.name}' has no NetworkObject; client {clientId} was not spawned.");
             Destroy(playerInstance);
             return;
         }
 
         if (playerInstance.TryGetComponent<PlayerNetworkController>(out PlayerNetworkController spawnPoseController))
-            spawnPoseController.SetSpawnPoseServer(spawnPoint.position, spawnPoint.rotation);
+            spawnPoseController.SetSpawnPoseServer(spawnPosition, spawnRotation);
 
         netObj.SpawnAsPlayerObject(clientId, true);
-        Debug.Log($"[{nameof(PlayerSpawnManager)}] Spawned character {characterId} for client {clientId} at '{spawnPoint.name}' {spawnPoint.position} in scene '{gameObject.scene.name}'.");
         spawnedClients.Add(clientId);
 
         if (AvailableCharacterManager.Instance != null)
@@ -287,9 +310,10 @@ public class PlayerSpawnManager : MonoBehaviour
 
         if (playerInstance.TryGetComponent<PlayerController>(out PlayerController playerController))
         {
+            playerController.CharacterId = characterId;
             playerController.SetControllingClientServer(clientId);
             playerController.SetPlayerNameServer(playerName);
-            playerController.Teleport(spawnPoint.position, spawnPoint.rotation);
+            playerController.Teleport(spawnPosition, spawnRotation);
         }
     }
 

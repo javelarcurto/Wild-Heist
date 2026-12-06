@@ -196,14 +196,10 @@ public class PlayerNetworkController : NetworkBehaviour
     #endregion
     #region Spawn Pose
 
-    /// <summary>Server: deve ser chamado antes de <c>SpawnAsPlayerObject</c>; a pose viaja dentro do próprio payload de spawn, não em um RPC posterior.</summary>
     public void SetSpawnPoseServer(Vector3 position, Quaternion rotation)
     {
         if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
-        {
-            Debug.LogError($"[{nameof(PlayerNetworkController)}] {nameof(SetSpawnPoseServer)} can only run on the server.");
             return;
-        }
 
         spawnPosition = position;
         spawnRotation = rotation;
@@ -256,7 +252,6 @@ public class PlayerNetworkController : NetworkBehaviour
         hasSpawnPose = false;
     }
 
-    /// <summary>Owner: durante a janela inicial, desfaz deslocamento indevido em X/Z da pose de spawn; queda em Y por gravidade é ignorada.</summary>
     private IEnumerator EnforceSpawnPoseOnOwner(Vector3 position, Quaternion rotation)
     {
         const float windowSeconds = 1.5f;
@@ -310,8 +305,6 @@ public class PlayerNetworkController : NetworkBehaviour
             if (body != playerRigidbody)
                 limbs += $" {body.name}={body.position}(kin={body.isKinematic})";
         }
-
-        Debug.LogWarning($"[{nameof(PlayerNetworkController)}] Spawn pose deviated after {elapsed:0.000}s client={NetworkManager.LocalClientId} transform={transform.position} rb={(playerRigidbody != null ? playerRigidbody.position.ToString() : "null")} rbKinematic={(playerRigidbody != null && playerRigidbody.isKinematic)} controlling={controllingClientId.Value} expected={expected} horizontalDelta={Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(expected.x, expected.z)):0.00} verticalDelta={transform.position.y - expected.y:0.00} limbs:{limbs}");
     }
 
     private void LogPoseAfterSpawn(string label)
@@ -322,14 +315,10 @@ public class PlayerNetworkController : NetworkBehaviour
     #endregion
     #region Teleport
 
-    /// <summary>Server: fixa a pose no próprio servidor e só então avisa os clientes, para que o estado replicado nunca parta de uma pose antiga.</summary>
     public void TeleportServer(Vector3 position, Quaternion rotation)
     {
         if (!IsServer)
-        {
-            Debug.LogError($"[{nameof(PlayerNetworkController)}] {nameof(TeleportServer)} can only run on the server.");
             return;
-        }
 
         ResetVelocity();
         transform.SetPositionAndRotation(position, rotation);
