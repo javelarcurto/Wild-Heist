@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: -2632241743773675105}
   - component: {fileID: -3139965610888336170}
   - component: {fileID: 4565000988945883131}
+  - component: {fileID: 3115292571197427472}
   m_Layer: 11
   m_Name: ChaseNPC
   m_TagString: Untagged
@@ -733,6 +734,20 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   spawnPoint: {fileID: 3468847737653871478}
   pickpocketTarget: {fileID: -3139965610888336170}
+--- !u!114 &3115292571197427472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6292548770937917156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732bdb599ae539846ac630af83fbffbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkAudioEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  minClientRpcInterval: 0.05
 --- !u!1 &7289254834857335875
 GameObject:
   m_ObjectHideFlags: 0
