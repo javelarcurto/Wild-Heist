@@ -2923,6 +2923,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3675656895067535059, guid: 25ed88a1ed1851d49bc645684d81fe05, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675656895067535059, guid: 25ed88a1ed1851d49bc645684d81fe05, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1699395531
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675656895067535059, guid: 25ed88a1ed1851d49bc645684d81fe05, type: 3}
+      propertyPath: SceneMigrationSynchronization
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675656895067535059, guid: 25ed88a1ed1851d49bc645684d81fe05, type: 3}
+      propertyPath: InScenePlacedSourceGlobalObjectIdHash
+      value: 3643827127
+      objectReference: {fileID: 0}
     - target: {fileID: 4732730773785960718, guid: 25ed88a1ed1851d49bc645684d81fe05, type: 3}
       propertyPath: ShapeModule.type
       value: 2
@@ -16142,7 +16158,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Start Heist
+  m_text: "Segure E para come\xE7ar Heist"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -16169,7 +16185,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 6
+  m_fontSize: 3.5
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1

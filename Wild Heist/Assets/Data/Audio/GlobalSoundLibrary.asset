@@ -39,3 +39,16 @@ MonoBehaviour:
     maxDistance: 20
     randomizePitchOnSingleClip: 0
     pitchVariation: 0
+  - name: SoundBoxMusic
+    clip: {fileID: 8300000, guid: 2b7fa137851525e4ab9613937f7470bf, type: 3}
+    clips: []
+    loop: 1
+    playOnAwake: 1
+    priority: 256
+    defaultVolume: 1
+    defaultPitch: 1.2
+    spatialBlend: 1
+    minDistance: 3
+    maxDistance: 10
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0
