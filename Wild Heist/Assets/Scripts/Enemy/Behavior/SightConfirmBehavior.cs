@@ -8,8 +8,10 @@ public class SightConfirmBehavior : NetworkBehaviour
 {
     [SerializeField, Min(0.1f)] private float confirmDuration = 2f;
     [SerializeField, Min(1f)] private float turnSpeed = 180f;
-    [SerializeField] private AudioClip spottingStartedClip;
-    [SerializeField] private AudioClip playerConfirmedClip;
+    [SerializeField] private string  spottingStartedClip = "PlayerSpotted";
+    [SerializeField] private string  playerConfirmedClip = "PlayerSeen";
+
+    private NetworkAudioEmitter networkAudioEmitter;
 
     private readonly NetworkVariable<float> progress = new(
         0f,
@@ -27,6 +29,7 @@ public class SightConfirmBehavior : NetworkBehaviour
     private void Awake()
     {
         audioSource = GetComponent<AudioSource>();
+        networkAudioEmitter = GetComponent<NetworkAudioEmitter>();
     }
 
     public void BeginSpotting()
@@ -68,19 +71,15 @@ public class SightConfirmBehavior : NetworkBehaviour
         PlayClip(playerConfirmedClip, ref loggedMissingConfirmClip, nameof(playerConfirmedClip));
     }
 
-    private void PlayClip(AudioClip clip, ref bool loggedMissing, string fieldName)
+    private void PlayClip(string clip, ref bool loggedMissing, string fieldName)
     {
-        if (clip == null)
+        if (!string.IsNullOrEmpty(clip))
         {
-            if (!loggedMissing)
-            {
-                Debug.LogWarning($"[{nameof(SightConfirmBehavior)}] '{name}' has no {fieldName}; nothing will play. Assign an AudioClip when it exists.");
-                loggedMissing = true;
-            }
+            if (clip != null)
+                networkAudioEmitter.PlaySharedSoundServer(clip, transform.position, true, 1f, 1f);
 
-            return;
+            else if (NetworkAudio.Instance != null)
+                NetworkAudio.Instance.Play3DSoundAtPositionServer(clip, transform.position, 1f, 1f);
         }
-
-        audioSource.PlayOneShot(clip);
     }
 }

@@ -12,4 +12,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0574f9698e7bd14498859dcac5f76f1, type: 3}
   m_Name: GlobalSoundLibrary
   m_EditorClassIdentifier: Assembly-CSharp::WildHeist.Audio.SoundLibrary
-  sounds: []
+  sounds:
+  - name: PlayerSeen
+    clip: {fileID: 8300000, guid: 75317a13cd1dab8409463e8029731d22, type: 3}
+    clips: []
+    loop: 0
+    playOnAwake: 0
+    priority: 256
+    defaultVolume: 1
+    defaultPitch: 1
+    spatialBlend: 1
+    minDistance: 3
+    maxDistance: 20
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0
+  - name: PlayerSpotted
+    clip: {fileID: 8300000, guid: 91b55a1ea33212344abb4fbd367ca6c7, type: 3}
+    clips: []
+    loop: 0
+    playOnAwake: 0
+    priority: 256
+    defaultVolume: 1
+    defaultPitch: 1.2
+    spatialBlend: 1
+    minDistance: 3
+    maxDistance: 20
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0
+  - name: SoundBoxMusic
+    clip: {fileID: 8300000, guid: 2b7fa137851525e4ab9613937f7470bf, type: 3}
+    clips: []
+    loop: 1
+    playOnAwake: 1
+    priority: 256
+    defaultVolume: 1
+    defaultPitch: 1.2
+    spatialBlend: 1
+    minDistance: 3
+    maxDistance: 10
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0

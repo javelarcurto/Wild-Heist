@@ -26,3 +26,16 @@ MonoBehaviour:
     maxDistance: 20
     randomizePitchOnSingleClip: 0
     pitchVariation: 0
+  - name: Explosion
+    clip: {fileID: 8300000, guid: 95d4480421f9750438845bbae63f3388, type: 3}
+    clips: []
+    loop: 0
+    playOnAwake: 0
+    priority: 128
+    defaultVolume: 1
+    defaultPitch: 1
+    spatialBlend: 1
+    minDistance: 5
+    maxDistance: 100
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0

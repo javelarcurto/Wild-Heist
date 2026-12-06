@@ -393,8 +393,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2334876730416689855}
   - component: {fileID: 8935673239144109951}
-  - component: {fileID: 7192837465019283745}
+  - component: {fileID: 3675656895067535059}
   - component: {fileID: 6478540518433439182}
+  - component: {fileID: 8465557054299868923}
   m_Layer: 8
   m_Name: SoundCollider
   m_TagString: Untagged
@@ -442,7 +443,7 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 8
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7192837465019283745
+--- !u!114 &3675656895067535059
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -451,19 +452,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 8403394006307578088}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628a8cbb, type: 3}
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3194827561
+  GlobalObjectIdHash: 3643827127
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 0
+  SceneMigrationSynchronization: 1
   SpawnWithObservers: 1
   DontDestroyWithOwner: 0
   AutoObjectParentSync: 1
@@ -481,6 +482,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ec2e5db9bf7cf54483adb4c491326b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundCuica
+  ShowTopMostFoldoutHeaderGroup: 1
   holdDuration: 3
   promptMessage: Activate
   isInteractable: 1
@@ -490,6 +492,23 @@ MonoBehaviour:
   trigger: {fileID: 8935673239144109951}
   area: {fileID: 8639391976136050811}
   sound: {fileID: 6478540518433439182}
+  soundBoxAudioSource: {fileID: 0}
+  loopSoundName: SoundBoxMusic
+  deactivateSoundName: 
+--- !u!114 &8465557054299868923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8403394006307578088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732bdb599ae539846ac630af83fbffbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkAudioEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  minClientRpcInterval: 0.05
 --- !u!1 &8639391976136050811
 GameObject:
   m_ObjectHideFlags: 0
