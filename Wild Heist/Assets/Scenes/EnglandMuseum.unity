@@ -11184,6 +11184,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3089061893
       objectReference: {fileID: 0}
+    - target: {fileID: 65699093448040554, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 77217785443742d499859bbede23a7a4, type: 2}
     - target: {fileID: 83622514093590163, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
