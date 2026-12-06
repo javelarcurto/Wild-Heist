@@ -191,6 +191,21 @@ public class PlayerInventory : NetworkBehaviour
         RequestDropSlotServerRpc(currentSlot);
     }
 
+    public void ThrowSelectedItem(float chargeNormalized, Vector3 aimDirection)
+    {
+        if (playerController == null)
+            playerController = GetComponent<PlayerController>();
+
+        if (playerController != null && !playerController.IsLocallyControlled)
+            return;
+
+        int currentSlot = selectedSlot.Value;
+        if (currentSlot < 0 || currentSlot >= SlotCount || IsSlotEmpty(currentSlot))
+            return;
+
+        RequestThrowSlotServerRpc(currentSlot, Mathf.Clamp01(chargeNormalized), aimDirection);
+    }
+
     #endregion
     #region Server Logic
 
@@ -303,18 +318,50 @@ public class PlayerInventory : NetworkBehaviour
     private void RequestDropSlotServerRpc(int slotIndex, ServerRpcParams rpcParams = default)
     {
         if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
-        if (slotIndex < 0 || slotIndex >= SlotCount) return;
-
-        int itemIdToDrop = GetSlotItemId(slotIndex);
-        if (itemIdToDrop <= 0) return;
-
-        ItemData def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(itemIdToDrop) : null;
-        if (def == null || def.WorldPrefab == null) return;
+        if (!TryGetSlotItemDefinition(slotIndex, out ItemData def)) return;
 
         Vector3 dropPos = CalculateSafeDropPosition();
-        Quaternion dropRot = transform.rotation;
+        SpawnAndClearSlotServer(slotIndex, def, dropPos, transform.rotation, out _);
+    }
 
-        GameObject spawned = Instantiate(def.WorldPrefab, dropPos, dropRot);
+    [ServerRpc]
+    private void RequestThrowSlotServerRpc(int slotIndex, float chargeNormalized, Vector3 aimDirection, ServerRpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
+        if (!TryGetSlotItemDefinition(slotIndex, out ItemData def)) return;
+
+        Transform holdPoint = playerCarry != null ? playerCarry.CarryHoldPoint : null;
+        Vector3 releasePos = ThrowPhysicsUtility.CalculateSafeThrowReleasePosition(transform, GetComponent<Collider>(), holdPoint);
+
+        if (!SpawnAndClearSlotServer(slotIndex, def, releasePos, transform.rotation, out GameObject spawned))
+            return;
+
+        if (spawned.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
+        {
+            float weight = def.Weight;
+            if (spawned.TryGetComponent<Carryable>(out var carryable))
+                weight = carryable.GetWeight();
+
+            rb.linearVelocity = ThrowPhysicsUtility.CalculateThrowVelocity(aimDirection, transform.forward, chargeNormalized, weight);
+            rb.angularVelocity = ThrowPhysicsUtility.CalculateThrowAngularVelocity(transform, chargeNormalized, weight);
+        }
+    }
+
+    private bool TryGetSlotItemDefinition(int slotIndex, out ItemData def)
+    {
+        def = null;
+        if (slotIndex < 0 || slotIndex >= SlotCount) return false;
+
+        int itemIdToDrop = GetSlotItemId(slotIndex);
+        if (itemIdToDrop <= 0) return false;
+
+        def = ItemRegistry.Instance != null ? ItemRegistry.Instance.GetItem(itemIdToDrop) : null;
+        return def != null && def.WorldPrefab != null;
+    }
+
+    private bool SpawnAndClearSlotServer(int slotIndex, ItemData def, Vector3 spawnPos, Quaternion spawnRot, out GameObject spawned)
+    {
+        spawned = Instantiate(def.WorldPrefab, spawnPos, spawnRot);
         if (spawned.TryGetComponent<NetworkObject>(out var netObj))
         {
             netObj.Spawn(true);
@@ -327,9 +374,12 @@ public class PlayerInventory : NetworkBehaviour
             }
 
             SetSlotItemIdServer(slotIndex, 0);
+            return true;
         }
-        else
-            Destroy(spawned);
+
+        Destroy(spawned);
+        spawned = null;
+        return false;
     }
 
     private Vector3 CalculateSafeDropPosition()

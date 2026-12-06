@@ -111,6 +111,9 @@ public class PlayerController : NetworkBehaviour
     private PlayerInventory playerInventory;
     private PlayerMoveMode currentMoveMode = PlayerMoveMode.Idle;
     private float airborneTime;
+    private bool isPendingControlTransfer;
+    private float pendingTransferTimestamp;
+    private const float PendingTransferTimeoutSeconds = 1.0f;
     private readonly NetworkVariable<bool> isImprisoned = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private bool wasKinematicBeforeImprison;
     private bool hasStoredKinematicState;
@@ -203,7 +206,7 @@ public class PlayerController : NetworkBehaviour
 
     private void TriggerAnimation(string triggerName)
     {
-        if (networkAnimator != null && networkAnimator.IsSpawned)
+        if (networkAnimator != null && networkAnimator.IsSpawned && (IsOwner || IsServer))
         {
             networkAnimator.SetTrigger(triggerName);
             return;
@@ -320,6 +323,8 @@ public class PlayerController : NetworkBehaviour
 
     public void OnLocalPlayerInitialized()
     {
+        isPendingControlTransfer = false;
+
         if (inputHandler != null)
             inputHandler.EnableInput();
 
@@ -328,6 +333,8 @@ public class PlayerController : NetworkBehaviour
 
     public void OnLocalPlayerCleanedUp()
     {
+        isPendingControlTransfer = false;
+
         if (movementOverride != null)
             movementOverride.OnLocalControlLost();
 
@@ -378,14 +385,24 @@ public class PlayerController : NetworkBehaviour
     #region Movement & Update
     private void Update()
     {
-     if (!IsLocallyControlled)
-        return;
-     HandleAnimation();
-     HandleHideToggle();
+        if (!IsLocallyControlled)
+            return;
+
+        if (isPendingControlTransfer)
+        {
+            if (Time.unscaledTime - pendingTransferTimestamp < PendingTransferTimeoutSeconds)
+                return;
+
+            isPendingControlTransfer = false;
+            SetInputBlocked(false);
+        }
+
+        HandleAnimation();
+        HandleHideToggle();
     }
     private void FixedUpdate()
     {
-        if (!IsLocallyControlled)
+        if (!IsLocallyControlled || isPendingControlTransfer)
         {
             if (IsServer && !IsControlled) CheckGrounded();
 
@@ -705,7 +722,14 @@ private void SetHideState(bool hide, int animalIndex)
  
         isHidden = hide;
         isHidde = hide;
-        SetHideStateServerRpc(hide, animalIndex);
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && IsSpawned)
+        {
+            if (IsOwner)
+                SetHideStateServerRpc(hide, animalIndex);
+            else if (IsServer)
+                SetHideStateClientRpc(hide, animalIndex);
+        }
     }
 
     [ServerRpc]
@@ -818,6 +842,19 @@ private void SetHideState(bool hide, int animalIndex)
         if (networkController != null) networkController.ForceReleaseLocalControl();
     }
 
+    public void PrepareForCharacterSwitch()
+    {
+        isPendingControlTransfer = true;
+        pendingTransferTimestamp = Time.unscaledTime;
+        SetInputBlocked(true);
+
+        if (animator != null)
+        {
+            animator.SetFloat(inputXHash, 0f);
+            animator.SetFloat(inputYHash, 0f);
+        }
+    }
+
     public void ApplyKnockbackServer(Vector3 impulse)
     {
         if (!IsServer || isImprisoned.Value) return;
@@ -834,7 +871,7 @@ private void SetHideState(bool hide, int animalIndex)
             ApplyKnockbackLocal(impulse);
     }
 
-    [Rpc(SendTo.Everyone)]
+    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
     private void ApplyKnockbackClientRpc(Vector3 impulse)
     {
         if (!IsLocallyControlled)

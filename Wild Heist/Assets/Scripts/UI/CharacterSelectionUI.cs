@@ -532,7 +532,7 @@ public class CharacterSelectionUI : MonoBehaviour
         AnimateSlotSelection(selectedIndex);
     }
 
-    public void CloseUI(bool instant = false)
+    public void CloseUI(bool instant = false, bool keepInputBlocked = false)
     {
         bool wasOpen = isOpen;
         isOpen = false;
@@ -579,7 +579,7 @@ public class CharacterSelectionUI : MonoBehaviour
                 selectionPanel.SetActive(false);
         }
 
-        if (wasOpen && PlayerController.LocalInstance != null)
+        if (wasOpen && !keepInputBlocked && PlayerController.LocalInstance != null)
             PlayerController.LocalInstance.SetInputBlocked(false);
 
         SetCameraLookLocked(false);
@@ -679,13 +679,25 @@ public class CharacterSelectionUI : MonoBehaviour
             }
         }
 
+        bool switchRequested = false;
         if (AvailableCharacterManager.Instance != null)
-            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId, currentLinearVel, currentAngularVel, currentPosition, currentRotation, hasTransform);
-        
-        else if (LobbyNetworkController.Instance != null && PlayerSpawnManager.Instance != null && PlayerSpawnManager.Instance.IsLobbyScene)
-            LobbyNetworkController.Instance.RequestSwitchCharacterInLobbyRpc(targetCharacterId, currentPosition, currentRotation, hasTransform);
+        {
+            if (PlayerController.LocalInstance != null)
+                PlayerController.LocalInstance.PrepareForCharacterSwitch();
 
-        CloseUI();
+            AvailableCharacterManager.Instance.RequestSwitchCharacterRpc(targetCharacterId, currentLinearVel, currentAngularVel, currentPosition, currentRotation, hasTransform);
+            switchRequested = true;
+        }
+        else if (LobbyNetworkController.Instance != null && PlayerSpawnManager.Instance != null && PlayerSpawnManager.Instance.IsLobbyScene)
+        {
+            if (PlayerController.LocalInstance != null)
+                PlayerController.LocalInstance.PrepareForCharacterSwitch();
+
+            LobbyNetworkController.Instance.RequestSwitchCharacterInLobbyRpc(targetCharacterId, currentPosition, currentRotation, hasTransform);
+            switchRequested = true;
+        }
+
+        CloseUI(keepInputBlocked: switchRequested);
     }
 
     private void ShakeWheel()

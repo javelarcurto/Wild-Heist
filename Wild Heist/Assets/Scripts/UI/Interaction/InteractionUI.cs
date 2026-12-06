@@ -15,6 +15,7 @@ public class InteractionUI : MonoBehaviour
     [SerializeField] private Image reticleDot;
     [SerializeField] private Image pawClaws;
     [SerializeField] private HoldProgressUI holdProgressUI;
+    [SerializeField] private ThrowChargeUI throwChargeUI;
     [SerializeField] private TextMeshProUGUI promptText;
 
     [Header("Cursor Settings")]
@@ -29,6 +30,7 @@ public class InteractionUI : MonoBehaviour
     private PlayerInteraction localPlayerInteraction;
     private PlayerCarry localPlayerCarry;
     private PlayerDisguise localPlayerDisguise;
+    private PlayerInputHandler localPlayerInputHandler;
     private bool isInitialized = false;
 
     private bool isHoveringInteractable = false;
@@ -84,127 +86,102 @@ public class InteractionUI : MonoBehaviour
 
     private void EnsureUIReferences()
     {
-        if (isInitialized && cursorContainer != null && reticleRing != null && pawClaws != null && holdProgressUI != null && promptText != null)
+        if (isInitialized)
             return;
 
-        // Container
         if (cursorContainer == null)
         {
             Transform containerObj = transform.Find("CursorContainer");
             if (containerObj != null)
                 cursorContainer = containerObj.GetComponent<RectTransform>();
-            else
-            {
-                GameObject newContainer = new GameObject("CursorContainer");
-                newContainer.transform.SetParent(transform, false);
-                cursorContainer = newContainer.AddComponent<RectTransform>();
-            }
         }
 
-        cursorContainer.anchorMin = new Vector2(0.5f, 0.5f);
-        cursorContainer.anchorMax = new Vector2(0.5f, 0.5f);
-        cursorContainer.pivot = new Vector2(0.5f, 0.5f);
-        cursorContainer.sizeDelta = new Vector2(cursorBaseSize, cursorBaseSize);
-        cursorContainer.anchoredPosition = Vector2.zero;
+        if (cursorContainer == null)
+            Debug.LogWarning($"[{nameof(InteractionUI)}] CursorContainer não encontrado na hierarquia ou no Inspector.", this);
 
-        // Reticle Ring
-        if (reticleRing == null)
+        if (reticleRing == null && cursorContainer != null)
         {
             Transform ringObj = cursorContainer.Find("ReticleRing");
             if (ringObj != null)
                 reticleRing = ringObj.GetComponent<Image>();
-            else
-            {
-                GameObject newRing = new GameObject("ReticleRing");
-                newRing.transform.SetParent(cursorContainer, false);
-                reticleRing = newRing.AddComponent<Image>();
-            }
         }
 
-        if (reticleRing.sprite == null)
-            reticleRing.sprite = Resources.Load<Sprite>("UI/Cursor/COM_UI_CursorReticle_01");
+        if (reticleRing != null)
+            reticleRing.raycastTarget = false;
+        else
+            Debug.LogWarning($"[{nameof(InteractionUI)}] ReticleRing não encontrado na hierarquia ou no Inspector.", this);
 
-        SetupImageRect(reticleRing, cursorColor);
-
-        // Paw Claws (dedos e garras da pata)
-        if (pawClaws == null)
+        if (pawClaws == null && cursorContainer != null)
         {
             Transform pawObj = cursorContainer.Find("PawClaws");
             if (pawObj != null)
                 pawClaws = pawObj.GetComponent<Image>();
-            else
-            {
-                GameObject newPaw = new GameObject("PawClaws");
-                newPaw.transform.SetParent(cursorContainer, false);
-                pawClaws = newPaw.AddComponent<Image>();
-            }
         }
 
-        if (pawClaws.sprite == null)
-            pawClaws.sprite = Resources.Load<Sprite>("UI/Cursor/COM_UI_CursorPaw_01");
+        if (pawClaws != null)
+        {
+            pawClaws.raycastTarget = false;
+            pawClaws.rectTransform.localScale = Vector3.zero;
+            pawClaws.gameObject.SetActive(false);
+        }
+        else
+            Debug.LogWarning($"[{nameof(InteractionUI)}] PawClaws não encontrado na hierarquia ou no Inspector.", this);
 
-        SetupImageRect(pawClaws, cursorColor);
-        pawClaws.rectTransform.localScale = Vector3.zero;
-        pawClaws.gameObject.SetActive(false);
-
-        // Hold Progress UI (Radial Fill)
         if (holdProgressUI == null)
         {
-            holdProgressUI = GetComponentInChildren<HoldProgressUI>(true);
-            if (holdProgressUI == null)
+            if (cursorContainer != null)
             {
-                Transform holdObj = cursorContainer.Find("HoldProgressUI") ?? transform.Find("HoldProgressUI");
+                Transform holdObj = cursorContainer.Find("HoldProgressUI");
                 if (holdObj != null)
-                    holdProgressUI = holdObj.GetComponent<HoldProgressUI>() ?? holdObj.gameObject.AddComponent<HoldProgressUI>();
-                else
-                {
-                    GameObject newHoldObj = new GameObject("HoldProgressUI");
-                    newHoldObj.transform.SetParent(cursorContainer, false);
-                    holdProgressUI = newHoldObj.AddComponent<HoldProgressUI>();
-                }
+                    holdProgressUI = holdObj.GetComponent<HoldProgressUI>();
             }
+
+            if (holdProgressUI == null)
+                holdProgressUI = GetComponentInChildren<HoldProgressUI>(true);
         }
 
         if (holdProgressUI != null)
         {
-            holdProgressUI.transform.SetParent(cursorContainer, false);
             holdProgressUI.InitializeIfNeeded();
             holdProgressUI.Hide();
         }
+        else
+        {
+            Debug.LogWarning($"[{nameof(InteractionUI)}] HoldProgressUI não encontrado na hierarquia ou no Inspector.", this);
+        }
 
-        // Reticle Ring na frente do progresso para moldurar o timer
-        if (reticleRing != null)
-            reticleRing.transform.SetAsLastSibling();
+        if (throwChargeUI == null)
+        {
+            if (cursorContainer != null)
+            {
+                Transform throwObj = cursorContainer.Find("ThrowChargeUI");
+                if (throwObj != null)
+                    throwChargeUI = throwObj.GetComponent<ThrowChargeUI>();
+            }
 
-        // Prompt Text
+            if (throwChargeUI == null)
+                throwChargeUI = GetComponentInChildren<ThrowChargeUI>(true);
+        }
+
+        if (throwChargeUI != null)
+        {
+            throwChargeUI.InitializeIfNeeded();
+            throwChargeUI.Hide();
+        }
+        else
+            Debug.LogWarning($"[{nameof(InteractionUI)}] ThrowChargeUI não encontrado na hierarquia ou no Inspector.", this);
+
         if (promptText == null)
         {
             Transform textObj = transform.Find("PromptText");
             if (textObj != null)
                 promptText = textObj.GetComponent<TextMeshProUGUI>();
-            else
-            {
-                GameObject newTextObj = new GameObject("PromptText");
-                newTextObj.transform.SetParent(transform, false);
-                promptText = newTextObj.AddComponent<TextMeshProUGUI>();
-                promptText.alignment = TextAlignmentOptions.Center;
-                promptText.fontSize = 24;
-                promptText.fontStyle = FontStyles.Bold;
-                promptText.color = Color.white;
-                promptText.text = "";
-                promptText.textWrappingMode = TextWrappingModes.NoWrap;
-
-                RectTransform textRect = newTextObj.GetComponent<RectTransform>();
-                textRect.anchorMin = new Vector2(0.5f, 0.5f);
-                textRect.anchorMax = new Vector2(0.5f, 0.5f);
-                textRect.pivot = new Vector2(0.5f, 1f);
-                textRect.sizeDelta = new Vector2(500, 50);
-                textRect.anchoredPosition = new Vector2(0, -45);
-            }
         }
 
         if (promptText != null)
             promptText.raycastTarget = false;
+        else
+            Debug.LogWarning($"[{nameof(InteractionUI)}] PromptText não encontrado na hierarquia ou no Inspector.", this);
 
         Graphic[] allGraphics = GetComponentsInChildren<Graphic>(true);
         for (int i = 0; i < allGraphics.Length; i++)
@@ -220,18 +197,6 @@ public class InteractionUI : MonoBehaviour
         }
 
         isInitialized = true;
-    }
-
-    private void SetupImageRect(Image img, Color color)
-    {
-        if (img == null) return;
-        img.raycastTarget = false;
-        img.color = color;
-        RectTransform rt = img.rectTransform;
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.sizeDelta = Vector2.zero;
-        rt.anchoredPosition = Vector2.zero;
     }
 
     #endregion
@@ -252,6 +217,10 @@ public class InteractionUI : MonoBehaviour
             if (holdProgressUI != null)
                 holdProgressUI.Hide();
 
+            if (throwChargeUI != null)
+                throwChargeUI.Hide();
+
+            SetThrowAimMode(false);
             return;
         }
 
@@ -262,6 +231,10 @@ public class InteractionUI : MonoBehaviour
 
         if (localPlayerInteraction == null)
         {
+            if (throwChargeUI != null)
+                throwChargeUI.Hide();
+
+            SetThrowAimMode(false);
             UpdateVisualState(null, false, false, 0f);
             return;
         }
@@ -271,6 +244,18 @@ public class InteractionUI : MonoBehaviour
         bool isHolding = localPlayerInteraction.IsHoldingInteract;
         float holdProgress = localPlayerInteraction.HoldProgress;
 
+        bool isChargingThrow = localPlayerInputHandler != null && localPlayerInputHandler.IsChargingThrow;
+        float throwChargeProgress = localPlayerInputHandler != null ? localPlayerInputHandler.ThrowChargeProgress : 0f;
+
+        if (throwChargeUI != null)
+        {
+            if (isChargingThrow)
+                throwChargeUI.SetProgress(throwChargeProgress);
+            else
+                throwChargeUI.Hide();
+        }
+
+        SetThrowAimMode(isChargingThrow);
         UpdateVisualState(interactable, isCarrying, isHolding, holdProgress);
     }
 
@@ -285,6 +270,7 @@ public class InteractionUI : MonoBehaviour
             localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
             localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
             localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
+            localPlayerInputHandler = PlayerController.LocalInstance.GetComponent<PlayerInputHandler>();
             return;
         }
 
@@ -296,6 +282,7 @@ public class InteractionUI : MonoBehaviour
                 localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
                 localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
                 localPlayerDisguise = localNetObj.GetComponent<PlayerDisguise>();
+                localPlayerInputHandler = localNetObj.GetComponent<PlayerInputHandler>();
             }
         }
     }
@@ -303,12 +290,10 @@ public class InteractionUI : MonoBehaviour
     #endregion
     #region Public Controls & States
 
-    /// <summary>
-    /// Ativa ou desativa a mira ampliada para arremesso de loot.
-    /// </summary>
     public void SetThrowAimMode(bool isAiming)
     {
         if (isThrowAiming == isAiming) return;
+
         isThrowAiming = isAiming;
 
         if (cursorContainer != null)
@@ -352,6 +337,7 @@ public class InteractionUI : MonoBehaviour
             isHoveringInteractable = hasInteractable;
             if (isHoveringInteractable)
                 AnimatePawEnter();
+
             else
                 AnimatePawExit();
         }
@@ -360,11 +346,7 @@ public class InteractionUI : MonoBehaviour
 
         if (holdProgressUI != null)
         {
-            bool disguiseHoldAvailable = !isCarrying
-                && interactable == null
-                && localPlayerDisguise != null
-                && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
-
+            bool disguiseHoldAvailable = !isCarrying && interactable == null && localPlayerDisguise != null && localPlayerDisguise.GetAvailableAction() != PlayerDisguise.HoldAction.None;
             bool hasHoldInteractable = carriedHold != null || (!isCarrying && interactable is IHoldInteractable);
 
             if (hasHoldInteractable)
@@ -389,6 +371,7 @@ public class InteractionUI : MonoBehaviour
             {
                 if (isHolding)
                     holdProgressUI.SetProgress(holdProgress);
+
                 else
                     holdProgressUI.ShowIndication();
 
@@ -409,9 +392,7 @@ public class InteractionUI : MonoBehaviour
         LeanTween.cancel(pawClaws.gameObject);
         pawClaws.gameObject.SetActive(true);
         pawClaws.rectTransform.localScale = Vector3.zero;
-
-        LeanTween.scale(pawClaws.gameObject, Vector3.one, pawPopDuration)
-            .setEase(LeanTweenType.easeOutBack);
+        LeanTween.scale(pawClaws.gameObject, Vector3.one, pawPopDuration).setEase(LeanTweenType.easeOutBack);
 
         if (cursorContainer != null && !isThrowAiming)
         {
