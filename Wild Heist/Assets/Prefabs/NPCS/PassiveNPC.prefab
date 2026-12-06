@@ -597,8 +597,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   confirmDuration: 2
   turnSpeed: 180
-  spottingStartedClip: {fileID: 0}
-  playerConfirmedClip: {fileID: 0}
+  spottingStartedClip: PlayerSpotted
+  playerConfirmedClip: PlayerSeen
 --- !u!114 &-7507050142245698995
 MonoBehaviour:
   m_ObjectHideFlags: 0

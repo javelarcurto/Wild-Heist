@@ -216,7 +216,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 808731347
+  GlobalObjectIdHash: 3247759231
   InScenePlacedSourceGlobalObjectIdHash: 516214211
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -693,8 +693,8 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   confirmDuration: 2
   turnSpeed: 180
-  spottingStartedClip: {fileID: 0}
-  playerConfirmedClip: {fileID: 0}
+  spottingStartedClip: PlayerSpotted
+  playerConfirmedClip: PlayerSeen
 --- !u!114 &-3139965610888336170
 MonoBehaviour:
   m_ObjectHideFlags: 0

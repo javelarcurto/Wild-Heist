@@ -528,5 +528,5 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   confirmDuration: 1
   turnSpeed: 180
-  spottingStartedClip: {fileID: 0}
-  playerConfirmedClip: {fileID: 0}
+  spottingStartedClip: PlayerSpotted
+  playerConfirmedClip: PlayerSeen
