@@ -97,6 +97,18 @@ public class PlayerCarry : NetworkBehaviour
             RequestDropServerRpc();
     }
 
+    public void Throw(float chargeNormalized, Vector3 aimDirection)
+    {
+        if (!IsCarrying() || IsCoopCarrying())
+            return;
+
+        if (TryGetComponent<PlayerInteraction>(out var interaction))
+            interaction.CancelHoldFromExternal();
+
+        if (TryGetComponent<PlayerController>(out var pc) && pc.IsLocallyControlled)
+            RequestThrowServerRpc(Mathf.Clamp01(chargeNormalized), aimDirection);
+    }
+
     public Carryable GetCarriedObject()
     {
         if (carriedNetworkObjectId.Value != 0 && NetworkManager.Singleton != null &&
@@ -229,6 +241,34 @@ public class PlayerCarry : NetworkBehaviour
         }
 
         ForceDropServer();
+    }
+
+    [ServerRpc]
+    private void RequestThrowServerRpc(float chargeNormalized, Vector3 aimDirection, ServerRpcParams rpcParams = default)
+    {
+        if (rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+
+        if (IsCoopCarrying() || !IsCarrying())
+            return;
+
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carriedNetworkObjectId.Value, out var targetNetObj))
+        {
+            carriedNetworkObjectId.Value = 0;
+            return;
+        }
+
+        if (targetNetObj.TryGetComponent<Carryable>(out var carryable))
+        {
+            float weight = carryable.GetWeight();
+            Vector3 releasePos = ThrowPhysicsUtility.CalculateSafeThrowReleasePosition(transform, GetComponent<Collider>(), carryHoldPoint, carryable.GetComponent<Collider>());
+            Vector3 throwVelocity = ThrowPhysicsUtility.CalculateThrowVelocity(aimDirection, transform.forward, chargeNormalized, weight);
+            Vector3 throwAngularVelocity = ThrowPhysicsUtility.CalculateThrowAngularVelocity(transform, chargeNormalized, weight);
+
+            carryable.Throw(releasePos, transform.rotation, throwVelocity, throwAngularVelocity);
+        }
+
+        carriedNetworkObjectId.Value = 0;
     }
 
     public void ForceDropServer()

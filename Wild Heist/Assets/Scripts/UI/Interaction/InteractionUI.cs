@@ -15,6 +15,7 @@ public class InteractionUI : MonoBehaviour
     [SerializeField] private Image reticleDot;
     [SerializeField] private Image pawClaws;
     [SerializeField] private HoldProgressUI holdProgressUI;
+    [SerializeField] private ThrowChargeUI throwChargeUI;
     [SerializeField] private TextMeshProUGUI promptText;
 
     [Header("Cursor Settings")]
@@ -29,6 +30,7 @@ public class InteractionUI : MonoBehaviour
     private PlayerInteraction localPlayerInteraction;
     private PlayerCarry localPlayerCarry;
     private PlayerDisguise localPlayerDisguise;
+    private PlayerInputHandler localPlayerInputHandler;
     private bool isInitialized = false;
 
     private bool isHoveringInteractable = false;
@@ -84,7 +86,7 @@ public class InteractionUI : MonoBehaviour
 
     private void EnsureUIReferences()
     {
-        if (isInitialized && cursorContainer != null && reticleRing != null && pawClaws != null && holdProgressUI != null && promptText != null)
+        if (isInitialized && cursorContainer != null && reticleRing != null && pawClaws != null && holdProgressUI != null && throwChargeUI != null && promptText != null)
             return;
 
         // Container
@@ -172,11 +174,37 @@ public class InteractionUI : MonoBehaviour
             holdProgressUI.Hide();
         }
 
-        // Reticle Ring na frente do progresso para moldurar o timer
+        if (throwChargeUI == null)
+        {
+            throwChargeUI = GetComponentInChildren<ThrowChargeUI>(true);
+            if (throwChargeUI == null)
+            {
+                Transform throwObj = cursorContainer.Find("ThrowChargeUI") ?? transform.Find("ThrowChargeUI");
+                if (throwObj != null)
+                {
+                    throwChargeUI = throwObj.GetComponent<ThrowChargeUI>();
+                    if (throwChargeUI == null)
+                        throwChargeUI = throwObj.gameObject.AddComponent<ThrowChargeUI>();
+                }
+                else
+                {
+                    GameObject newThrowObj = new GameObject("ThrowChargeUI");
+                    newThrowObj.transform.SetParent(cursorContainer, false);
+                    throwChargeUI = newThrowObj.AddComponent<ThrowChargeUI>();
+                }
+            }
+        }
+
+        if (throwChargeUI != null)
+        {
+            throwChargeUI.transform.SetParent(cursorContainer, false);
+            throwChargeUI.InitializeIfNeeded();
+            throwChargeUI.Hide();
+        }
+
         if (reticleRing != null)
             reticleRing.transform.SetAsLastSibling();
 
-        // Prompt Text
         if (promptText == null)
         {
             Transform textObj = transform.Find("PromptText");
@@ -252,6 +280,10 @@ public class InteractionUI : MonoBehaviour
             if (holdProgressUI != null)
                 holdProgressUI.Hide();
 
+            if (throwChargeUI != null)
+                throwChargeUI.Hide();
+
+            SetThrowAimMode(false);
             return;
         }
 
@@ -262,6 +294,10 @@ public class InteractionUI : MonoBehaviour
 
         if (localPlayerInteraction == null)
         {
+            if (throwChargeUI != null)
+                throwChargeUI.Hide();
+
+            SetThrowAimMode(false);
             UpdateVisualState(null, false, false, 0f);
             return;
         }
@@ -270,6 +306,19 @@ public class InteractionUI : MonoBehaviour
         IInteractable interactable = localPlayerInteraction.CurrentInteractable;
         bool isHolding = localPlayerInteraction.IsHoldingInteract;
         float holdProgress = localPlayerInteraction.HoldProgress;
+
+        bool isChargingThrow = localPlayerInputHandler != null && localPlayerInputHandler.IsChargingThrow;
+        float throwChargeProgress = localPlayerInputHandler != null ? localPlayerInputHandler.ThrowChargeProgress : 0f;
+
+        if (throwChargeUI != null)
+        {
+            if (isChargingThrow)
+                throwChargeUI.SetProgress(throwChargeProgress);
+            else
+                throwChargeUI.Hide();
+        }
+
+        SetThrowAimMode(isChargingThrow);
 
         UpdateVisualState(interactable, isCarrying, isHolding, holdProgress);
     }
@@ -285,6 +334,7 @@ public class InteractionUI : MonoBehaviour
             localPlayerInteraction = PlayerController.LocalInstance.GetComponent<PlayerInteraction>();
             localPlayerCarry = PlayerController.LocalInstance.GetComponent<PlayerCarry>();
             localPlayerDisguise = PlayerController.LocalInstance.GetComponent<PlayerDisguise>();
+            localPlayerInputHandler = PlayerController.LocalInstance.GetComponent<PlayerInputHandler>();
             return;
         }
 
@@ -296,6 +346,7 @@ public class InteractionUI : MonoBehaviour
                 localPlayerInteraction = localNetObj.GetComponent<PlayerInteraction>();
                 localPlayerCarry = localNetObj.GetComponent<PlayerCarry>();
                 localPlayerDisguise = localNetObj.GetComponent<PlayerDisguise>();
+                localPlayerInputHandler = localNetObj.GetComponent<PlayerInputHandler>();
             }
         }
     }
@@ -303,9 +354,6 @@ public class InteractionUI : MonoBehaviour
     #endregion
     #region Public Controls & States
 
-    /// <summary>
-    /// Ativa ou desativa a mira ampliada para arremesso de loot.
-    /// </summary>
     public void SetThrowAimMode(bool isAiming)
     {
         if (isThrowAiming == isAiming) return;

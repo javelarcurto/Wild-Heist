@@ -289,6 +289,16 @@ public class Carryable : NetworkBehaviour
 
     public virtual void Drop(Vector3 dropPosition, Quaternion dropRotation)
     {
+        ReleaseFromCarrier(dropPosition, dropRotation, Vector3.zero, Vector3.zero);
+    }
+
+    public virtual void Throw(Vector3 releasePosition, Quaternion releaseRotation, Vector3 linearVelocity, Vector3 angularVelocity)
+    {
+        ReleaseFromCarrier(releasePosition, releaseRotation, linearVelocity, angularVelocity);
+    }
+
+    protected void ReleaseFromCarrier(Vector3 releasePosition, Quaternion releaseRotation, Vector3 linearVelocity, Vector3 angularVelocity)
+    {
         if (!IsServer || !IsCarried)
             return;
 
@@ -299,16 +309,16 @@ public class Carryable : NetworkBehaviour
         carrierNetworkObjectId.Value = 0;
 
         if (TryGetComponent<NetworkTransform>(out var netTransform) && netTransform.CanCommitToTransform)
-            netTransform.Teleport(dropPosition, dropRotation, transform.localScale);
+            netTransform.Teleport(releasePosition, releaseRotation, transform.localScale);
         else
-            transform.SetPositionAndRotation(dropPosition, dropRotation);
+            transform.SetPositionAndRotation(releasePosition, releaseRotation);
 
         ApplyCarriedPhysicsState(false);
 
         if (objectRigidbody != null && IsServer)
         {
-            objectRigidbody.linearVelocity = Vector3.zero;
-            objectRigidbody.angularVelocity = Vector3.zero;
+            objectRigidbody.linearVelocity = linearVelocity;
+            objectRigidbody.angularVelocity = angularVelocity;
         }
 
         if (carrierCollider != null)
