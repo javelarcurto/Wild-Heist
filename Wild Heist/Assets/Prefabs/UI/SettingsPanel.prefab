@@ -15109,6 +15109,9 @@ MonoBehaviour:
   - {x: 1920, y: 1080}
   - {x: 2560, y: 1440}
   masterVolumeSlider: {fileID: 2985756328708012975}
+  musicVolumeSlider: {fileID: 5728715534182890676}
+  sfxVolumeSlider: {fileID: 4798917297264698698}
+  uiVolumeSlider: {fileID: 0}
 --- !u!114 &3703561067429259298
 MonoBehaviour:
   m_ObjectHideFlags: 0

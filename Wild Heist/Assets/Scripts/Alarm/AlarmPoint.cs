@@ -73,6 +73,8 @@ public class AlarmPoint : MonoBehaviour
 
         if (activationAudioSource != null)
             activationAudioSource.PlayOneShot(activationClip);
+        else if (AudioManager.Instance != null)
+            AudioManager.Instance.Play3DSoundFromClip(activationClip, transform.position, 1f, 1f, 1f, 128);
         else
             AudioSource.PlayClipAtPoint(activationClip, transform.position);
     }

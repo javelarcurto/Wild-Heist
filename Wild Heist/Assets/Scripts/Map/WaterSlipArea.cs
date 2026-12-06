@@ -12,6 +12,7 @@ public class WaterSlipArea : MonoBehaviour
     [Header("Feedbacks")]
     [SerializeField] private ParticleSystem slipVfxPrefab;
     [SerializeField] private AudioClip slipAudioClip;
+    [SerializeField] private string slipSoundName;
 
     [Header("Editor Visualization")]
     [SerializeField] private Color gizmoColor = new Color(0.15f, 0.65f, 1f, 0.4f);
@@ -80,8 +81,19 @@ public class WaterSlipArea : MonoBehaviour
         if (slipVfxPrefab != null)
             Instantiate(slipVfxPrefab, position, Quaternion.identity);
 
+        if (!string.IsNullOrEmpty(slipSoundName) && NetworkAudio.Instance != null)
+        {
+            NetworkAudio.Instance.Play3DSoundAtPositionServer(slipSoundName, position, 1f, 1f);
+            return;
+        }
+
         if (slipAudioClip != null)
-            AudioSource.PlayClipAtPoint(slipAudioClip, position);
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.Play3DSoundFromClip(slipAudioClip, position, 1f, 1f, 1f, 128);
+            else
+                AudioSource.PlayClipAtPoint(slipAudioClip, position);
+        }
     }
 
 #if UNITY_EDITOR
