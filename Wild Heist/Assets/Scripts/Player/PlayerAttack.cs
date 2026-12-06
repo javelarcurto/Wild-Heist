@@ -11,7 +11,7 @@ public class PlayerAttack : NetworkBehaviour
     [SerializeField] private GameObject attackPrefab;
     [SerializeField] private Transform attackSpawn;
     [SerializeField] private float attackDuration = 0.2f;
-        [SerializeField] private float attackRecharge = 5f;
+    [SerializeField] private float attackRecharge = 5f;
 
     private float timeAttack;
     private bool isAttack;
@@ -26,14 +26,12 @@ public class PlayerAttack : NetworkBehaviour
     private void Update()
     {
         timeAttack += Time.deltaTime;
-        if(attackDuration <= timeAttack)
-        {
-            Destroy(attack);
-        }
-        if(attackRecharge <= timeAttack)
-        {
+        if (attack != null && attackDuration <= timeAttack)
+            DespawnOrDestroyAttack();
+        
+        if (attackRecharge <= timeAttack)
             isAttack = true;
-        }
+        
         if (!IsOwner)
             return;
 
@@ -63,23 +61,73 @@ public class PlayerAttack : NetworkBehaviour
     [ServerRpc]
     private void SubmitAttackServerRpc(Vector3 spawnPosition, Quaternion spawnRotation)
     {
-        if (attackPrefab != null)
+        if (attackPrefab == null || !isAttack)
+            return;
+
+        isAttack = false;
+        timeAttack = 0f;
+
+        GameObject attackInstance = Instantiate(attackPrefab, spawnPosition, spawnRotation);
+        attack = attackInstance;
+
+        if (attackInstance.TryGetComponent<AttackArea>(out var attackArea))
+            attackArea.SetOwner(this);
+
+        if (attackInstance.TryGetComponent<NetworkObject>(out var netObject))
+            netObject.Spawn();
+    }
+
+    public void NotifyBreakableDestroyedServer(GameObject target)
+    {
+        if (!IsServer || target == null)
+            return;
+
+        if (target.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
         {
-            if(isAttack == true)
+            netObj.Despawn(true);
+            return;
+        }
+
+        Vector3 targetPosition = target.transform.position;
+        string targetName = target.name;
+        Destroy(target);
+
+        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && IsSpawned)
+            DestroyBreakableClientRpc(targetPosition, targetName);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void DestroyBreakableClientRpc(Vector3 position, string objectName)
+    {
+        Collider[] hits = Physics.OverlapSphere(position, 0.5f, ~0, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            GameObject candidate = hits[i].gameObject;
+            if (candidate != null && candidate.name == objectName && (candidate.transform.position - position).sqrMagnitude < 0.05f)
             {
-            isAttack = false;
-            timeAttack =0;
-            GameObject attackInstance = Instantiate(attackPrefab, spawnPosition, spawnRotation);
-            attack = attackInstance;
-            
-            NetworkObject netObject = attackInstance.GetComponent<NetworkObject>();
-            
-            if (netObject != null)
-            {
-                netObject.Spawn();
-            }
+                Destroy(candidate);
+                return;
             }
 
+            Transform parent = hits[i].transform.parent;
+            if (parent != null && parent.name == objectName && (parent.position - position).sqrMagnitude < 0.05f)
+            {
+                Destroy(parent.gameObject);
+                return;
+            }
         }
+    }
+
+    private void DespawnOrDestroyAttack()
+    {
+        if (attack == null)
+            return;
+
+        if (attack.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
+            netObj.Despawn(true);
+        else
+            Destroy(attack);
+
+        attack = null;
     }
 }

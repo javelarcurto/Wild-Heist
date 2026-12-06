@@ -11,7 +11,8 @@ public class PlayerNetworkController : NetworkBehaviour
 
     public ulong ControllingClientId => controllingClientId.Value;
     public bool IsControlled => controllingClientId.Value != ulong.MaxValue;
-    public bool IsLocallyControlled => controllingClientId.Value != ulong.MaxValue && NetworkManager.Singleton != null && controllingClientId.Value == NetworkManager.Singleton.LocalClientId;
+    public bool IsLocallyControlled => controllingClientId.Value != ulong.MaxValue && NetworkManager.Singleton != null &&
+        controllingClientId.Value == NetworkManager.Singleton.LocalClientId && (!NetworkManager.Singleton.IsListening || (IsSpawned && IsOwner));
 
     #endregion
     #region References & Lifecycle
