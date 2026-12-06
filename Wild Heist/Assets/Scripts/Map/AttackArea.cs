@@ -48,7 +48,14 @@ public class AttackArea : MonoBehaviour
             col.isTrigger = true;
     }
 
+    private PlayerAttack ownerAttack;
     private readonly System.Collections.Generic.HashSet<Enemy> affectedEnemies = new System.Collections.Generic.HashSet<Enemy>();
+    private readonly System.Collections.Generic.HashSet<GameObject> destroyedTargets = new System.Collections.Generic.HashSet<GameObject>();
+
+    public void SetOwner(PlayerAttack owner)
+    {
+        ownerAttack = owner;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -58,21 +65,24 @@ public class AttackArea : MonoBehaviour
         if (other.CompareTag("Player") || other.GetComponentInParent<PlayerController>() != null)
             return;
         
-         if (other.gameObject.name.StartsWith("BreakablePanelGlass"))
+        if (other.gameObject.name.StartsWith("BreakablePanelGlass"))
         {
-            Destroy(other.gameObject);
+            if (destroyedTargets.Add(other.gameObject))
+            {
+                PlayFeedback(other.transform.position);
+                DestroyTargetServer(other.gameObject);
+            }
             return;
         }
-        if(other.gameObject.layer == LayerMask.NameToLayer("Interactables"))
+        if (other.gameObject.layer == LayerMask.NameToLayer("Interactables"))
         {
             carry = other.GetComponentInParent<Carryable>();
-            if(carry != null && carry.GetWeight() <= 3f)
+            if (carry != null && carry.GetWeight() <= 3f && destroyedTargets.Add(carry.gameObject))
             {
-                Destroy(other.gameObject);
-                carry =null;
+                DestroyTargetServer(carry.gameObject);
+                carry = null;
             }
         }
-
         Enemy enemy = other.GetComponentInParent<Enemy>();
         if (enemy == null || affectedEnemies.Contains(enemy))
             return;
@@ -88,11 +98,29 @@ public class AttackArea : MonoBehaviour
             affectedEnemies.Add(enemy);
             Debug.Log($"[{nameof(WaterSlipArea)}] '{enemy.name}'foi nocalteado por {attackDuration} segundos.");
             npc = other.GetComponentInParent<NpcDialogue>();
-            npc.enabled= false;
+            if (npc != null)
+                npc.enabled = false;
             //Destroy(npc);
-            other.gameObject.layer =LayerMask.NameToLayer("Pushable");
+            other.gameObject.layer = LayerMask.NameToLayer("Pushable");
             PlayFeedback(enemy.transform.position);
         }
+    }
+
+    private void DestroyTargetServer(GameObject target)
+    {
+        if (target == null)
+            return;
+
+        if (ownerAttack != null)
+        {
+            ownerAttack.NotifyBreakableDestroyedServer(target);
+            return;
+        }
+
+        if (target.TryGetComponent<NetworkObject>(out var netObj) && netObj.IsSpawned)
+            netObj.Despawn(true);
+        else
+            Destroy(target);
     }
 
     private void OnTriggerExit(Collider other)
