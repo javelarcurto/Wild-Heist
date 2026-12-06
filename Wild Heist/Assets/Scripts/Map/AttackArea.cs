@@ -13,6 +13,7 @@ public class AttackArea : MonoBehaviour
     [Header("Feedbacks")]
     [SerializeField] private ParticleSystem attackVfx;
     [SerializeField] private AudioClip attackAudioClip;
+    [SerializeField] private string attackSoundName;
 
     [Header("Editor Visualization")]
     [SerializeField] private Color gizmoColor = new Color(0.15f, 0.65f, 1f, 0.4f);
@@ -102,8 +103,19 @@ public class AttackArea : MonoBehaviour
         if (attackVfx != null)
             Instantiate(attackVfx, position, Quaternion.identity);
 
+        if (!string.IsNullOrEmpty(attackSoundName) && NetworkAudio.Instance != null)
+        {
+            NetworkAudio.Instance.Play3DSoundAtPositionServer(attackSoundName, position, 1f, 1f);
+            return;
+        }
+
         if (attackAudioClip != null)
-            AudioSource.PlayClipAtPoint(attackAudioClip, position);
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.Play3DSoundFromClip(attackAudioClip, position, 1f, 1f, 1f, 128);
+            else
+                AudioSource.PlayClipAtPoint(attackAudioClip, position);
+        }
     }
 
 #if UNITY_EDITOR

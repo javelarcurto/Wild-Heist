@@ -325,6 +325,12 @@ namespace WildHeist.UI
             if (hoverClip == null)
                 return;
 
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUISoundFromClip(hoverClip, 1f, 1f);
+                return;
+            }
+
             AudioSource source = hoverAudioSource != null ? hoverAudioSource : audioSource;
             if (source == null)
             {
@@ -347,6 +353,12 @@ namespace WildHeist.UI
         {
             if (clip == null)
                 return;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUISoundFromClip(clip, 1f, 1f);
+                return;
+            }
 
             if (audioSource == null)
                 audioSource = GetComponentInParent<AudioSource>();

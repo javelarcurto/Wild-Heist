@@ -42,13 +42,11 @@ public class Trapdoor : NetworkBehaviour
 
     private void HandleOpenStateChanged(bool previousValue, bool newValue)
     {
-        Debug.Log("Attempt Open");
         ApplyOpenState(newValue);
     }
 
     private void ApplyOpenState(bool opened)
     {
-        Debug.Log(opened);
         if (interactable != null)
             interactable.IsInteractable = !opened;
 

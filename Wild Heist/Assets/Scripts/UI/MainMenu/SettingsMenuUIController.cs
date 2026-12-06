@@ -6,10 +6,6 @@ using UnityEngine.UI;
 
 namespace WildHeist.UI
 {
-    /// <summary>
-    /// Controls the settings-menu presentation, V-Sync, screen resolution, and
-    /// master volume. The remaining controls are visual placeholders.
-    /// </summary>
     public sealed class SettingsMenuUIController : MonoBehaviour
     {
         [Serializable]
@@ -37,6 +33,9 @@ namespace WildHeist.UI
 
         [Header("Functional Audio Options")]
         [SerializeField] private Slider masterVolumeSlider;
+        [SerializeField] private Slider musicVolumeSlider;
+        [SerializeField] private Slider sfxVolumeSlider;
+        [SerializeField] private Slider uiVolumeSlider;
 
         private TabView[] tabs;
         private TabView currentTab;
@@ -48,8 +47,14 @@ namespace WildHeist.UI
 
         private void OnEnable()
         {
+            BindAudioSliderListeners();
             SyncFunctionalOptions();
             ShowGameplay();
+        }
+
+        private void OnDisable()
+        {
+            UnbindAudioSliderListeners();
         }
 
         public void ShowGameplay()
@@ -125,12 +130,93 @@ namespace WildHeist.UI
 
         public void SetMasterVolume(float value)
         {
-            AudioListener.volume = Mathf.Clamp01(value);
+            float clamped = Mathf.Clamp01(value);
+            if (VolumeSettingsManager.Instance != null)
+            {
+                VolumeSettingsManager.Instance.SetMasterVolume(clamped);
+                return;
+            }
+
+            AudioListener.volume = clamped;
+        }
+
+        public void SetMusicVolume(float value)
+        {
+            if (VolumeSettingsManager.Instance != null)
+                VolumeSettingsManager.Instance.SetMusicVolume(Mathf.Clamp01(value));
+        }
+
+        public void SetSFXVolume(float value)
+        {
+            if (VolumeSettingsManager.Instance != null)
+                VolumeSettingsManager.Instance.SetSFXVolume(Mathf.Clamp01(value));
+        }
+
+        public void SetUIVolume(float value)
+        {
+            if (VolumeSettingsManager.Instance != null)
+                VolumeSettingsManager.Instance.SetUIVolume(Mathf.Clamp01(value));
+        }
+
+        private void BindAudioSliderListeners()
+        {
+            if (masterVolumeSlider != null)
+            {
+                masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+                masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
+            }
+
+            if (musicVolumeSlider != null)
+            {
+                musicVolumeSlider.onValueChanged.RemoveListener(SetMusicVolume);
+                musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
+            }
+
+            if (sfxVolumeSlider != null)
+            {
+                sfxVolumeSlider.onValueChanged.RemoveListener(SetSFXVolume);
+                sfxVolumeSlider.onValueChanged.AddListener(SetSFXVolume);
+            }
+
+            if (uiVolumeSlider != null)
+            {
+                uiVolumeSlider.onValueChanged.RemoveListener(SetUIVolume);
+                uiVolumeSlider.onValueChanged.AddListener(SetUIVolume);
+            }
+        }
+
+        private void UnbindAudioSliderListeners()
+        {
+            if (masterVolumeSlider != null)
+                masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+
+            if (musicVolumeSlider != null)
+                musicVolumeSlider.onValueChanged.RemoveListener(SetMusicVolume);
+
+            if (sfxVolumeSlider != null)
+                sfxVolumeSlider.onValueChanged.RemoveListener(SetSFXVolume);
+
+            if (uiVolumeSlider != null)
+                uiVolumeSlider.onValueChanged.RemoveListener(SetUIVolume);
         }
 
         private void SyncFunctionalOptions()
         {
-            if (masterVolumeSlider != null)
+            if (VolumeSettingsManager.Instance != null)
+            {
+                if (masterVolumeSlider != null)
+                    masterVolumeSlider.SetValueWithoutNotify(VolumeSettingsManager.Instance.MasterVolume);
+
+                if (musicVolumeSlider != null)
+                    musicVolumeSlider.SetValueWithoutNotify(VolumeSettingsManager.Instance.MusicVolume);
+
+                if (sfxVolumeSlider != null)
+                    sfxVolumeSlider.SetValueWithoutNotify(VolumeSettingsManager.Instance.SFXVolume);
+
+                if (uiVolumeSlider != null)
+                    uiVolumeSlider.SetValueWithoutNotify(VolumeSettingsManager.Instance.UIVolume);
+            }
+            else if (masterVolumeSlider != null)
                 masterVolumeSlider.SetValueWithoutNotify(AudioListener.volume);
 
             if (vSyncToggle != null)

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0574f9698e7bd14498859dcac5f76f1, type: 3}
+  m_Name: EnglandMuseumSoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
+  sounds:
+  - name: DoorUnlock
+    clip: {fileID: 8300000, guid: 0de3a69edf5c4ba4aa0f5c45726073c5, type: 3}
+    clips: []
+    loop: 0
+    playOnAwake: 0
+    priority: 128
+    defaultVolume: 1
+    defaultPitch: 1
+    spatialBlend: 1
+    minDistance: 3
+    maxDistance: 20
+    randomizePitchOnSingleClip: 0
+    pitchVariation: 0

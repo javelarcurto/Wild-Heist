@@ -326,6 +326,7 @@ GameObject:
   - component: {fileID: 2621665399263472520}
   - component: {fileID: 1130990924175336857}
   - component: {fileID: 7154387954830888570}
+  - component: {fileID: 8743874376020283649}
   - component: {fileID: 7392754499435193323}
   - component: {fileID: 615297588294305594}
   m_Layer: 7
@@ -584,6 +585,20 @@ MonoBehaviour:
   UseRigidBodyForMotion: 1
   AutoUpdateKinematicState: 1
   AutoSetKinematicOnDespawn: 1
+--- !u!114 &8743874376020283649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7770983001819784920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 732bdb599ae539846ac630af83fbffbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkAudioEmitter
+  ShowTopMostFoldoutHeaderGroup: 1
+  minClientRpcInterval: 0.05
 --- !u!114 &7392754499435193323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -598,6 +613,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Door
   ShowTopMostFoldoutHeaderGroup: 1
   navObstacle: {fileID: 615297588294305594}
+  unlockSoundName: DoorUnlock
 --- !u!208 &615297588294305594
 NavMeshObstacle:
   m_ObjectHideFlags: 0

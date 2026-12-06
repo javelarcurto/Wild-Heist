@@ -887,6 +887,12 @@ public class CharacterSelectionUI : MonoBehaviour
     {
         if (clip == null) return;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayUISoundFromClip(clip, 1f, 1f);
+            return;
+        }
+
         if (audioSource != null)
             audioSource.PlayOneShot(clip);
         else
