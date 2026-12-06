@@ -35,8 +35,6 @@ public class LockerHack : NetworkBehaviour, IHackTarget
 
     private void ApplyOpenState(bool opened)
     {
-        Debug.Log(opened);
-
         if (opened)
         {
             LeanTween.rotate(hinge, openAngle, 1f);
