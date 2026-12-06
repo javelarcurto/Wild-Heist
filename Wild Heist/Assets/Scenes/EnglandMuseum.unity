@@ -3792,6 +3792,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &964392499 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7279098608244801969, guid: 1b53e7fa843cbc44a829814b41fb7327, type: 3}
+  m_PrefabInstance: {fileID: 5050567385021090613}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62d54399b04b4fa48a73e121d4937dd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachinePanTilt
 --- !u!1 &1017255899
 GameObject:
   m_ObjectHideFlags: 0
@@ -4719,6 +4730,7 @@ Transform:
   - {fileID: 2029435923}
   - {fileID: 1278353263}
   - {fileID: 1692787347}
+  - {fileID: 1320663275}
   - {fileID: 27890741}
   - {fileID: 1089889399}
   m_Father: {fileID: 0}
@@ -5025,6 +5037,97 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1847275097}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1320663273
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1320663275}
+  - component: {fileID: 1320663274}
+  m_Layer: 0
+  m_Name: TEX_CameraViewArchive_WIP
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &1320663274
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320663273}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: bd14f4db080a31f42bdbc620c580d142, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 22.15, y: 10.371997}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!4 &1320663275
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320663273}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: -1.13, y: 16.53, z: 32.5}
+  m_LocalScale: {x: 0.187082, y: 0.187082, z: 0.187082}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1155345797}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &1329174719
 GameObject:
   m_ObjectHideFlags: 0
@@ -5900,7 +6003,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DevelopmentGameBootstrap
   enableTestMode: 1
-  character: 0
+  character: 2
   playerName: Test Player
   customSpawnPoint: {fileID: 1315782281}
   framesBeforeStartHost: 1
@@ -11393,6 +11496,10 @@ PrefabInstance:
       value: 1190918098
       objectReference: {fileID: 0}
     - target: {fileID: 714167122324939096, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 714167122324939096, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 475944237}
@@ -11492,14 +11599,6 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3824966747
       objectReference: {fileID: 0}
-    - target: {fileID: 1091696820692720675, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
-      propertyPath: m_InScenePlaced
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1091696820692720675, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
-      propertyPath: GlobalObjectIdHash
-      value: 2656868716
-      objectReference: {fileID: 0}
     - target: {fileID: 1109266968727943506, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -11539,6 +11638,14 @@ PrefabInstance:
     - target: {fileID: 1140796100308115749, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 3644019708
+      objectReference: {fileID: 0}
+    - target: {fileID: 1157035826622308638, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1157035826622308638, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 3753942214
       objectReference: {fileID: 0}
     - target: {fileID: 1160195781303631340, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -11964,6 +12071,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 567471223
       objectReference: {fileID: 0}
+    - target: {fileID: 2410753057599550731, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2410753057599550731, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1695495199
+      objectReference: {fileID: 0}
     - target: {fileID: 2426402824817119379, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12011,6 +12126,14 @@ PrefabInstance:
     - target: {fileID: 2521059235075816525, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 412578176
+      objectReference: {fileID: 0}
+    - target: {fileID: 2527387603364027329, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2527387603364027329, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1725479332
       objectReference: {fileID: 0}
     - target: {fileID: 2541322650150069520, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -12132,6 +12255,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2652679689
       objectReference: {fileID: 0}
+    - target: {fileID: 2998542070267844436, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2998542070267844436, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1056138418
+      objectReference: {fileID: 0}
     - target: {fileID: 3033424431452822751, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12140,6 +12271,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2547184209
       objectReference: {fileID: 0}
+    - target: {fileID: 3059790439056139624, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
     - target: {fileID: 3059790439056139624, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
@@ -12281,6 +12416,10 @@ PrefabInstance:
       value: 152617016
       objectReference: {fileID: 0}
     - target: {fileID: 3396109176435407504, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 3396109176435407504, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 475944237}
@@ -12395,6 +12534,14 @@ PrefabInstance:
     - target: {fileID: 3657656479705180647, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2196739260
+      objectReference: {fileID: 0}
+    - target: {fileID: 3751425009202715435, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3751425009202715435, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 3929250383
       objectReference: {fileID: 0}
     - target: {fileID: 3754553717507618969, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -12652,6 +12799,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3598647438
       objectReference: {fileID: 0}
+    - target: {fileID: 4381580851325153261, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4381580851325153261, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 2843888875
+      objectReference: {fileID: 0}
     - target: {fileID: 4387856018570466240, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12868,6 +13023,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1084579832
       objectReference: {fileID: 0}
+    - target: {fileID: 5039114144826504421, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5039114144826504421, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 1215229175
+      objectReference: {fileID: 0}
     - target: {fileID: 5080980531680093791, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12932,6 +13095,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 3744332067
       objectReference: {fileID: 0}
+    - target: {fileID: 5312022575076255645, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 5312022575076255645, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 5338235991120576715, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -12996,6 +13167,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 747818514
       objectReference: {fileID: 0}
+    - target: {fileID: 5501594760088080517, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5501594760088080517, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 218363251
+      objectReference: {fileID: 0}
     - target: {fileID: 5506301629782295729, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -13019,6 +13198,22 @@ PrefabInstance:
     - target: {fileID: 5550107627905563662, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 1285305363
+      objectReference: {fileID: 0}
+    - target: {fileID: 5560056289665584080, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 5560056289665584080, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
+    - target: {fileID: 5561868744175599651, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5561868744175599651, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 2045305330
       objectReference: {fileID: 0}
     - target: {fileID: 5564229530973630762, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -13099,6 +13294,14 @@ PrefabInstance:
     - target: {fileID: 5805575080956424962, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 2305331588
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806702962925673157, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5806702962925673157, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 2220194215
       objectReference: {fileID: 0}
     - target: {fileID: 5835836647699423192, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
@@ -13309,6 +13512,10 @@ PrefabInstance:
       value: 2045725209
       objectReference: {fileID: 0}
     - target: {fileID: 6467614142599609503, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 6467614142599609503, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 475944237}
@@ -13424,6 +13631,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2858881345
       objectReference: {fileID: 0}
+    - target: {fileID: 6770835673935916121, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
     - target: {fileID: 6770835673935916121, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
@@ -13708,6 +13919,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2949548639
       objectReference: {fileID: 0}
+    - target: {fileID: 7495000003917166189, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 7495000003917166189, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 7528393290569307352, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -13901,6 +14120,10 @@ PrefabInstance:
       value: 1661121431
       objectReference: {fileID: 0}
     - target: {fileID: 8243114497347314550, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 8243114497347314550, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 475944237}
@@ -14056,6 +14279,14 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 1767635266
       objectReference: {fileID: 0}
+    - target: {fileID: 8591395635809646380, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
+    - target: {fileID: 8591395635809646380, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: virtualCamera
+      value: 
+      objectReference: {fileID: 475944237}
     - target: {fileID: 8598306010814410262, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -14196,6 +14427,10 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 673629481
       objectReference: {fileID: 0}
+    - target: {fileID: 9116331735961329434, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: panTilt
+      value: 
+      objectReference: {fileID: 964392499}
     - target: {fileID: 9116331735961329434, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: virtualCamera
       value: 
