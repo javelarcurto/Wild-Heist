@@ -14,7 +14,6 @@ public class ThrowChargeUI : MonoBehaviour
     [SerializeField] private Color trackColor = new Color(0f, 0f, 0f, 0.45f);
     [SerializeField] private Color startFillColor = new Color(1f, 1f, 1f, 0.95f);
     [SerializeField] private Color maxChargeColor = new Color(1f, 0.72f, 0.15f, 1f);
-    [SerializeField] private float elementSize = 104f;
 
     private static Sprite cachedSemicircleSprite;
     private bool isInitialized;
@@ -33,84 +32,57 @@ public class ThrowChargeUI : MonoBehaviour
 
     public void InitializeIfNeeded()
     {
-        if (isInitialized && progressFill != null && backgroundTrack != null && canvasGroup != null)
+        if (isInitialized)
             return;
-
-        RectTransform mainRect = GetComponent<RectTransform>();
-        if (mainRect == null)
-            mainRect = gameObject.AddComponent<RectTransform>();
-
-        mainRect.anchorMin = new Vector2(0.5f, 0.5f);
-        mainRect.anchorMax = new Vector2(0.5f, 0.5f);
-        mainRect.pivot = new Vector2(0.5f, 0.5f);
-        mainRect.sizeDelta = new Vector2(elementSize, elementSize);
-        mainRect.anchoredPosition = Vector2.zero;
 
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();
-        if (canvasGroup == null)
-            canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
-        canvasGroup.blocksRaycasts = false;
-        canvasGroup.interactable = false;
+        if (canvasGroup != null)
+        {
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+        }
+        else
+            Debug.LogWarning($"[{nameof(ThrowChargeUI)}] CanvasGroup não encontrado em '{name}'.", this);
 
         Sprite arcSprite = GetOrCreateSemicircleSprite();
 
         if (backgroundTrack == null)
         {
             Transform trackTransform = transform.Find("BackgroundTrack");
-            GameObject trackObj = trackTransform != null ? trackTransform.gameObject : new GameObject("BackgroundTrack");
-            if (trackTransform == null)
-                trackObj.transform.SetParent(transform, false);
-
-            backgroundTrack = trackObj.GetComponent<Image>();
-            if (backgroundTrack == null)
-                backgroundTrack = trackObj.AddComponent<Image>();
+            if (trackTransform != null)
+                backgroundTrack = trackTransform.GetComponent<Image>();
         }
 
-        SetupFullRect(backgroundTrack.rectTransform);
-        backgroundTrack.sprite = arcSprite;
-        backgroundTrack.type = Image.Type.Simple;
-        backgroundTrack.color = trackColor;
-        backgroundTrack.raycastTarget = false;
+        if (backgroundTrack != null)
+        {
+            backgroundTrack.sprite = arcSprite;
+            backgroundTrack.type = Image.Type.Simple;
+            backgroundTrack.color = trackColor;
+            backgroundTrack.raycastTarget = false;
+        }
 
         if (progressFill == null)
         {
             Transform fillTransform = transform.Find("ProgressFill");
-            GameObject fillObj = fillTransform != null ? fillTransform.gameObject : new GameObject("ProgressFill");
-            if (fillTransform == null)
-                fillObj.transform.SetParent(transform, false);
-
-            progressFill = fillObj.GetComponent<Image>();
-            if (progressFill == null)
-                progressFill = fillObj.AddComponent<Image>();
+            if (fillTransform != null)
+                progressFill = fillTransform.GetComponent<Image>();
         }
 
-        SetupFullRect(progressFill.rectTransform);
-        progressFill.sprite = arcSprite;
-        progressFill.type = Image.Type.Filled;
-        progressFill.fillMethod = Image.FillMethod.Radial360;
-        progressFill.fillOrigin = (int)Image.Origin360.Left;
-        progressFill.fillClockwise = true;
-        progressFill.fillAmount = 0f;
-        progressFill.color = startFillColor;
-        progressFill.raycastTarget = false;
-
-        Graphic[] graphics = GetComponentsInChildren<Graphic>(true);
-        for (int i = 0; i < graphics.Length; i++)
-            graphics[i].raycastTarget = false;
+        if (progressFill != null)
+        {
+            progressFill.sprite = arcSprite;
+            progressFill.type = Image.Type.Filled;
+            progressFill.fillMethod = Image.FillMethod.Radial360;
+            progressFill.fillOrigin = (int)Image.Origin360.Left;
+            progressFill.fillClockwise = true;
+            progressFill.fillAmount = 0f;
+            progressFill.color = startFillColor;
+            progressFill.raycastTarget = false;
+        }
 
         isInitialized = true;
-    }
-
-    private static void SetupFullRect(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.sizeDelta = Vector2.zero;
-        rt.anchoredPosition = Vector2.zero;
-        rt.localRotation = Quaternion.identity;
-        rt.localScale = Vector3.one;
     }
 
     private static Sprite GetOrCreateSemicircleSprite()
@@ -175,6 +147,8 @@ public class ThrowChargeUI : MonoBehaviour
 
         if (canvasGroup != null)
             canvasGroup.alpha = 1f;
+        else if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
 
         if (progressFill != null)
         {
@@ -189,6 +163,8 @@ public class ThrowChargeUI : MonoBehaviour
 
         if (canvasGroup != null)
             canvasGroup.alpha = 0f;
+        else if (gameObject.activeSelf)
+            gameObject.SetActive(false);
 
         if (progressFill != null)
         {
