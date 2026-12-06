@@ -7,10 +7,11 @@ public class Explosive : NetworkBehaviour
 {
     [SerializeField] private GameObject explosion;
     public GameObject Explosion => explosion;
+    private NetworkAudioEmitter networkAudioEmitter;
 
     [Header("Activation & Fuse")]
     [SerializeField] private float fuseDuration = 4f;
-
+    [SerializeField] private string explosionAudio = "Explosion";
     [Header("Explosion Impact")]
     [SerializeField] private float explosionRadius = 6f;
     [SerializeField] private float knockbackForce = 14f;
@@ -42,7 +43,7 @@ public class Explosive : NetworkBehaviour
         carryable = GetComponent<Carryable>();
         if (interactable == null)
             interactable = GetComponent<Interactable>();
-
+        networkAudioEmitter = GetComponent<NetworkAudioEmitter>();
         CacheRendererColors();
     }
 
@@ -238,6 +239,16 @@ public class Explosive : NetworkBehaviour
         }
 
         SpawnExplosionVfxClientRpc(explosionPos);
+
+        if (!string.IsNullOrEmpty(explosionAudio))
+        {
+            if (networkAudioEmitter != null)
+                networkAudioEmitter.PlaySharedSoundServer(explosionAudio, transform.position, true, 1f, 1f);
+
+            else if (NetworkAudio.Instance != null)
+                NetworkAudio.Instance.Play3DSoundAtPositionServer(explosionAudio, transform.position, 1f, 1f);
+        }
+    
 
         if (carryable != null && carryable.IsCarried && NetworkManager.Singleton != null &&
             NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(carryable.CarrierNetworkObjectId, out var carrierObj) &&
