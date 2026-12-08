@@ -226,6 +226,7 @@ MonoBehaviour:
   selectClip: {fileID: 8300000, guid: ffcdf1e3807e215428234d36ea06a5c3, type: 3}
   cancelClip: {fileID: 8300000, guid: c6ff65969fde48b40a5ad8a4f62bf3ef, type: 3}
   useCancelClipOnClick: 0
+  clickFeedbackFromInspector: 0
 --- !u!1 &4339362407756686469
 GameObject:
   m_ObjectHideFlags: 0
@@ -238,6 +239,7 @@ GameObject:
   - component: {fileID: 8117162195682166751}
   - component: {fileID: 214723687651287703}
   - component: {fileID: 4074578556761228330}
+  - component: {fileID: 6220029974754134450}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -384,6 +386,46 @@ MonoBehaviour:
   m_FlexibleWidth: 0
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &6220029974754134450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4339362407756686469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: MENU_JOIN
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 214723687651287703}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8586840731649003332
 GameObject:
   m_ObjectHideFlags: 0
