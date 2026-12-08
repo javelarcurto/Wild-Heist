@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class PickpocketFeedbackUI : MonoBehaviour
 {
@@ -90,7 +91,7 @@ public class PickpocketFeedbackUI : MonoBehaviour
 
         itemIcon.sprite = item.Icon;
         itemIcon.enabled = item.Icon != null;
-        messageText.text = string.Format(messageFormat, item.ItemName);
+        messageText.text = LocalizationHelper.Format("Items", "PICKPOCKET_STOLEN", messageFormat, item.GetLocalizedName());
 
         if (hideCoroutine != null)
             StopCoroutine(hideCoroutine);

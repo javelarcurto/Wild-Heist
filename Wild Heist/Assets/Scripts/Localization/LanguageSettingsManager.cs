@@ -8,10 +8,6 @@ using UnityEngine.Localization.Settings;
 
 namespace WildHeist.Localization
 {
-    /// <summary>
-    /// Manages local language selection and PlayerPrefs persistence independently per client.
-    /// Defaults to English ("en") when no saved preference exists.
-    /// </summary>
     public sealed class LanguageSettingsManager : MonoBehaviour
     {
         [Serializable]

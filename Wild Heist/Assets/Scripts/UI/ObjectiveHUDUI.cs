@@ -1,7 +1,10 @@
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class ObjectiveHUDUI : MonoBehaviour
 {
@@ -36,13 +39,20 @@ public class ObjectiveHUDUI : MonoBehaviour
 
     private void OnEnable()
     {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         SubscribeToEvents();
         RefreshDisplay();
     }
 
     private void OnDisable()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         UnsubscribeFromEvents();
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        RefreshDisplay();
     }
 
     private void OnDestroy()
@@ -113,8 +123,8 @@ public class ObjectiveHUDUI : MonoBehaviour
         bool item2Done = PhaseObjectiveManager.Instance != null && PhaseObjectiveManager.Instance.IsItem2Delivered;
 
         PhaseObjectiveData objData = PhaseObjectiveManager.Instance != null ? PhaseObjectiveManager.Instance.ObjectiveData : null;
-        string name1 = objData != null ? objData.MandatoryItem1Name : "Ostro Stone";
-        string name2 = objData != null ? objData.MandatoryItem2Name : "The British Crown";
+        string name1 = objData != null ? objData.MandatoryItem1Name : LocalizationHelper.Get("Loots", "LOOT_OSTRO_STONE", "Ostro Stone");
+        string name2 = objData != null ? objData.MandatoryItem2Name : LocalizationHelper.Get("Loots", "LOOT_BRITISH_CROWN", "The British Crown");
 
         if (financialGoalText != null)
         {
@@ -122,8 +132,9 @@ public class ObjectiveHUDUI : MonoBehaviour
             string formattedTarget = targetGoal.ToString("N0", new CultureInfo("pt-BR"));
             bool metGoal = currentLoot >= targetGoal;
             string colorHex = metGoal ? "#33EE55" : "#FFFFFF";
+            string goalLabel = LocalizationHelper.GetUI("HUD_GOAL_LABEL", "Goal:");
 
-            financialGoalText.text = $"Goal: <color={colorHex}>{currencySymbol} {formattedCurrent}</color> / {currencySymbol} {formattedTarget}";
+            financialGoalText.text = $"{goalLabel} <color={colorHex}>{currencySymbol} {formattedCurrent}</color> / {currencySymbol} {formattedTarget}";
         }
 
         if (item1Text != null)

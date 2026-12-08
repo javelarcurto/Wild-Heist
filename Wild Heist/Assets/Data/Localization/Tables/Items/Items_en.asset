@@ -17,7 +17,43 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: f85a1ca23ba840846b486750e6975f7e, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 47494107521024
+    m_Localized: Baseball Bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881152
+    m_Localized: Password Paper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881153
+    m_Localized: Head Chef
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881154
+    m_Localized: Security Chief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881155
+    m_Localized: Disguise {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881156
+    m_Localized: Without Disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881157
+    m_Localized: 'Wearing: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881158
+    m_Localized: 'Wearing: Disguise'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881159
+    m_Localized: '{0} stolen!'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

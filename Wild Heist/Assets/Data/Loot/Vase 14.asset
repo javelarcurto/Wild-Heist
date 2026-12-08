@@ -13,9 +13,21 @@ MonoBehaviour:
   m_Name: Vase 14
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Vase
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_VASE
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 1
   minValue: 600
   maxValue: 750
   weight: 2
   itemPrefab: {fileID: 6037542918628131105, guid: 3711040cdb0059d4bbcff32f1bb2be39, type: 3}
   canBeCoopCarried: 1
+  references:
+    version: 2
+    RefIds: []

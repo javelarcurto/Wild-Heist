@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using WildHeist.Localization;
 
 public class SessionPanelController : MonoBehaviour
 {
@@ -138,8 +139,10 @@ public class SessionPanelController : MonoBehaviour
             return;
 
         processedEnteredClients.Add(clientId);
-        string displayName = !string.IsNullOrEmpty(playerName) ? playerName : $"Player {clientId + 1}";
-        AddFeedEntry($"{displayName} entered the hideout.");
+        string displayName = !string.IsNullOrEmpty(playerName)
+            ? playerName
+            : LocalizationHelper.FormatUI("NET_PLAYER_INDEX", "Player {0}", clientId + 1);
+        AddFeedEntry(LocalizationHelper.FormatUI("NET_FEED_ENTERED", "{0} entered the hideout.", displayName));
     }
 
     private void HandlePlayerLeftHideout(ulong clientId, string playerName)
@@ -148,8 +151,10 @@ public class SessionPanelController : MonoBehaviour
             return;
 
         processedEnteredClients.Remove(clientId);
-        string displayName = !string.IsNullOrEmpty(playerName) ? playerName : $"Player {clientId + 1}";
-        AddFeedEntry($"{displayName} left the hideout.");
+        string displayName = !string.IsNullOrEmpty(playerName)
+            ? playerName
+            : LocalizationHelper.FormatUI("NET_PLAYER_INDEX", "Player {0}", clientId + 1);
+        AddFeedEntry(LocalizationHelper.FormatUI("NET_FEED_LEFT", "{0} left the hideout.", displayName));
     }
 
     private void AddFeedEntry(string message)

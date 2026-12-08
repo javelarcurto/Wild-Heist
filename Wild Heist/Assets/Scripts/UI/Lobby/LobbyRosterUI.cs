@@ -2,7 +2,10 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 namespace WildHeist.UI
 {
@@ -53,11 +56,14 @@ namespace WildHeist.UI
 
         private void OnEnable()
         {
+            LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
             bindRoutine = StartCoroutine(BindWhenReady());
         }
 
         private void OnDisable()
         {
+            LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+
             if (bindRoutine != null)
                 StopCoroutine(bindRoutine);
 
@@ -81,10 +87,18 @@ namespace WildHeist.UI
             Refresh();
         }
 
+        private void HandleLocaleChanged(Locale _)
+        {
+            Refresh();
+        }
+
         public void Refresh()
         {
             if (slots == null)
                 return;
+
+            string localizedOpenSlot = LocalizationHelper.GetUI("LOBBY_OPEN_SLOT", openSlotLabel);
+            string localizedPickingSuffix = LocalizationHelper.GetUI("LOBBY_PICKING_SUFFIX", pickingSuffix);
 
             for (int i = 0; i < slots.Length; i++)
             {
@@ -93,11 +107,11 @@ namespace WildHeist.UI
                 {
                     int litSegments = player.IsReady ? 4 : segmentsWhilePicking;
                     string playerName = player.PlayerName.ToString().ToUpperInvariant();
-                    ApplySlot(slot, true, litSegments, player.IsReady ? playerName : playerName + pickingSuffix);
+                    ApplySlot(slot, true, litSegments, player.IsReady ? playerName : playerName + localizedPickingSuffix);
                 }
                 else
                 {
-                    ApplySlot(slot, false, 0, openSlotLabel);
+                    ApplySlot(slot, false, 0, localizedOpenSlot);
                 }
             }
         }

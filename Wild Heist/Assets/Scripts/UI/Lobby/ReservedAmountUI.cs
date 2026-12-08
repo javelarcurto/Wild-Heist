@@ -2,6 +2,9 @@ using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using WildHeist.Localization;
 
 [DisallowMultipleComponent]
 public sealed class ReservedAmountUI : MonoBehaviour
@@ -21,14 +24,14 @@ public sealed class ReservedAmountUI : MonoBehaviour
 
     private void Awake()
     {
-        if (titleText != null && string.IsNullOrEmpty(titleText.text))
-            titleText.text = defaultTitle;
-
+        RefreshTitle();
         UpdateDisplay(LobbyNetworkController.GetCurrentReservedAmount());
     }
 
     private void OnEnable()
     {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        RefreshTitle();
         UpdateDisplay(LobbyNetworkController.GetCurrentReservedAmount());
 
         if (bindCoroutine != null)
@@ -39,6 +42,8 @@ public sealed class ReservedAmountUI : MonoBehaviour
 
     private void OnDisable()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+
         if (bindCoroutine != null)
         {
             StopCoroutine(bindCoroutine);
@@ -63,6 +68,17 @@ public sealed class ReservedAmountUI : MonoBehaviour
         isBound = true;
 
         UpdateDisplay(LobbyNetworkController.Instance.ReservedAmount);
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        RefreshTitle();
+    }
+
+    private void RefreshTitle()
+    {
+        if (titleText != null)
+            titleText.text = LocalizationHelper.GetUI("HUD_RESERVED_AMOUNT", defaultTitle);
     }
 
     private void HandleReservedAmountChanged(int previousValue, int newValue)

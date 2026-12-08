@@ -14,7 +14,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Loots
   m_TableCollectionNameGuidString: d20a7942385d7fd419705271c0c2b18b
-  m_Entries: []
+  m_Entries:
+  - m_Id: 47495210622976
+    m_Key: LOOT_INDIGENOUS_VASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495273537536
+    m_Key: LOOT_JEWELRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495277731840
+    m_Key: LOOT_PAINTING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495277731841
+    m_Key: LOOT_RING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926144
+    m_Key: LOOT_DIAMOND_RING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926145
+    m_Key: LOOT_SCULPTURE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926146
+    m_Key: LOOT_SOUVENIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926147
+    m_Key: LOOT_SKELETON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926148
+    m_Key: LOOT_ANTIQUE_TV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926149
+    m_Key: LOOT_VASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926150
+    m_Key: LOOT_BRITISH_CROWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47495281926151
+    m_Key: LOOT_OSTRO_STONE
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -13,8 +13,21 @@ MonoBehaviour:
   m_Name: Ring 01
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Ring
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_RING
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 3
   minValue: 800
   maxValue: 1000
   weight: 1
   itemPrefab: {fileID: 3117010628850780936, guid: b894b949c3ad25543a08304a74bd2bc4, type: 3}
+  canBeCoopCarried: 0
+  references:
+    version: 2
+    RefIds: []

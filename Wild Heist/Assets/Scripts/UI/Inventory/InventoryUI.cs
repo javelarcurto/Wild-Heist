@@ -1,6 +1,9 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class InventoryUI : MonoBehaviour
@@ -27,6 +30,21 @@ public class InventoryUI : MonoBehaviour
     {
         canvasGroup = GetComponent<CanvasGroup>();
         SetVisibility(false, force: true);
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        RefreshAll();
     }
 
     private void Update()
@@ -131,7 +149,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         DisguiseData def = PlayerDisguise.GetDisguiseDefinition(localDisguise.WornDisguiseItemId);
-        wearingLabel.text = def != null ? $"Wearing: {def.ItemName}" : "Wearing: Disguise";
+        wearingLabel.text = def != null
+            ? LocalizationHelper.Format("Items", "INVENTORY_WEARING", "Wearing: {0}", def.GetLocalizedDisguiseName())
+            : LocalizationHelper.Get("Items", "INVENTORY_WEARING_GENERIC", "Wearing: Disguise");
     }
 
     private void HandleSlotChanged(int slotIndex, int newItemId)
@@ -170,7 +190,7 @@ public class InventoryUI : MonoBehaviour
                 if (i == selected)
                 {
                     ItemData def = GetItemDefinition(localInventory.GetSlotItemId(i));
-                    slotLabels[i].text = def != null ? def.ItemName : string.Empty;
+                    slotLabels[i].text = def != null ? def.GetLocalizedName() : string.Empty;
                 }
                 else
                     slotLabels[i].text = string.Empty;

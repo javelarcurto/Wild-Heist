@@ -14,7 +14,43 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Items
   m_TableCollectionNameGuidString: f85a1ca23ba840846b486750e6975f7e
-  m_Entries: []
+  m_Entries:
+  - m_Id: 47494107521024
+    m_Key: ITEM_BASEBALL_BAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881152
+    m_Key: ITEM_PASSWORD_PAPER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881153
+    m_Key: DISGUISE_HEAD_CHEF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881154
+    m_Key: DISGUISE_SECURITY_CHIEF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881155
+    m_Key: DISGUISE_GENERIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881156
+    m_Key: DISGUISE_NONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881157
+    m_Key: INVENTORY_WEARING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881158
+    m_Key: INVENTORY_WEARING_GENERIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47494136881159
+    m_Key: PICKPOCKET_STOLEN
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1,5 +1,8 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using WildHeist.Localization;
 
 /// <summary>
 /// Local: mostra ao jogador local se ele está suspeito, lendo o PlayerSuspicion replicado.
@@ -35,6 +38,22 @@ public class SuspicionUI : MonoBehaviour
             Debug.LogError($"[{nameof(SuspicionUI)}] '{name}' has no label assigned.");
 
         SetVisibility(false, true);
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        shownSuspicious = null;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        shownSuspicious = null;
     }
 
     private void Update()
@@ -101,7 +120,9 @@ public class SuspicionUI : MonoBehaviour
             return;
 
         shownSuspicious = suspicious;
-        label.text = suspicious ? suspiciousText : inconspicuousText;
+        label.text = suspicious
+            ? LocalizationHelper.GetUI("HUD_SUSPICIOUS", suspiciousText)
+            : LocalizationHelper.GetUI("HUD_INCONSPICUOUS", inconspicuousText);
         label.color = suspicious ? suspiciousColor : inconspicuousColor;
     }
 

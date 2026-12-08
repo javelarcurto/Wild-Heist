@@ -10,6 +10,7 @@ using Unity.Services.Authentication;
 using Unity.Services.Multiplayer;
 using Unity.Services.Multiplayer.Components;
 using UnityEngine.SceneManagement;
+using WildHeist.Localization;
 using WildHeist.UI;
 
 public class MultiplayerUIController : MonoBehaviour
@@ -232,7 +233,7 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void OnCreateExecutionStarted(string sessionType)
     {
-        SetStatus("Creating...");
+        SetStatus(LocalizationHelper.GetUI("NET_STATUS_CREATING", "Creating..."));
     }
 
     private void OnCreateSuccessfulExecution(ISession session)
@@ -333,7 +334,7 @@ public class MultiplayerUIController : MonoBehaviour
 
     private void OnJoinExecutionStarted(string sessionType)
     {
-        SetStatus("Connecting...");
+        SetStatus(LocalizationHelper.GetUI("NET_STATUS_CONNECTING", "Connecting..."));
     }
 
     private void OnJoinSuccessfulExecution(ISession session)
@@ -487,7 +488,7 @@ public class MultiplayerUIController : MonoBehaviour
     {
         if (isLeavingSession || (activeCleanupTask != null && !activeCleanupTask.IsCompleted))
         {
-            SetStatus("Cleaning up previous session...");
+            SetStatus(LocalizationHelper.GetUI("NET_STATUS_CLEANING", "Cleaning up previous session..."));
             SetButtonsInteractable(false);
 
             if (activeCleanupTask != null)
@@ -655,34 +656,35 @@ public class MultiplayerUIController : MonoBehaviour
     {
         return error switch
         {
-            SessionError.SessionNotFound => "Match Not Found",
-            SessionError.InvalidSessionIdentifier => "Invalid Code",
-            SessionError.InvalidParameter => "Invalid Code",
-            SessionError.NotAuthorized => "Connection Failed",
-            SessionError.NetworkSetupFailed => "Connection Failed",
-            SessionError.NetworkManagerStartFailed => "Connection Failed",
+            SessionError.SessionNotFound => LocalizationHelper.GetUI("NET_ERR_MATCH_NOT_FOUND", "Match Not Found"),
+            SessionError.InvalidSessionIdentifier => LocalizationHelper.GetUI("NET_ERR_INVALID_CODE", "Invalid Code"),
+            SessionError.InvalidParameter => LocalizationHelper.GetUI("NET_ERR_INVALID_CODE", "Invalid Code"),
+            SessionError.NotAuthorized => LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed"),
+            SessionError.NetworkSetupFailed => LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed"),
+            SessionError.NetworkManagerStartFailed => LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed"),
             _ => FormatErrorMessage(fallbackMessage)
         };
     }
 
     private string FormatErrorMessage(string message)
     {
-        if (string.IsNullOrEmpty(message)) return "Connection Failed";
+        if (string.IsNullOrEmpty(message))
+            return LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed");
 
         string lower = message.ToLowerInvariant();
         if (lower.Contains("not found") || lower.Contains("notfound") || lower.Contains("404"))
-            return "Match Not Found";
+            return LocalizationHelper.GetUI("NET_ERR_MATCH_NOT_FOUND", "Match Not Found");
 
         if (lower.Contains("full") || lower.Contains("max players") || lower.Contains("capacity"))
-            return "Match Full";
+            return LocalizationHelper.GetUI("NET_ERR_MATCH_FULL", "Match Full");
 
         if (lower.Contains("invalid") || lower.Contains("code"))
-            return "Invalid Code";
+            return LocalizationHelper.GetUI("NET_ERR_INVALID_CODE", "Invalid Code");
 
         if (lower.Contains("timeout") || lower.Contains("network") || lower.Contains("connect"))
-            return "Connection Failed";
+            return LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed");
 
-        return "Connection Failed";
+        return LocalizationHelper.GetUI("NET_ERR_CONNECTION_FAILED", "Connection Failed");
     }
 
     #endregion

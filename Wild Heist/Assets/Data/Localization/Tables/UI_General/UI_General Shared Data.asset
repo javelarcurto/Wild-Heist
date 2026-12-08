@@ -315,6 +315,162 @@ MonoBehaviour:
     m_Key: ENDGAME_RETURN_LOBBY
     m_Metadata:
       m_Items: []
+  - m_Id: 44748977496064
+    m_Key: LOBBY_AVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439104
+    m_Key: LOBBY_SELECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439105
+    m_Key: LOBBY_TAKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439106
+    m_Key: LOBBY_TAKEN_BY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439107
+    m_Key: LOBBY_READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439108
+    m_Key: LOBBY_FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439109
+    m_Key: LOBBY_IMPRISONED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439110
+    m_Key: LOBBY_IMPRISONED_CAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439111
+    m_Key: LOBBY_WITH_PLAYER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439112
+    m_Key: LOBBY_OPEN_SLOT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439113
+    m_Key: LOBBY_PICKING_SUFFIX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439114
+    m_Key: LOBBY_ERR_READY_LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439115
+    m_Key: LOBBY_ERR_CHAR_OCCUPIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439116
+    m_Key: LOBBY_ERR_CHAR_OCCUPIED_BY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439117
+    m_Key: LOBBY_ERR_SELECT_CHAR_FIRST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633408
+    m_Key: LOBBY_ERR_ENTER_NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633409
+    m_Key: LOBBY_ERR_CHAR_TAKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633410
+    m_Key: LOBBY_ERR_CHAR_TAKEN_OTHER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633411
+    m_Key: LOBBY_ERR_CHAR_IMPRISONED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633412
+    m_Key: LOBBY_MSG_CHAR_SELECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633413
+    m_Key: LOBBY_MSG_CODE_COPIED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633414
+    m_Key: LOBBY_MSG_LEAVING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633415
+    m_Key: NET_PLAYER_INDEX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633416
+    m_Key: NET_FEED_ENTERED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633417
+    m_Key: NET_FEED_LEFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633418
+    m_Key: NET_STATUS_CREATING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633419
+    m_Key: NET_STATUS_CONNECTING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633420
+    m_Key: NET_STATUS_CLEANING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633421
+    m_Key: NET_ERR_MATCH_NOT_FOUND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633422
+    m_Key: NET_ERR_INVALID_CODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633423
+    m_Key: NET_ERR_MATCH_FULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633424
+    m_Key: NET_ERR_CONNECTION_FAILED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499753054208
+    m_Key: HUD_RESERVED_AMOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220032
+    m_Key: HUD_STOLEN_AMOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220033
+    m_Key: HUD_GOAL_LABEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220034
+    m_Key: HUD_SUSPICIOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220035
+    m_Key: HUD_INCONSPICUOUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220036
+    m_Key: HUD_ALARM_THREAT_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220037
+    m_Key: HUD_ALARM_THREAT_COUNTDOWN
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

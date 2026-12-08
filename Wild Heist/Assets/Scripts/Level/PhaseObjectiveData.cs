@@ -1,4 +1,5 @@
 using UnityEngine;
+using WildHeist.Localization;
 
 [CreateAssetMenu(fileName = "NewPhaseObjectiveData", menuName = "Scriptables/Level/Phase Objective Data")]
 public class PhaseObjectiveData : ScriptableObject
@@ -24,6 +25,10 @@ public class PhaseObjectiveData : ScriptableObject
     public LootData MandatoryItem2 => mandatoryItem2;
     public SceneData ReturnSceneData => returnSceneData;
 
-    public string MandatoryItem1Name => mandatoryItem1 != null ? mandatoryItem1.ItemName : "Ostro Stone";
-    public string MandatoryItem2Name => mandatoryItem2 != null ? mandatoryItem2.ItemName : "The British Crown";
+    public string MandatoryItem1Name => mandatoryItem1 != null
+        ? mandatoryItem1.GetLocalizedName()
+        : LocalizationHelper.Get("Loots", "LOOT_OSTRO_STONE", "Ostro Stone");
+    public string MandatoryItem2Name => mandatoryItem2 != null
+        ? mandatoryItem2.GetLocalizedName()
+        : LocalizationHelper.Get("Loots", "LOOT_BRITISH_CROWN", "The British Crown");
 }

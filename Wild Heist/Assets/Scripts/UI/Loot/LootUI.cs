@@ -2,6 +2,9 @@ using System.Collections;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using WildHeist.Localization;
 
 public class LootUI : MonoBehaviour
 {
@@ -69,11 +72,16 @@ public class LootUI : MonoBehaviour
             Instance = null;
     }
 
-    private void OnEnable() => SubscribeToEvents();
+    private void OnEnable()
+    {
+        SubscribeToEvents();
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+    }
 
     private void OnDisable()
     {
         UnsubscribeFromEvents();
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
 
         if (countTweenId != -1)
         {
@@ -135,9 +143,15 @@ public class LootUI : MonoBehaviour
         AnimateLootValue(previousValue, newValue);
     }
 
-    private void HandleLootDeliveredFeedback(string itemName, int amount)
+    private void HandleLocaleChanged(Locale _)
     {
-        ShowNotification($"+ {currencySymbol} {FormatValue(amount)} ({itemName})");
+        UpdateLootDisplay(displayedValue);
+    }
+
+    private void HandleLootDeliveredFeedback(string itemKey, int amount)
+    {
+        string localizedName = LocalizationHelper.Get("Loots", itemKey, itemKey);
+        ShowNotification($"+ {currencySymbol} {FormatValue(amount)} ({localizedName})");
     }
 
     #endregion
@@ -191,7 +205,7 @@ public class LootUI : MonoBehaviour
     private void UpdateLootDisplay(int totalValue)
     {
         if (headerText != null)
-            headerText.text = headerLabel;
+            headerText.text = LocalizationHelper.GetUI("HUD_STOLEN_AMOUNT", headerLabel);
 
         if (valueText != null)
             valueText.text = $"{currencySymbol} {FormatValue(totalValue)}";

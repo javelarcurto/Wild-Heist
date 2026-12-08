@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 [CreateAssetMenu(fileName = "NewItemData", menuName = "Scriptables/Inventory/Item Data")]
 public class ItemData : ScriptableObject
@@ -7,6 +9,7 @@ public class ItemData : ScriptableObject
     [Header("Identity")]
     [SerializeField] private int itemId = 0;
     [SerializeField] private string itemName = "Item";
+    [SerializeField] private LocalizedString localizedName = new LocalizedString();
     [SerializeField] private Sprite icon;
 
     [Header("Physics & Gameplay")]
@@ -26,6 +29,19 @@ public class ItemData : ScriptableObject
 
     public int ItemId => itemId;
     public string ItemName => itemName;
+    public LocalizedString LocalizedName => localizedName;
+
+    public string GetLocalizedName()
+    {
+        if (localizedName != null && !localizedName.IsEmpty && LocalizationSettings.InitializationOperation.IsDone)
+        {
+            string result = localizedName.GetLocalizedString();
+            if (!string.IsNullOrEmpty(result) && !result.StartsWith("No translation found"))
+                return result;
+        }
+
+        return itemName;
+    }
     public Sprite Icon => icon;
     public float Weight => weight;
     public bool CanBeCoopCarried => canBeCoopCarried;

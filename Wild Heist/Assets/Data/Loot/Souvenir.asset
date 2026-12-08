@@ -13,9 +13,21 @@ MonoBehaviour:
   m_Name: Souvenir
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Souvenir
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_SOUVENIR
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 0
   minValue: 250
   maxValue: 500
   weight: 3
   itemPrefab: {fileID: 3117010628850780936, guid: fd5ebd52a319ebe48a2a0fd953d26ddb, type: 3}
   canBeCoopCarried: 1
+  references:
+    version: 2
+    RefIds: []

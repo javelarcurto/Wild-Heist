@@ -13,8 +13,21 @@ MonoBehaviour:
   m_Name: Jewelry
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Jewelry
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_JEWELRY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 3
   minValue: 800
   maxValue: 1000
   weight: 1
   itemPrefab: {fileID: 3117010628850780936, guid: 08d3b2f4f5979834fa7ad77b836d56b6, type: 3}
+  canBeCoopCarried: 0
+  references:
+    version: 2
+    RefIds: []

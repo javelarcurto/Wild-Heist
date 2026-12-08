@@ -328,6 +328,162 @@ MonoBehaviour:
     m_Localized: Return to Lobby
     m_Metadata:
       m_Items: []
+  - m_Id: 44748977496064
+    m_Localized: AVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439104
+    m_Localized: SELECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439105
+    m_Localized: TAKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439106
+    m_Localized: TAKEN BY {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439107
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439108
+    m_Localized: FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439109
+    m_Localized: CAPTURED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439110
+    m_Localized: TRAPPED IN CAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439111
+    m_Localized: WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439112
+    m_Localized: OPEN SLOT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439113
+    m_Localized: ' - PICKING'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439114
+    m_Localized: You are Ready! Unready to change character.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439115
+    m_Localized: Character is already occupied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439116
+    m_Localized: Character already occupied by {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439117
+    m_Localized: Please select a character before clicking Ready!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633408
+    m_Localized: Please enter a player name!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633409
+    m_Localized: Selected character is already taken! Pick another.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633410
+    m_Localized: Character was taken by another player!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633411
+    m_Localized: Character is trapped in the cage!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633412
+    m_Localized: Character selected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633413
+    m_Localized: Match code copied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633414
+    m_Localized: Leaving the hideout...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633415
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633416
+    m_Localized: '{0} entered the hideout.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633417
+    m_Localized: '{0} left the hideout.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633418
+    m_Localized: Creating...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633419
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633420
+    m_Localized: Cleaning up previous session...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633421
+    m_Localized: Match Not Found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633422
+    m_Localized: Invalid Code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633423
+    m_Localized: Match Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633424
+    m_Localized: Connection Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499753054208
+    m_Localized: Reserved Amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220032
+    m_Localized: STOLEN AMOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220033
+    m_Localized: 'Goal:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220034
+    m_Localized: Suspicious
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220035
+    m_Localized: Inconspicuous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220036
+    m_Localized: A guard is going for the alarm panel!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220037
+    m_Localized: 'Intercept before the alarm is raised: {0}s'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

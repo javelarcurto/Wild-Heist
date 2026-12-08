@@ -5,8 +5,11 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using WildHeist.Localization;
 using WildHeist.UI;
 
 public class SessionSetupController : MonoBehaviour
@@ -93,11 +96,19 @@ public class SessionSetupController : MonoBehaviour
     private void OnEnable()
     {
         SubscribeNetworkEvents();
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
     private void OnDisable()
     {
         UnsubscribeNetworkEvents();
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        InitializeButtons();
+        RefreshUI();
     }
 
     private void OnDestroy()
@@ -208,7 +219,7 @@ public class SessionSetupController : MonoBehaviour
             var buttonUI = characterButtons[i];
 
             if (buttonUI.nameText != null && !string.IsNullOrEmpty(buttonUI.characterName))
-                buttonUI.nameText.text = buttonUI.characterName;
+                buttonUI.nameText.text = LocalizationHelper.GetCharacterName(buttonUI.characterName);
         }
     }
 
@@ -227,7 +238,7 @@ public class SessionSetupController : MonoBehaviour
     {
         if (isReady)
         {
-            ShowFeedback("You are Ready! Unready to change character.");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_READY_LOCKED", "You are Ready! Unready to change character."));
             return;
         }
 
@@ -238,9 +249,9 @@ public class SessionSetupController : MonoBehaviour
         if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(characterId, localClientId))
         {
             if (LobbyNetworkController.Instance.TryGetOccupantName(characterId, out string occupant, localClientId))
-                ShowFeedback($"Character already occupied by {occupant}!");
+                ShowFeedback(LocalizationHelper.FormatUI("LOBBY_ERR_CHAR_OCCUPIED_BY", "Character already occupied by {0}!", occupant));
             else
-                ShowFeedback("Character is already occupied!");
+                ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_CHAR_OCCUPIED", "Character is already occupied!"));
             return;
         }
 
@@ -256,7 +267,7 @@ public class SessionSetupController : MonoBehaviour
             if (selectedCharacterId == characterId)
                 selectedCharacterId = -1;
 
-            ShowFeedback(message);
+            ShowFeedback(LocalizationHelper.GetUI(message, message));
         }
         RefreshUI();
     }
@@ -265,13 +276,13 @@ public class SessionSetupController : MonoBehaviour
     {
         if (selectedCharacterId < 0)
         {
-            ShowFeedback("Please select a character before clicking Ready!");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_SELECT_CHAR_FIRST", "Please select a character before clicking Ready!"));
             return;
         }
 
         if (nameInputField != null && string.IsNullOrWhiteSpace(nameInputField.text))
         {
-            ShowFeedback("Please enter a player name!");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_ENTER_NAME", "Please enter a player name!"));
             return;
         }
 
@@ -282,7 +293,7 @@ public class SessionSetupController : MonoBehaviour
 
         if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(selectedCharacterId, localClientId))
         {
-            ShowFeedback("Selected character is already taken! Pick another.");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_CHAR_TAKEN", "Selected character is already taken! Pick another."));
             selectedCharacterId = -1;
             RefreshUI();
             return;
@@ -301,7 +312,7 @@ public class SessionSetupController : MonoBehaviour
             return;
 
         GUIUtility.systemCopyBuffer = code;
-        ShowFeedback("Match code copied!");
+        ShowFeedback(LocalizationHelper.GetUI("LOBBY_MSG_CODE_COPIED", "Match code copied!"));
     }
 
     public void LeaveLobby()
@@ -311,7 +322,7 @@ public class SessionSetupController : MonoBehaviour
 
         isLeaving = true;
         SetUIInteractable(false);
-        ShowFeedback("Leaving the hideout...");
+        ShowFeedback(LocalizationHelper.GetUI("LOBBY_MSG_LEAVING", "Leaving the hideout..."));
 
         if (MultiplayerUIController.Instance != null)
         {
@@ -373,9 +384,9 @@ public class SessionSetupController : MonoBehaviour
                     if (btnUI.statusText != null)
                     {
                         if (LobbyNetworkController.Instance.TryGetOccupantName(btnUI.characterId, out string occupant, localClientId))
-                            btnUI.statusText.text = $"TAKEN BY {occupant.ToUpperInvariant()}";
+                            btnUI.statusText.text = LocalizationHelper.FormatUI("LOBBY_TAKEN_BY", "TAKEN BY {0}", occupant.ToUpperInvariant());
                         else
-                            btnUI.statusText.text = "TAKEN";
+                            btnUI.statusText.text = LocalizationHelper.GetUI("LOBBY_TAKEN", "TAKEN");
                         btnUI.statusText.color = occupiedColor;
                     }
 
@@ -392,7 +403,7 @@ public class SessionSetupController : MonoBehaviour
 
                     if (btnUI.statusText != null)
                     {
-                        btnUI.statusText.text = "SELECTED";
+                        btnUI.statusText.text = LocalizationHelper.GetUI("LOBBY_SELECTED", "SELECTED");
                         btnUI.statusText.color = selectedColor;
                     }
 
@@ -409,7 +420,7 @@ public class SessionSetupController : MonoBehaviour
 
                     if (btnUI.statusText != null)
                     {
-                        btnUI.statusText.text = "AVAILABLE";
+                        btnUI.statusText.text = LocalizationHelper.GetUI("LOBBY_AVAILABLE", "AVAILABLE");
                         btnUI.statusText.color = normalColor;
                     }
 
@@ -426,7 +437,7 @@ public class SessionSetupController : MonoBehaviour
         {
             readyButton.interactable = !isReady && selectedCharacterId >= 0;
             if (readyButtonText != null)
-                readyButtonText.text = "READY";
+                readyButtonText.text = LocalizationHelper.GetUI("LOBBY_READY", "READY");
         }
 
         RefreshReadyVisual();

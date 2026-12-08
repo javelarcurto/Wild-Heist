@@ -186,19 +186,19 @@ public class LobbyNetworkController : NetworkBehaviour
         NetworkPlayerData currentData = connectedPlayers[index];
         if (currentData.IsReady)
         {
-            SendSelectResultToClient(senderClientId, characterId, false, "Cannot change character while Ready.");
+            SendSelectResultToClient(senderClientId, characterId, false, "LOBBY_ERR_READY_LOCKED");
             return;
         }
 
         if (characterId >= 0 && IsCharacterOccupiedByOther(characterId, senderClientId))
         {
-            SendSelectResultToClient(senderClientId, characterId, false, "Character is already occupied!");
+            SendSelectResultToClient(senderClientId, characterId, false, "LOBBY_ERR_CHAR_OCCUPIED");
             return;
         }
 
         currentData.CharacterId = characterId;
         connectedPlayers[index] = currentData;
-        SendSelectResultToClient(senderClientId, characterId, true, "Character selected.");
+        SendSelectResultToClient(senderClientId, characterId, true, "LOBBY_MSG_CHAR_SELECTED");
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -212,13 +212,13 @@ public class LobbyNetworkController : NetworkBehaviour
 
         if (characterId < 0)
         {
-            SendSelectResultToClient(senderClientId, characterId, false, "Please select a character first.");
+            SendSelectResultToClient(senderClientId, characterId, false, "LOBBY_ERR_SELECT_CHAR_FIRST");
             return;
         }
 
         if (IsCharacterOccupiedByOther(characterId, senderClientId))
         {
-            SendSelectResultToClient(senderClientId, characterId, false, "Character was taken by another player!");
+            SendSelectResultToClient(senderClientId, characterId, false, "LOBBY_ERR_CHAR_TAKEN_OTHER");
             return;
         }
 
@@ -272,7 +272,7 @@ public class LobbyNetworkController : NetworkBehaviour
 
         if (IsCharacterOccupiedByOther(targetCharacterId, senderClientId))
         {
-            SendSelectResultToClient(senderClientId, targetCharacterId, false, "Personagem já ocupado por outro jogador!");
+            SendSelectResultToClient(senderClientId, targetCharacterId, false, "LOBBY_ERR_CHAR_TAKEN_OTHER");
             return;
         }
 
