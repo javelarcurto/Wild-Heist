@@ -1,5 +1,8 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(NetworkObject))]
 public class LootObject : NetworkBehaviour
@@ -46,10 +49,12 @@ public class LootObject : NetworkBehaviour
         }
 
         UpdatePrompt();
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
     public override void OnNetworkDespawn()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
         currentValue.OnValueChanged -= HandleValueChanged;
         isDelivered.OnValueChanged -= HandleDeliveredChanged;
         base.OnNetworkDespawn();
@@ -99,22 +104,28 @@ public class LootObject : NetworkBehaviour
         UpdatePrompt();
     }
 
+    private void HandleLocaleChanged(Locale _)
+    {
+        UpdatePrompt();
+    }
+
     private void UpdatePrompt()
     {
         if (interactable == null)
             return;
 
-        string name = (itemData != null) ? itemData.ItemName : "Item";
+        string itemName = (itemData != null) ? itemData.GetLocalizedName() : LocalizationHelper.GetUI("ITEM_GENERIC", "Item");
 
         if (isDelivered.Value)
-            interactable.PromptMessage = $"Pick up {name} (Entregue)";
-        
+        {
+            interactable.PromptMessage = LocalizationHelper.FormatUI("INTERACT_PICKUP_ITEM_DELIVERED", "Pick up {0} (Delivered)", itemName);
+        }
         else
         {
             if (showValueInPrompt && currentValue.Value > 0)
-                interactable.PromptMessage = $"Pick up {name} (${currentValue.Value})";
+                interactable.PromptMessage = LocalizationHelper.FormatUI("INTERACT_PICKUP_ITEM_VALUE", "Pick up {0} (${1})", itemName, currentValue.Value);
             else
-                interactable.PromptMessage = $"Pick up {name}";
+                interactable.PromptMessage = LocalizationHelper.FormatUI("INTERACT_PICKUP_ITEM", "Pick up {0}", itemName);
         }
     }
 

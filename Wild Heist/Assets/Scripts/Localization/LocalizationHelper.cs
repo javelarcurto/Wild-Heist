@@ -34,7 +34,27 @@ namespace WildHeist.Localization
             { "He's pissed", "INTERACT_NPC_PISSED" },
             { "Drink", "INTERACT_DRINK" },
             { "Steal Disguise", "INTERACT_STEAL_DISGUISE" },
-            { "Equip Disguise", "INTERACT_EQUIP_DISGUISE" }
+            { "Equip Disguise", "INTERACT_EQUIP_DISGUISE" },
+            { "Pick up disguise", "INTERACT_PICKUP_DISGUISE" },
+            { "Pick", "INTERACT_PICK" },
+            { "Grab baseball bat", "INTERACT_GRAB_BASEBALL_BAT" },
+            { "Pick up Rope", "INTERACT_PICKUP_ROPE" },
+            { "Pickup Skies", "INTERACT_PICKUP_SKIES" },
+            { "Pick up Skies", "INTERACT_PICKUP_SKIES" },
+            { "First Floor", "INTERACT_FIRST_FLOOR" },
+            { "Second Floor", "INTERACT_SECOND_FLOOR" },
+            { "Third Floor", "INTERACT_THIRD_FLOOR" },
+            { "Call Elevator", "INTERACT_CALL_ELEVATOR" },
+            { "Open", "INTERACT_OPEN" },
+            { "Lockpick", "INTERACT_LOCKPICK" },
+            { "Carry Explosive", "INTERACT_CARRY_EXPLOSIVE" },
+            { "Detonate", "INTERACT_DETONATE" },
+            { "Spill water", "INTERACT_SPILL_WATER" },
+            { "Carry", "INTERACT_CARRY" },
+            { "Carry Object (Jaguar cannot pick up shiny objects)", "INTERACT_CARRY_SHINY_RESTRICTED" },
+            { "Start Heist", "INTERACT_START_HEIST" },
+            { "Pegar Caixa", "INTERACT_PICKUP_BOX" },
+            { "Digitar codigo ou abrir porta", "INTERACT_ENTER_CODE_OR_OPEN" }
         };
 
         private static readonly Dictionary<string, string> DialogueTextToKey = new Dictionary<string, string>(StringComparer.Ordinal)

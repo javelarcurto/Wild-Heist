@@ -497,7 +497,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202178
-    m_Localized: Hackear
+    m_Localized: Hack
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202179
@@ -573,19 +573,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202197
-    m_Localized: '[G] Guardar ({0}) / [Segurar] Soltar'
+    m_Localized: <color=#FFFF00>[{0}]</color> Soltar  |  <color=#FFFF00>[{1}]</color>
+      Guardar no Slot
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202198
-    m_Localized: '[G] Soltar ({0})'
+    m_Localized: <color=#FFFF00>[{0} / {1}]</color> Soltar
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202199
-    m_Localized: '{0} (Segurar)'
+    m_Localized: <color=#FFFF00>[Segurar {0}]</color> {1}
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202200
-    m_Localized: '{0} [Armado]'
+    m_Localized: <color=#FF4444>ARMADO!</color>  |  {0}
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202201
@@ -602,6 +603,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56344353202204
     m_Localized: Senha Incorreta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651160354816
+    m_Localized: DIGITE A SENHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937728
+    m_Localized: Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937729
+    m_Localized: Pegar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937730
+    m_Localized: Pegar {0} (${1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937731
+    m_Localized: Pegar {0} (Entregue)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937732
+    m_Localized: Pegar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937733
+    m_Localized: Pegar taco de beisebol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937734
+    m_Localized: Pegar Corda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937735
+    m_Localized: Pegar Esquis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937736
+    m_Localized: Primeiro Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937737
+    m_Localized: Segundo Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937738
+    m_Localized: Terceiro Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937739
+    m_Localized: Chamar Elevador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937740
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937741
+    m_Localized: Arrombar fechadura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937742
+    m_Localized: Carregar Explosivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937743
+    m_Localized: Detonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937744
+    m_Localized: "Derramar \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937745
+    m_Localized: Carregar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937746
+    m_Localized: "Carregar Objeto (On\xE7a n\xE3o pode pegar objetos brilhantes)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937747
+    m_Localized: Iniciar Assalto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937748
+    m_Localized: Pegar Caixa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651181326336
+    m_Localized: "Digitar c\xF3digo ou abrir porta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67305885687808
+    m_Localized: Pegar disfarce
     m_Metadata:
       m_Items: []
   references:

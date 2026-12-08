@@ -573,19 +573,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202197
-    m_Localized: '[G] Store ({0}) / [Hold] Drop'
+    m_Localized: <color=#FFFF00>[{0}]</color> Drop  |  <color=#FFFF00>[{1}]</color>
+      Store in Slot
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202198
-    m_Localized: '[G] Drop ({0})'
+    m_Localized: <color=#FFFF00>[{0} / {1}]</color> Drop
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202199
-    m_Localized: '{0} (Hold)'
+    m_Localized: <color=#FFFF00>[Hold {0}]</color> {1}
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202200
-    m_Localized: '{0} [Armed]'
+    m_Localized: <color=#FF4444>ARMED!</color>  |  {0}
     m_Metadata:
       m_Items: []
   - m_Id: 56344353202201
@@ -602,6 +603,102 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 56344353202204
     m_Localized: Wrong Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651160354816
+    m_Localized: ENTER PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937728
+    m_Localized: Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937729
+    m_Localized: Pick up {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937730
+    m_Localized: Pick up {0} (${1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937731
+    m_Localized: Pick up {0} (Delivered)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937732
+    m_Localized: Pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937733
+    m_Localized: Grab baseball bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937734
+    m_Localized: Pick up Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937735
+    m_Localized: Pick up Skies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937736
+    m_Localized: First Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937737
+    m_Localized: Second Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937738
+    m_Localized: Third Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937739
+    m_Localized: Call Elevator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937740
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937741
+    m_Localized: Lockpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937742
+    m_Localized: Carry Explosive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937743
+    m_Localized: Detonate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937744
+    m_Localized: Spill water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937745
+    m_Localized: Carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937746
+    m_Localized: Carry Object (Jaguar cannot pick up shiny objects)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937747
+    m_Localized: Start Heist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937748
+    m_Localized: Pick up Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651181326336
+    m_Localized: Enter code or open door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67305885687808
+    m_Localized: Pick up disguise
     m_Metadata:
       m_Items: []
   references:
