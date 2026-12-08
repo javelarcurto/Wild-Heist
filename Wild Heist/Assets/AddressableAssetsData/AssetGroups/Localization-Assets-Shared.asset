@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-Assets-Shared
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-Assets-Shared
+  m_GUID: df657d86c8e8bde4982a25cc01b29d39
+  m_SerializeEntries:
+  - m_GUID: a2e727a5466cbcb45889d1f7d45fc139
+    m_Address: Assets/Data/Localization/Tables/UI_General/UI_General Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a52b6bdcf858fb54f9941640ad260bb0
+    m_Address: Assets/Data/Localization/Tables/Dialogues/Dialogues Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d20a7942385d7fd419705271c0c2b18b
+    m_Address: Assets/Data/Localization/Tables/Loots/Loots Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f85a1ca23ba840846b486750e6975f7e
+    m_Address: Assets/Data/Localization/Tables/Items/Items Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 844796a486d4f4640b1664f029da29cd, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 77b990555635a7a44849fe0129054395, type: 2}
+    - {fileID: 11400000, guid: 1d2232e99fbd86743a9e9f3ed074dfd9, type: 2}
+    - {fileID: 11400000, guid: b05bdf0d383af6142a1b588da330f628, type: 2}

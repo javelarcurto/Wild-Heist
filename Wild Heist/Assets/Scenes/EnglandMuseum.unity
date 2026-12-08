@@ -2508,6 +2508,7 @@ GameObject:
   - component: {fileID: 695216753}
   - component: {fileID: 695216755}
   - component: {fileID: 695216754}
+  - component: {fileID: 695216756}
   m_Layer: 5
   m_Name: VictoryText
   m_TagString: Untagged
@@ -2634,6 +2635,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 695216752}
   m_CullTransparentMesh: 1
+--- !u!114 &695216756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 695216752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_VICTORY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 695216754}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &705672174
 GameObject:
   m_ObjectHideFlags: 0
@@ -5534,6 +5575,7 @@ GameObject:
   - component: {fileID: 1329174720}
   - component: {fileID: 1329174722}
   - component: {fileID: 1329174721}
+  - component: {fileID: 1329174723}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -5660,6 +5702,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1329174719}
   m_CullTransparentMesh: 1
+--- !u!114 &1329174723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329174719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_RETURN_LOBBY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1329174721}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1329500674
 GameObject:
   m_ObjectHideFlags: 0
@@ -6955,6 +7037,7 @@ GameObject:
   - component: {fileID: 1739833685}
   - component: {fileID: 1739833687}
   - component: {fileID: 1739833686}
+  - component: {fileID: 1739833688}
   m_Layer: 5
   m_Name: FailureText
   m_TagString: Untagged
@@ -7081,6 +7164,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1739833684}
   m_CullTransparentMesh: 1
+--- !u!114 &1739833688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739833684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_FAILED
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1739833686}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1753218671
 GameObject:
   m_ObjectHideFlags: 0
@@ -7667,6 +7790,7 @@ GameObject:
   - component: {fileID: 1904260785}
   - component: {fileID: 1904260787}
   - component: {fileID: 1904260786}
+  - component: {fileID: 1904260788}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -7793,6 +7917,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1904260784}
   m_CullTransparentMesh: 1
+--- !u!114 &1904260788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904260784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_RETURN_LOBBY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1904260786}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1971484817
 GameObject:
   m_ObjectHideFlags: 0
@@ -10648,6 +10812,7 @@ GameObject:
   - component: {fileID: 1991000156}
   - component: {fileID: 1991000157}
   - component: {fileID: 1991000158}
+  - component: {fileID: 1991000159}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -10774,6 +10939,46 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1991000159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1991000155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_RETURN_LOBBY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1991000158}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1001 &1995000100
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11939,13 +12144,72 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1000000000000140, guid: c31c26bc42624b818e488640e59f42ad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2103882013}
   m_SourcePrefab: {fileID: 100100000, guid: c31c26bc42624b818e488640e59f42ad, type: 3}
 --- !u!224 &2103882010 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1000000000000002, guid: c31c26bc42624b818e488640e59f42ad, type: 3}
   m_PrefabInstance: {fileID: 2103882009}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2103882011 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1000000000000143, guid: c31c26bc42624b818e488640e59f42ad, type: 3}
+  m_PrefabInstance: {fileID: 2103882009}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103882012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &2103882012 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1000000000000140, guid: c31c26bc42624b818e488640e59f42ad, type: 3}
+  m_PrefabInstance: {fileID: 2103882009}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2103882013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103882012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: CHAR_ANTEATER
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2103882011}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2107668603
 GameObject:
   m_ObjectHideFlags: 0
@@ -12928,6 +13192,18 @@ PrefabInstance:
       propertyPath: GlobalObjectIdHash
       value: 2925224661
       objectReference: {fileID: 0}
+    - target: {fileID: 1691661156228343534, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1691661156228343534, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 2091076424
+      objectReference: {fileID: 0}
+    - target: {fileID: 1691661156228343534, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: SceneMigrationSynchronization
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1696765632597507081, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -13368,6 +13644,18 @@ PrefabInstance:
       propertyPath: virtualCamera
       value: 
       objectReference: {fileID: 475944237}
+    - target: {fileID: 3067196324885022495, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3067196324885022495, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 636867350
+      objectReference: {fileID: 0}
+    - target: {fileID: 3067196324885022495, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      propertyPath: SceneMigrationSynchronization
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3067874621568991726, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       propertyPath: m_InScenePlaced
       value: 1
@@ -15716,6 +16004,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5404209927782267955, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 5021553008971285598, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5908268695817079729}
     - targetCorrespondingSourceObject: {fileID: 4264603905516853335, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -15758,6 +16049,62 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8331715927338614999, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
   m_PrefabInstance: {fileID: 5908268695817079725}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5908268695817079727 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5021553008971285598, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+  m_PrefabInstance: {fileID: 5908268695817079725}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5908268695817079728 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6888396274801468341, guid: ff0a0758e6e962b4ca44b221dfd6c1a5, type: 3}
+  m_PrefabInstance: {fileID: 5908268695817079725}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5908268695817079727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &5908268695817079729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5908268695817079727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: UI_General
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: ENDGAME_RETURN_LOBBY
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 5908268695817079728}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

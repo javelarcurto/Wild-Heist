@@ -1,0 +1,333 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_General_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: a2e727a5466cbcb45889d1f7d45fc139, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 5466879451136
+    m_Localized: JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466921394176
+    m_Localized: "CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588480
+    m_Localized: SAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588481
+    m_Localized: VOLTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782784
+    m_Localized: CANCELAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782785
+    m_Localized: REDEFINIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782786
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782787
+    m_Localized: CRIAR PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782788
+    m_Localized: ENTRAR NA PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782789
+    m_Localized: ENTRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782790
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782791
+    m_Localized: ESCOLHA COMO JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782792
+    m_Localized: ENTRAR EM UMA PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782793
+    m_Localized: "C\xD3DIGO DA PARTIDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782794
+    m_Localized: "Digite o c\xF3digo compartilhado pelo anfitri\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782795
+    m_Localized: "<color=#FFD23F><size=34>ORIENTADOR</size></color>\nLuis Felipe
+      Matsya de Arruanda Ramos Garrocho\n\n<color=#FFD23F><size=34>GERENTES</size></color>\nGabriel
+      Meyer\nJo\xE3o Pedro Avelar\n\n<color=#FFD23F><size=34>ANIMA\xC7\xC3O</size></color>\nLucas
+      Medeiros\nVictor Ferraz\n\n<color=#FFD23F><size=34>CONCEPTS</size></color>\nJo\xE3o
+      Pedro Avelar\n\n<color=#FFD23F><size=34>GAME & LEVEL DESIGN</size></color>\nGabriel
+      Meyer\n\n<color=#FFD23F><size=34>MODELAGEM DE CEN\xC1RIO</size></color>\nJo\xE3o
+      Paulo da Cruz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782796
+    m_Localized: "<color=#FFD23F><size=34>MODELAGEM DE PERSONAGENS</size></color>\nLucas
+      Medeiros\nS\xE1vio Lino\nVictor Ferraz\n\n<color=#FFD23F><size=34>PROGRAMA\xC7\xC3O</size></color>\nArthur
+      Maximus\nArthur Mordente\nLuiz Gustavo Ferreira\n\n<color=#FFD23F><size=34>UI</size></color>\nJoshua
+      Martins\n\n<color=#FFD23F><size=34>APOIO</size></color>\nLuiz Felipe de Lacerda\n\n<color=#FFD23F><size=34>SONS</size></color>\nKenney
+      Interface Sounds, Pixel-boy, SoundReality, Joth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782797
+    m_Localized: "Conex\xE3o Perdida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782798
+    m_Localized: O Assalto Deu Errado! Perdemos o Contato com a Equipe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782799
+    m_Localized: SELECIONAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782800
+    m_Localized: ABAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782801
+    m_Localized: NAVEGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782802
+    m_Localized: CATEGORIAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782803
+    m_Localized: JOGABILIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782804
+    m_Localized: "GR\xC1FICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782805
+    m_Localized: "\xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782806
+    m_Localized: CONTROLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782807
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782808
+    m_Localized: Sensibilidade da Mira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782809
+    m_Localized: Dicas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782810
+    m_Localized: Fotossensibilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782811
+    m_Localized: V-Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782812
+    m_Localized: "Resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782813
+    m_Localized: Qualidade das Sombras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782814
+    m_Localized: "Dist\xE2ncia das Sombras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782815
+    m_Localized: Volume Geral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782816
+    m_Localized: "Volume da M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782817
+    m_Localized: Volume dos Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782818
+    m_Localized: Volume da Voz por Proximidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782819
+    m_Localized: Microfone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782820
+    m_Localized: Volume do Microfone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782821
+    m_Localized: "A\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782822
+    m_Localized: TECLADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782823
+    m_Localized: CONTROLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782824
+    m_Localized: PRESSIONE UMA TECLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782825
+    m_Localized: Mover para Frente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782826
+    m_Localized: "Mover para Tr\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782827
+    m_Localized: Mover para a Esquerda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782828
+    m_Localized: Mover para a Direita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782829
+    m_Localized: Pular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782830
+    m_Localized: Correr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782831
+    m_Localized: Esgueirar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782832
+    m_Localized: Interagir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782833
+    m_Localized: Soltar Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782834
+    m_Localized: Esconder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782835
+    m_Localized: Escalar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782836
+    m_Localized: Slot de Item 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782837
+    m_Localized: Slot de Item 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782838
+    m_Localized: Slot de Item 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782839
+    m_Localized: PAUSADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782840
+    m_Localized: SAIR DO ASSALTO?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782841
+    m_Localized: SAIR DO ESCONDERIJO?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782842
+    m_Localized: "Voc\xEA voltar\xE1 para o menu principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782843
+    m_Localized: "ESCOLHA SEU LADR\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782844
+    m_Localized: "Cada animal s\xF3 pode entrar no assalto uma vez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782845
+    m_Localized: DIGITE SEU NOME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782846
+    m_Localized: NOME DO JOGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782847
+    m_Localized: "ON\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782848
+    m_Localized: "TAMANDU\xC1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782849
+    m_Localized: PAPAGAIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782850
+    m_Localized: "CU\xCDCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782851
+    m_Localized: PRESO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782852
+    m_Localized: "Vit\xF3ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782853
+    m_Localized: Assalto Fracassado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782854
+    m_Localized: Voltar ao Lobby
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
