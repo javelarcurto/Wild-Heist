@@ -57,9 +57,9 @@ public class VanDeliveryZone : NetworkBehaviour
             carryable.Drop(treasureItem.transform.position, treasureItem.transform.rotation);
         }
 
-        string itemName = (treasureItem.ItemData != null) ? treasureItem.ItemData.ItemName : "Item";
+        string itemKey = (treasureItem.ItemData != null) ? treasureItem.ItemData.GetLocalizationKey() : "LOOT_GENERIC";
         if (LootValueManager.Instance != null)
-            LootValueManager.Instance.AddLootValueServer(deliveredValue, itemName);
+            LootValueManager.Instance.AddLootValueServer(deliveredValue, itemKey);
 
         if (PhaseObjectiveManager.Instance != null)
             PhaseObjectiveManager.Instance.OnTreasureDeliveredServer(treasureItem);

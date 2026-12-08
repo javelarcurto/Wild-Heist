@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Events;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(Enemy))]
 [AddComponentMenu("Wild Heist/NPC/Capabilities/Npc Dialogue")]
@@ -273,13 +274,14 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
     {
         if (IsPissedForLocalPrompt())
         {
+            string pissedPrompt = LocalizationHelper.GetUI("INTERACT_NPC_PISSED", PissedPrompt);
             int seconds = Mathf.CeilToInt(pissedSecondsRemaining.Value);
             if (seconds > 0)
-                return $"{PissedPrompt} ({seconds}s)";
-            return PissedPrompt;
+                return $"{pissedPrompt} ({seconds}s)";
+            return pissedPrompt;
         }
 
-        return promptMessage;
+        return LocalizationHelper.LocalizeInteractionPrompt(promptMessage);
     }
 
     public bool CanInteract(GameObject interactor)
@@ -999,12 +1001,12 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
         }
 
         ShowChoicesRpc(
-            info != null ? info.NpcName : "Guard",
-            guardLine,
-            label0,
-            label1,
-            label2,
-            label3,
+            LocalizationHelper.GetDialogueKey(info != null ? info.NpcName : "Guard"),
+            LocalizationHelper.GetDialogueKey(guardLine),
+            LocalizationHelper.GetDialogueKey(label0),
+            LocalizationHelper.GetDialogueKey(label1),
+            LocalizationHelper.GetDialogueKey(label2),
+            LocalizationHelper.GetDialogueKey(label3),
             mask,
             patience.Value,
             AttentionNormalized,
@@ -1017,7 +1019,7 @@ public class NpcDialogue : NetworkBehaviour, IInteractable
         if (serverTalkerClientId == NoTalker)
             return;
 
-        ShowReplyRpc(guardLine, RpcTarget.Single(serverTalkerClientId, RpcTargetUse.Temp));
+        ShowReplyRpc(LocalizationHelper.GetDialogueKey(guardLine), RpcTarget.Single(serverTalkerClientId, RpcTargetUse.Temp));
     }
 
     private void SetAttentionWindow(float seconds)

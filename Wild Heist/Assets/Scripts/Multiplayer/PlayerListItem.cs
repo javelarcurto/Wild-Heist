@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using WildHeist.Localization;
 
 public class PlayerListItem : MonoBehaviour
 {
@@ -14,7 +15,7 @@ public class PlayerListItem : MonoBehaviour
         ClientId = clientId;
 
         if (playerNameText != null)
-            playerNameText.text = $"Player {playerIndex}";
+            playerNameText.text = LocalizationHelper.FormatUI("NET_PLAYER_INDEX", "Player {0}", playerIndex);
 
         if (playerIDText != null)
         {

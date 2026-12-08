@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 /// <summary>Shows the most advanced Alarmist heading to an alarm panel, with a progress bar and the time left before the final alarm is raised.</summary>
 [AddComponentMenu("Wild Heist/UI/Alarmist Threat UI")]
@@ -33,8 +36,30 @@ public class AlarmistThreatUI : MonoBehaviour
             return;
         }
 
-        titleText.text = titleMessage;
+        RefreshTitle();
         SetVisible(false);
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        RefreshTitle();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        RefreshTitle();
+    }
+
+    private void RefreshTitle()
+    {
+        if (titleText != null)
+            titleText.text = LocalizationHelper.GetUI("HUD_ALARM_THREAT_TITLE", titleMessage);
     }
 
     private void Update()
@@ -47,7 +72,10 @@ public class AlarmistThreatUI : MonoBehaviour
             return;
 
         progressFill.fillAmount = threat.ThreatProgress;
-        countdownText.text = string.Format(countdownFormat, Mathf.CeilToInt(threat.SecondsUntilRaise));
+        countdownText.text = LocalizationHelper.FormatUI(
+            "HUD_ALARM_THREAT_COUNTDOWN",
+            countdownFormat,
+            Mathf.CeilToInt(threat.SecondsUntilRaise));
     }
 
     private static AlarmBehavior FindMostAdvancedThreat()

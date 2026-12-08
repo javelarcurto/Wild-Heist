@@ -13,9 +13,21 @@ MonoBehaviour:
   m_Name: Painting
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Painting
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_PAINTING
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 2
   minValue: 750
   maxValue: 1000
   weight: 4
   itemPrefab: {fileID: 21677028316080659, guid: e362b037f6bc6704d89ffc4a4599ec4d, type: 3}
   canBeCoopCarried: 1
+  references:
+    version: 2
+    RefIds: []

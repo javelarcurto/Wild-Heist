@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(Enemy))]
 public class EnemyDisguiseDetector : NetworkBehaviour, IInteractable
@@ -15,7 +16,7 @@ public class EnemyDisguiseDetector : NetworkBehaviour, IInteractable
     private Enemy enemy;
 
     public int EffectiveDisguiseId => disguiseDefinition != null ? disguiseDefinition.DisguiseId : disguiseIdOverride;
-    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disguise {EffectiveDisguiseId}";
+    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.GetLocalizedDisguiseName() : LocalizationHelper.Format("Items", "DISGUISE_GENERIC", "Disguise {0}", EffectiveDisguiseId);
     public bool IsStripped => IsSpawned ? isStripped.Value : localIsStripped;
 
     private void Awake()
@@ -25,7 +26,8 @@ public class EnemyDisguiseDetector : NetworkBehaviour, IInteractable
 
     public string GetInteractionPrompt()
     {
-        return $"{promptAction} ({DisguiseName})";
+        string action = LocalizationHelper.LocalizeInteractionPrompt(promptAction);
+        return $"{action} ({DisguiseName})";
     }
 
     private PlayerInfiltrator ResolveInfiltrator(GameObject interactor)

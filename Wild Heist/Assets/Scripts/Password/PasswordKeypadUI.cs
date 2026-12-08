@@ -2,7 +2,10 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class PasswordKeypadUI : MonoBehaviour
 {
@@ -28,6 +31,7 @@ public class PasswordKeypadUI : MonoBehaviour
     private DigitalPanel activePanel;
     private bool awaitingResult;
     private bool loggedMissingCameraFocus;
+    private bool showingWrongPasswordFeedback;
 
     public bool IsOpen => activePanel != null;
 
@@ -46,10 +50,14 @@ public class PasswordKeypadUI : MonoBehaviour
 
         if (root != null)
             root.SetActive(false);
+
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
     }
 
     private void OnDestroy()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+
         if (IsOpen)
             Close();
     }
@@ -110,6 +118,7 @@ public class PasswordKeypadUI : MonoBehaviour
         activePanel.OnLocalPasswordResult += HandlePasswordResult;
         awaitingResult = false;
         input.Clear();
+        showingWrongPasswordFeedback = false;
         SetFeedback(string.Empty);
         RefreshDisplay();
 
@@ -134,6 +143,7 @@ public class PasswordKeypadUI : MonoBehaviour
         activePanel = null;
         awaitingResult = false;
         input.Clear();
+        showingWrongPasswordFeedback = false;
 
         if (root != null)
             root.SetActive(false);
@@ -198,6 +208,7 @@ public class PasswordKeypadUI : MonoBehaviour
             return;
 
         input.Append((char)('0' + digit));
+        showingWrongPasswordFeedback = false;
         SetFeedback(string.Empty);
         RefreshDisplay();
     }
@@ -231,8 +242,15 @@ public class PasswordKeypadUI : MonoBehaviour
         }
 
         input.Clear();
-        SetFeedback(wrongPasswordMessage);
+        showingWrongPasswordFeedback = true;
+        SetFeedback(LocalizationHelper.GetUI("KEYPAD_WRONG_PASSWORD", wrongPasswordMessage));
         RefreshDisplay();
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        if (IsOpen && showingWrongPasswordFeedback)
+            SetFeedback(LocalizationHelper.GetUI("KEYPAD_WRONG_PASSWORD", wrongPasswordMessage));
     }
 
     #endregion

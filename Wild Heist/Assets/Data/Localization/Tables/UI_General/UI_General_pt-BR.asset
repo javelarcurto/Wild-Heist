@@ -1,0 +1,706 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_General_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: a2e727a5466cbcb45889d1f7d45fc139, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 5466879451136
+    m_Localized: JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466921394176
+    m_Localized: "CONFIGURA\xC7\xD5ES"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588480
+    m_Localized: SAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588481
+    m_Localized: VOLTAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782784
+    m_Localized: CANCELAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782785
+    m_Localized: REDEFINIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782786
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782787
+    m_Localized: CRIAR PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782788
+    m_Localized: ENTRAR NA PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782789
+    m_Localized: ENTRAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782790
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782791
+    m_Localized: ESCOLHA COMO JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782792
+    m_Localized: ENTRAR EM UMA PARTIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782793
+    m_Localized: "C\xD3DIGO DA PARTIDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782794
+    m_Localized: "Digite o c\xF3digo compartilhado pelo anfitri\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782795
+    m_Localized: "<color=#FFD23F><size=34>ORIENTADOR</size></color>\nLuis Felipe
+      Matsya de Arruanda Ramos Garrocho\n\n<color=#FFD23F><size=34>GERENTES</size></color>\nGabriel
+      Meyer\nJo\xE3o Pedro Avelar\n\n<color=#FFD23F><size=34>ANIMA\xC7\xC3O</size></color>\nLucas
+      Medeiros\nVictor Ferraz\n\n<color=#FFD23F><size=34>CONCEPTS</size></color>\nJo\xE3o
+      Pedro Avelar\n\n<color=#FFD23F><size=34>GAME & LEVEL DESIGN</size></color>\nGabriel
+      Meyer\n\n<color=#FFD23F><size=34>MODELAGEM DE CEN\xC1RIO</size></color>\nJo\xE3o
+      Paulo da Cruz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782796
+    m_Localized: "<color=#FFD23F><size=34>MODELAGEM DE PERSONAGENS</size></color>\nLucas
+      Medeiros\nS\xE1vio Lino\nVictor Ferraz\n\n<color=#FFD23F><size=34>PROGRAMA\xC7\xC3O</size></color>\nArthur
+      Maximus\nArthur Mordente\nLuiz Gustavo Ferreira\n\n<color=#FFD23F><size=34>UI</size></color>\nJoshua
+      Martins\n\n<color=#FFD23F><size=34>APOIO</size></color>\nLuiz Felipe de Lacerda\n\n<color=#FFD23F><size=34>SONS</size></color>\nKenney
+      Interface Sounds, Pixel-boy, SoundReality, Joth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782797
+    m_Localized: "Conex\xE3o Perdida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782798
+    m_Localized: O Assalto Deu Errado! Perdemos o Contato com a Equipe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782799
+    m_Localized: SELECIONAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782800
+    m_Localized: ABAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782801
+    m_Localized: NAVEGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782802
+    m_Localized: CATEGORIAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782803
+    m_Localized: JOGABILIDADE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782804
+    m_Localized: "GR\xC1FICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782805
+    m_Localized: "\xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782806
+    m_Localized: CONTROLES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782807
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782808
+    m_Localized: Sensibilidade da Mira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782809
+    m_Localized: Dicas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782810
+    m_Localized: Fotossensibilidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782811
+    m_Localized: V-Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782812
+    m_Localized: "Resolu\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782813
+    m_Localized: Qualidade das Sombras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782814
+    m_Localized: "Dist\xE2ncia das Sombras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782815
+    m_Localized: Volume Geral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782816
+    m_Localized: "Volume da M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782817
+    m_Localized: Volume dos Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782818
+    m_Localized: Volume da Voz por Proximidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782819
+    m_Localized: Microfone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782820
+    m_Localized: Volume do Microfone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782821
+    m_Localized: "A\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782822
+    m_Localized: TECLADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782823
+    m_Localized: CONTROLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782824
+    m_Localized: PRESSIONE UMA TECLA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782825
+    m_Localized: Mover para Frente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782826
+    m_Localized: "Mover para Tr\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782827
+    m_Localized: Mover para a Esquerda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782828
+    m_Localized: Mover para a Direita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782829
+    m_Localized: Pular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782830
+    m_Localized: Correr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782831
+    m_Localized: Esgueirar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782832
+    m_Localized: Interagir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782833
+    m_Localized: Soltar Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782834
+    m_Localized: Esconder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782835
+    m_Localized: Escalar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782836
+    m_Localized: Slot de Item 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782837
+    m_Localized: Slot de Item 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782838
+    m_Localized: Slot de Item 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782839
+    m_Localized: PAUSADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782840
+    m_Localized: SAIR DO ASSALTO?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782841
+    m_Localized: SAIR DO ESCONDERIJO?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782842
+    m_Localized: "Voc\xEA voltar\xE1 para o menu principal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782843
+    m_Localized: "ESCOLHA SEU LADR\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782844
+    m_Localized: "Cada animal s\xF3 pode entrar no assalto uma vez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782845
+    m_Localized: DIGITE SEU NOME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782846
+    m_Localized: NOME DO JOGADOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782847
+    m_Localized: "ON\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782848
+    m_Localized: "TAMANDU\xC1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782849
+    m_Localized: PAPAGAIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782850
+    m_Localized: "CU\xCDCA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782851
+    m_Localized: PRESO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782852
+    m_Localized: "Vit\xF3ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782853
+    m_Localized: Assalto Fracassado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782854
+    m_Localized: Voltar ao Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44748977496064
+    m_Localized: "DISPON\xCDVEL"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439104
+    m_Localized: SELECIONADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439105
+    m_Localized: OCUPADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439106
+    m_Localized: COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439107
+    m_Localized: PRONTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439108
+    m_Localized: LIVRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439109
+    m_Localized: PRESO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439110
+    m_Localized: PRESO NA JAULA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439111
+    m_Localized: COM {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439112
+    m_Localized: VAGA ABERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439113
+    m_Localized: ' - ESCOLHENDO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439114
+    m_Localized: "Voc\xEA est\xE1 Pronto! Desmarque Pronto para trocar de personagem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439115
+    m_Localized: "Personagem j\xE1 est\xE1 ocupado!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439116
+    m_Localized: "Personagem j\xE1 ocupado por {0}!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439117
+    m_Localized: Selecione um personagem antes de clicar em Pronto!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633408
+    m_Localized: Digite um nome de jogador!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633409
+    m_Localized: "O personagem selecionado j\xE1 foi escolhido! Escolha outro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633410
+    m_Localized: "Personagem j\xE1 ocupado por outro jogador!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633411
+    m_Localized: Personagem preso na jaula!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633412
+    m_Localized: Personagem selecionado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633413
+    m_Localized: "C\xF3digo da partida copiado!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633414
+    m_Localized: Saindo do esconderijo...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633415
+    m_Localized: Jogador {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633416
+    m_Localized: '{0} entrou no esconderijo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633417
+    m_Localized: '{0} saiu do esconderijo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633418
+    m_Localized: Criando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633419
+    m_Localized: Conectando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633420
+    m_Localized: "Limpando sess\xE3o anterior..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633421
+    m_Localized: "Partida n\xE3o encontrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633422
+    m_Localized: "C\xF3digo inv\xE1lido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633423
+    m_Localized: Partida cheia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633424
+    m_Localized: "Falha na conex\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499753054208
+    m_Localized: Valor Reservado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220032
+    m_Localized: VALOR ROUBADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220033
+    m_Localized: 'Meta:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220034
+    m_Localized: Suspeito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220035
+    m_Localized: Discreto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220036
+    m_Localized: "Um guarda est\xE1 indo para o painel de alarme!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220037
+    m_Localized: 'Intercepte antes que o alarme seja acionado: {0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344328036352
+    m_Localized: Pegar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202176
+    m_Localized: Ativar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202177
+    m_Localized: Conversar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202178
+    m_Localized: Hack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202179
+    m_Localized: Libertar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202180
+    m_Localized: Acionar alarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202181
+    m_Localized: Digitar Senha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202182
+    m_Localized: Esconder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202183
+    m_Localized: Iluminar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202184
+    m_Localized: Soltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202185
+    m_Localized: Muito pesado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202186
+    m_Localized: Arrastar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202187
+    m_Localized: Cancelar transporte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202188
+    m_Localized: Ajudar a carregar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202189
+    m_Localized: Carregar juntos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202190
+    m_Localized: Segure para escapar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202191
+    m_Localized: Desativar Caixa de Som
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202192
+    m_Localized: Remover disfarce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202193
+    m_Localized: "Ele est\xE1 irritado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202194
+    m_Localized: Beber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202195
+    m_Localized: Roubar Disfarce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202196
+    m_Localized: Equipar Disfarce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202197
+    m_Localized: <color=#FFFF00>[{0}]</color> Soltar  |  <color=#FFFF00>[{1}]</color>
+      Guardar no Slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202198
+    m_Localized: <color=#FFFF00>[{0} / {1}]</color> Soltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202199
+    m_Localized: <color=#FFFF00>[Segurar {0}]</color> {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202200
+    m_Localized: <color=#FF4444>ARMADO!</color>  |  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202201
+    m_Localized: Roubar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202202
+    m_Localized: Equipar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202203
+    m_Localized: Disfarce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202204
+    m_Localized: Senha Incorreta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651160354816
+    m_Localized: DIGITE A SENHA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937728
+    m_Localized: Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937729
+    m_Localized: Pegar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937730
+    m_Localized: Pegar {0} (${1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937731
+    m_Localized: Pegar {0} (Entregue)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937732
+    m_Localized: Pegar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937733
+    m_Localized: Pegar taco de beisebol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937734
+    m_Localized: Pegar Corda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937735
+    m_Localized: Pegar Esquis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937736
+    m_Localized: Primeiro Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937737
+    m_Localized: Segundo Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937738
+    m_Localized: Terceiro Andar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937739
+    m_Localized: Chamar Elevador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937740
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937741
+    m_Localized: Arrombar fechadura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937742
+    m_Localized: Carregar Explosivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937743
+    m_Localized: Detonar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937744
+    m_Localized: "Derramar \xE1gua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937745
+    m_Localized: Carregar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937746
+    m_Localized: "Carregar Objeto (On\xE7a n\xE3o pode pegar objetos brilhantes)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937747
+    m_Localized: Iniciar Assalto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937748
+    m_Localized: Pegar Caixa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651181326336
+    m_Localized: "Digitar c\xF3digo ou abrir porta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67305885687808
+    m_Localized: Pegar disfarce
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

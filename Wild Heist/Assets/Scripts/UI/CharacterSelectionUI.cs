@@ -5,7 +5,10 @@ using Unity.Netcode;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class CharacterSelectionUI : MonoBehaviour
 {
@@ -116,11 +119,14 @@ public class CharacterSelectionUI : MonoBehaviour
         if (AvailableCharacterManager.Instance != null)
             AvailableCharacterManager.Instance.OnCharacterSwitched += HandleCharacterSwitched;
 
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
         lobbyBindCoroutine = StartCoroutine(BindLobbyEventsWhenReady());
     }
 
     private void OnDestroy()
     {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+
         if (lobbyBindCoroutine != null)
             StopCoroutine(lobbyBindCoroutine);
 
@@ -156,6 +162,12 @@ public class CharacterSelectionUI : MonoBehaviour
     }
 
     private void HandleCharacterSwitched(ulong clientId, int oldCharId, int newCharId)
+    {
+        if (isOpen)
+            RefreshSlotsVisualState();
+    }
+
+    private void HandleLocaleChanged(Locale _)
     {
         if (isOpen)
             RefreshSlotsVisualState();
@@ -356,7 +368,7 @@ public class CharacterSelectionUI : MonoBehaviour
             hoveredIndex = index;
             selectedIndex = -1;
             PlaySound(cancelSound);
-            ShowFeedback("Personagem preso na jaula!");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_CHAR_IMPRISONED", "Character is trapped in the cage!"));
             RefreshSlotsVisualState();
             AnimateSlotSelection(-1);
             return;
@@ -628,7 +640,7 @@ public class CharacterSelectionUI : MonoBehaviour
         if (AvailableCharacterManager.Instance != null &&
             AvailableCharacterManager.Instance.IsCharacterImprisoned(targetCharacterId))
         {
-            ShowFeedback("Personagem preso na jaula!");
+            ShowFeedback(LocalizationHelper.GetUI("LOBBY_ERR_CHAR_IMPRISONED", "Character is trapped in the cage!"));
             PlaySound(cancelSound);
             ShakeWheel();
             return;
@@ -645,7 +657,7 @@ public class CharacterSelectionUI : MonoBehaviour
             if (LobbyNetworkController.Instance.IsCharacterOccupiedByOther(targetCharacterId, localClientId))
             {
                 if (LobbyNetworkController.Instance.TryGetOccupantName(targetCharacterId, out string occupant, localClientId))
-                    ShowFeedback($"Personagem ocupado por {occupant}!");
+                    ShowFeedback(LocalizationHelper.FormatUI("LOBBY_ERR_CHAR_OCCUPIED_BY", "Character already occupied by {0}!", occupant));
                 PlaySound(cancelSound);
                 ShakeWheel();
                 return;
@@ -802,7 +814,7 @@ public class CharacterSelectionUI : MonoBehaviour
             {
                 if (isImprisoned)
                 {
-                    slot.statusText.text = "PRESO";
+                    slot.statusText.text = LocalizationHelper.GetUI("LOBBY_IMPRISONED", "CAPTURED");
                     slot.statusText.color = new Color(1f, 0.3f, 0.3f, 1f);
                 }
                 else if (isControlledByMe)
@@ -814,12 +826,12 @@ public class CharacterSelectionUI : MonoBehaviour
                     if (LobbyNetworkController.Instance.TryGetOccupantName(slot.characterId, out string occupant, localClientId))
                         slot.statusText.text = occupant.ToUpperInvariant();
                     else
-                        slot.statusText.text = "OCUPADO";
+                        slot.statusText.text = LocalizationHelper.GetUI("LOBBY_TAKEN", "TAKEN");
                     slot.statusText.color = occupiedByOtherColor;
                 }
                 else
                 {
-                    slot.statusText.text = "LIVRE";
+                    slot.statusText.text = LocalizationHelper.GetUI("LOBBY_FREE", "FREE");
                     slot.statusText.color = availableColor;
                 }
             }
@@ -851,7 +863,7 @@ public class CharacterSelectionUI : MonoBehaviour
 
         if (centerCharacterName != null)
         {
-            centerCharacterName.text = currentSlot.characterName.ToUpperInvariant();
+            centerCharacterName.text = LocalizationHelper.GetCharacterName(currentSlot.characterName);
             centerCharacterName.color = currentSlot.themeColor;
         }
 
@@ -863,20 +875,20 @@ public class CharacterSelectionUI : MonoBehaviour
             }
             else if (isImprisoned)
             {
-                centerStatusText.text = "PRESO NA JAULA";
+                centerStatusText.text = LocalizationHelper.GetUI("LOBBY_IMPRISONED_CAGE", "TRAPPED IN CAGE");
                 centerStatusText.color = new Color(1f, 0.3f, 0.3f, 1f);
             }
             else if (isOccupiedByOther)
             {
                 if (LobbyNetworkController.Instance.TryGetOccupantName(currentSlot.characterId, out string occupant, localClientId))
-                    centerStatusText.text = $"COM {occupant.ToUpperInvariant()}";
+                    centerStatusText.text = LocalizationHelper.FormatUI("LOBBY_WITH_PLAYER", "WITH {0}", occupant.ToUpperInvariant());
                 else
-                    centerStatusText.text = "OCUPADO";
+                    centerStatusText.text = LocalizationHelper.GetUI("LOBBY_TAKEN", "TAKEN");
                 centerStatusText.color = occupiedByOtherColor;
             }
             else
             {
-                centerStatusText.text = "DISPONÍVEL";
+                centerStatusText.text = LocalizationHelper.GetUI("LOBBY_AVAILABLE", "AVAILABLE");
                 centerStatusText.color = availableColor;
             }
         }

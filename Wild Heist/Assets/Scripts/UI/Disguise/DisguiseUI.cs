@@ -1,6 +1,9 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class DisguiseUI : MonoBehaviour
@@ -40,9 +43,25 @@ public class DisguiseUI : MonoBehaviour
         SetVisibility(shouldShow);
     }
 
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+        RefreshVisual();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
     private void OnDestroy()
     {
         UnbindInfiltrator();
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        RefreshVisual();
     }
 
     private void SetVisibility(bool visible, bool force = false)
@@ -131,7 +150,9 @@ public class DisguiseUI : MonoBehaviour
             }
 
             if (slotLabel != null)
-                slotLabel.text = def != null ? def.DisguiseName : $"Disfarce {activeId}";
+                slotLabel.text = def != null
+                    ? def.GetLocalizedDisguiseName()
+                    : LocalizationHelper.Format("Items", "DISGUISE_GENERIC", "Disguise {0}", activeId);
 
             if (slotBorder != null)
                 slotBorder.color = activeBorderColor;
@@ -150,7 +171,7 @@ public class DisguiseUI : MonoBehaviour
             }
 
             if (slotLabel != null)
-                slotLabel.text = noDisguiseText;
+                slotLabel.text = LocalizationHelper.Get("Items", "DISGUISE_NONE", noDisguiseText);
 
             if (slotBorder != null)
                 slotBorder.color = emptyBorderColor;

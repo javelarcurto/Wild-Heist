@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 namespace WildHeist.UI
 {
@@ -26,6 +28,9 @@ namespace WildHeist.UI
         [SerializeField] private TabView audioTab = new TabView();
         [SerializeField] private TabView controlsTab = new TabView();
 
+        [Header("Functional Gameplay Options")]
+        [SerializeField] private TMP_Dropdown languageDropdown;
+
         [Header("Functional Graphics Options")]
         [SerializeField] private Toggle vSyncToggle;
         [SerializeField] private TMP_Dropdown resolutionDropdown;
@@ -48,6 +53,7 @@ namespace WildHeist.UI
         private void OnEnable()
         {
             BindAudioSliderListeners();
+            BindLanguageListener();
             SyncFunctionalOptions();
             ShowGameplay();
         }
@@ -55,6 +61,7 @@ namespace WildHeist.UI
         private void OnDisable()
         {
             UnbindAudioSliderListeners();
+            UnbindLanguageListener();
         }
 
         public void ShowGameplay()
@@ -112,6 +119,12 @@ namespace WildHeist.UI
 
             if (tab.FirstOption != null && tab.FirstOption.IsActive())
                 eventSystem.SetSelectedGameObject(tab.FirstOption.gameObject);
+        }
+
+        public void SetLanguage(int optionIndex)
+        {
+            if (LanguageSettingsManager.Instance != null)
+                LanguageSettingsManager.Instance.SetLanguageByIndex(optionIndex);
         }
 
         public void SetVSync(bool enabled)
@@ -200,8 +213,63 @@ namespace WildHeist.UI
                 uiVolumeSlider.onValueChanged.RemoveListener(SetUIVolume);
         }
 
+        private void BindLanguageListener()
+        {
+            if (languageDropdown != null)
+            {
+                languageDropdown.onValueChanged.RemoveListener(SetLanguage);
+                languageDropdown.onValueChanged.AddListener(SetLanguage);
+            }
+
+            if (LanguageSettingsManager.Instance != null)
+            {
+                LanguageSettingsManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+                LanguageSettingsManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+            }
+        }
+
+        private void UnbindLanguageListener()
+        {
+            if (languageDropdown != null)
+                languageDropdown.onValueChanged.RemoveListener(SetLanguage);
+
+            if (LanguageSettingsManager.Instance != null)
+                LanguageSettingsManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
+        private void HandleLanguageChanged(string _)
+        {
+            SyncLanguageDropdown();
+        }
+
+        private void SyncLanguageDropdown()
+        {
+            if (languageDropdown == null)
+                return;
+
+            LanguageSettingsManager manager = LanguageSettingsManager.Instance;
+            if (manager == null)
+                return;
+
+            IReadOnlyList<LanguageSettingsManager.LanguageOption> languages = manager.Languages;
+            if (languageDropdown.options.Count != languages.Count)
+            {
+                List<string> optionLabels = new List<string>(languages.Count);
+                for (int i = 0; i < languages.Count; i++)
+                    optionLabels.Add(languages[i].displayName);
+
+                languageDropdown.ClearOptions();
+                languageDropdown.AddOptions(optionLabels);
+            }
+
+            languageDropdown.SetValueWithoutNotify(manager.CurrentLanguageIndex);
+            languageDropdown.RefreshShownValue();
+        }
+
         private void SyncFunctionalOptions()
         {
+            SyncLanguageDropdown();
+
             if (VolumeSettingsManager.Instance != null)
             {
                 if (masterVolumeSlider != null)

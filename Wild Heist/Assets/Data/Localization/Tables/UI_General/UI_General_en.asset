@@ -1,0 +1,706 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_General_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: a2e727a5466cbcb45889d1f7d45fc139, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 5466879451136
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466921394176
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588480
+    m_Localized: QUIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466925588481
+    m_Localized: BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782784
+    m_Localized: CANCEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782785
+    m_Localized: RESET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782786
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782787
+    m_Localized: CREATE MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782788
+    m_Localized: JOIN MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782789
+    m_Localized: JOIN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782790
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782791
+    m_Localized: CHOOSE HOW TO PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782792
+    m_Localized: JOIN A MATCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782793
+    m_Localized: MATCH CODE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782794
+    m_Localized: Enter the code shared by the host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782795
+    m_Localized: "<color=#FFD23F><size=34>ADVISOR</size></color>\nLuis Felipe Matsya
+      de Arruanda Ramos Garrocho\n\n<color=#FFD23F><size=34>MANAGERS</size></color>\nGabriel
+      Meyer\nJo\xE3o Pedro Avelar\n\n<color=#FFD23F><size=34>ANIMATION</size></color>\nLucas
+      Medeiros\nVictor Ferraz\n\n<color=#FFD23F><size=34>CONCEPTS</size></color>\nJo\xE3o
+      Pedro Avelar\n\n<color=#FFD23F><size=34>GAME & LEVEL DESIGN</size></color>\nGabriel
+      Meyer\n\n<color=#FFD23F><size=34>ENVIRONMENT MODELING</size></color>\nJo\xE3o
+      Paulo da Cruz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782796
+    m_Localized: "<color=#FFD23F><size=34>CHARACTER MODELING</size></color>\nLucas
+      Medeiros\nS\xE1vio Lino\nVictor Ferraz\n\n<color=#FFD23F><size=34>PROGRAMMING</size></color>\nArthur
+      Maximus\nArthur Mordente\nLuiz Gustavo Ferreira\n\n<color=#FFD23F><size=34>UI</size></color>\nJoshua
+      Martins\n\n<color=#FFD23F><size=34>SUPPORT</size></color>\nLuiz Felipe de Lacerda\n\n<color=#FFD23F><size=34>SOUNDS</size></color>\nKenney
+      Interface Sounds, Pixel-boy, SoundReality, Joth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782797
+    m_Localized: Connection Lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782798
+    m_Localized: The Heist Went Wrong! We Lost Contact with the Crew!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782799
+    m_Localized: SELECT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782800
+    m_Localized: TABS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782801
+    m_Localized: NAVIGATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782802
+    m_Localized: CATEGORIES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782803
+    m_Localized: GAMEPLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782804
+    m_Localized: GRAPHICS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782805
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782806
+    m_Localized: CONTROLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782807
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782808
+    m_Localized: Aim Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782809
+    m_Localized: Tips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782810
+    m_Localized: Photosensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782811
+    m_Localized: V-Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782812
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782813
+    m_Localized: Shadow Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782814
+    m_Localized: Shadow Distance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782815
+    m_Localized: Master Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782816
+    m_Localized: Music Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782817
+    m_Localized: SFX Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782818
+    m_Localized: Proximity Voice Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782819
+    m_Localized: Microphone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782820
+    m_Localized: Microphone Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782821
+    m_Localized: ACTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782822
+    m_Localized: KEYBOARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782823
+    m_Localized: CONTROLLER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782824
+    m_Localized: PRESS A KEY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782825
+    m_Localized: Move Forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782826
+    m_Localized: Move Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782827
+    m_Localized: Move Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782828
+    m_Localized: Move Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782829
+    m_Localized: Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782830
+    m_Localized: Sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782831
+    m_Localized: Sneak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782832
+    m_Localized: Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782833
+    m_Localized: Drop Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782834
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782835
+    m_Localized: Climb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782836
+    m_Localized: Item Slot 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782837
+    m_Localized: Item Slot 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782838
+    m_Localized: Item Slot 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782839
+    m_Localized: PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782840
+    m_Localized: LEAVE THE HEIST?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782841
+    m_Localized: LEAVE THE HIDEOUT?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782842
+    m_Localized: You will go back to the main menu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782843
+    m_Localized: CHOOSE YOUR THIEF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782844
+    m_Localized: Every animal can join the heist only once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782845
+    m_Localized: ENTER YOUR NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782846
+    m_Localized: PLAYER NAME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782847
+    m_Localized: JAGUAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782848
+    m_Localized: ANTEATER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782849
+    m_Localized: PARROT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782850
+    m_Localized: OPOSSUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782851
+    m_Localized: CAPTURED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782852
+    m_Localized: Victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782853
+    m_Localized: Failed Heist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5466929782854
+    m_Localized: Return to Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44748977496064
+    m_Localized: AVAILABLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439104
+    m_Localized: SELECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439105
+    m_Localized: TAKEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439106
+    m_Localized: TAKEN BY {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439107
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439108
+    m_Localized: FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439109
+    m_Localized: CAPTURED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439110
+    m_Localized: TRAPPED IN CAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439111
+    m_Localized: WITH {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439112
+    m_Localized: OPEN SLOT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439113
+    m_Localized: ' - PICKING'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439114
+    m_Localized: You are Ready! Unready to change character.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439115
+    m_Localized: Character is already occupied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439116
+    m_Localized: Character already occupied by {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749019439117
+    m_Localized: Please select a character before clicking Ready!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633408
+    m_Localized: Please enter a player name!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633409
+    m_Localized: Selected character is already taken! Pick another.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633410
+    m_Localized: Character was taken by another player!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633411
+    m_Localized: Character is trapped in the cage!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633412
+    m_Localized: Character selected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633413
+    m_Localized: Match code copied!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633414
+    m_Localized: Leaving the hideout...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633415
+    m_Localized: Player {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633416
+    m_Localized: '{0} entered the hideout.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633417
+    m_Localized: '{0} left the hideout.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633418
+    m_Localized: Creating...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633419
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633420
+    m_Localized: Cleaning up previous session...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633421
+    m_Localized: Match Not Found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633422
+    m_Localized: Invalid Code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633423
+    m_Localized: Match Full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44749023633424
+    m_Localized: Connection Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499753054208
+    m_Localized: Reserved Amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220032
+    m_Localized: STOLEN AMOUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220033
+    m_Localized: 'Goal:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220034
+    m_Localized: Suspicious
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220035
+    m_Localized: Inconspicuous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220036
+    m_Localized: A guard is going for the alarm panel!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47499778220037
+    m_Localized: 'Intercept before the alarm is raised: {0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344328036352
+    m_Localized: Pick up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202176
+    m_Localized: Activate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202177
+    m_Localized: Talk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202178
+    m_Localized: Hack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202179
+    m_Localized: Free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202180
+    m_Localized: Pull alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202181
+    m_Localized: Enter Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202182
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202183
+    m_Localized: Shine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202184
+    m_Localized: Release
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202185
+    m_Localized: Too heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202186
+    m_Localized: Drag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202187
+    m_Localized: Cancel carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202188
+    m_Localized: Join carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202189
+    m_Localized: Carry together
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202190
+    m_Localized: Hold to escape
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202191
+    m_Localized: Disable SoundBox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202192
+    m_Localized: Remove disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202193
+    m_Localized: He's pissed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202194
+    m_Localized: Drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202195
+    m_Localized: Steal Disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202196
+    m_Localized: Equip Disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202197
+    m_Localized: <color=#FFFF00>[{0}]</color> Drop  |  <color=#FFFF00>[{1}]</color>
+      Store in Slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202198
+    m_Localized: <color=#FFFF00>[{0} / {1}]</color> Drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202199
+    m_Localized: <color=#FFFF00>[Hold {0}]</color> {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202200
+    m_Localized: <color=#FF4444>ARMED!</color>  |  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202201
+    m_Localized: Steal {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202202
+    m_Localized: Equip {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202203
+    m_Localized: Disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202204
+    m_Localized: Wrong Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651160354816
+    m_Localized: ENTER PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937728
+    m_Localized: Item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937729
+    m_Localized: Pick up {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937730
+    m_Localized: Pick up {0} (${1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937731
+    m_Localized: Pick up {0} (Delivered)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937732
+    m_Localized: Pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937733
+    m_Localized: Grab baseball bat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937734
+    m_Localized: Pick up Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937735
+    m_Localized: Pick up Skies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937736
+    m_Localized: First Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937737
+    m_Localized: Second Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937738
+    m_Localized: Third Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937739
+    m_Localized: Call Elevator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937740
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937741
+    m_Localized: Lockpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937742
+    m_Localized: Carry Explosive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937743
+    m_Localized: Detonate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937744
+    m_Localized: Spill water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937745
+    m_Localized: Carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937746
+    m_Localized: Carry Object (Jaguar cannot pick up shiny objects)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937747
+    m_Localized: Start Heist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651172937748
+    m_Localized: Pick up Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62651181326336
+    m_Localized: Enter code or open door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67305885687808
+    m_Localized: Pick up disguise
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

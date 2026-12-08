@@ -13,9 +13,21 @@ MonoBehaviour:
   m_Name: TV 05
   m_EditorClassIdentifier: Assembly-CSharp::TreasureItemData
   itemName: Antique TV
+  localizedName:
+    m_TableReference:
+      m_TableCollectionName: Loots
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: LOOT_ANTIQUE_TV
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   rarity: 2
   minValue: 1000
   maxValue: 1200
   weight: 4
   itemPrefab: {fileID: 6037542918628131105, guid: 9d077b26186eeba40a1778533b2f6b82, type: 3}
   canBeCoopCarried: 1
+  references:
+    version: 2
+    RefIds: []

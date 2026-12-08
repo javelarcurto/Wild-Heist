@@ -1,0 +1,247 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Dialogues_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: a52b6bdcf858fb54f9941640ad260bb0, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 56341094227968
+    m_Localized: Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588096
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588097
+    m_Localized: Say nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588098
+    m_Localized: That's it. You're coming with me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588099
+    m_Localized: I'm done talking.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588100
+    m_Localized: Suit yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588101
+    m_Localized: Don't bother me again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588102
+    m_Localized: I'm calling someone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588103
+    m_Localized: Hello man
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588104
+    m_Localized: Just enjoying my break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588105
+    m_Localized: What a lovely museum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588106
+    m_Localized: You lost?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588107
+    m_Localized: Can I help?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588108
+    m_Localized: Just a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588109
+    m_Localized: Where is the washroom?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588110
+    m_Localized: One more question.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588111
+    m_Localized: Could you wait here?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588112
+    m_Localized: "Hold on\u2014"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588113
+    m_Localized: Just checking something.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588114
+    m_Localized: Hey!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588115
+    m_Localized: Do you mind?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588116
+    m_Localized: What are you doing?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588117
+    m_Localized: Do you like the exhibit?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588118
+    m_Localized: Make it quick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588119
+    m_Localized: Down the hall. Don't wander.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588120
+    m_Localized: You're pushing it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588121
+    m_Localized: Make it the last thing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588122
+    m_Localized: Waste my time again and you're done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588123
+    m_Localized: One more word and I drag you in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588124
+    m_Localized: Left of the science room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588125
+    m_Localized: I have work to do.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588126
+    m_Localized: Watching the exhibit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588127
+    m_Localized: This is my favorite one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588128
+    m_Localized: I have to see the next room soon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588129
+    m_Localized: Hello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588130
+    m_Localized: What's the garage password?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588131
+    m_Localized: It's 5587 for the two panels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588132
+    m_Localized: Where are we keeping the Ostro Stone?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588133
+    m_Localized: Archives, close to the glass dome.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588134
+    m_Localized: What's today's password?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588135
+    m_Localized: For the hall? 1234
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588136
+    m_Localized: Enjoying my break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588137
+    m_Localized: Have you seen the Ostro Stone?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588138
+    m_Localized: I think it's on the first floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588139
+    m_Localized: Have you seen the Crown?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588140
+    m_Localized: It's on the second floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588141
+    m_Localized: Security chief. Keep this corridor clear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588142
+    m_Localized: Yes, sir. I'll change my round.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588143
+    m_Localized: A word about this post.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588144
+    m_Localized: Sir? What do you need from this post?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588145
+    m_Localized: Clear this wing for ten minutes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588146
+    m_Localized: Take your break early.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588147
+    m_Localized: Report anything unusual to me only.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588148
+    m_Localized: Never mind. Carry on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588149
+    m_Localized: Understood. This corridor is yours.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588150
+    m_Localized: Yes, sir.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
