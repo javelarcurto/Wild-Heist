@@ -1,7 +1,10 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 /// <summary>Reply dialogue HUD panel. One per scene, child of the HUD Canvas.</summary>
 [RequireComponent(typeof(CanvasGroup))]
@@ -47,6 +50,9 @@ public class DialogueUI : MonoBehaviour
     private byte enabledMask;
     private int openedFrame;
     private int closedFrame = -1;
+    private string currentSpeakerKey = string.Empty;
+    private string currentLineKey = string.Empty;
+    private readonly string[] currentOptionKeys = new string[4];
 
     public bool IsOpen => isOpen;
     public NpcDialogue ActiveSpeaker => isOpen ? activeSpeaker : null;
@@ -68,10 +74,13 @@ public class DialogueUI : MonoBehaviour
         ValidateReferences();
         WireButtons();
         SetVisible(false);
+        LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
     }
 
     private void OnDestroy()
     {
+        LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+
         if (isOpen)
             CloseFromSpeaker();
 
@@ -108,10 +117,9 @@ public class DialogueUI : MonoBehaviour
     public void Open(NpcDialogue speaker, string speakerName, string line)
     {
         OpenWaiting(speaker);
-        if (speakerText != null)
-            speakerText.text = speakerName;
-        if (lineText != null)
-            lineText.text = line;
+        currentSpeakerKey = speakerName ?? string.Empty;
+        currentLineKey = line ?? string.Empty;
+        RefreshLocalizedTexts();
     }
 
     public void OpenWaiting(NpcDialogue speaker)
@@ -127,12 +135,14 @@ public class DialogueUI : MonoBehaviour
         allowSilence = true;
         enabledMask = 0;
 
-        if (speakerText != null)
-            speakerText.text = string.Empty;
-        if (lineText != null)
-            lineText.text = string.Empty;
+        currentSpeakerKey = string.Empty;
+        currentLineKey = string.Empty;
+        currentOptionKeys[0] = "...";
+        currentOptionKeys[1] = "...";
+        currentOptionKeys[2] = "...";
+        currentOptionKeys[3] = "DLG_SILENCE";
 
-        SetOptionLabels("...", "...", "...", "Say nothing");
+        RefreshLocalizedTexts();
         SetChoicesVisible(true);
         ApplyEnabledMask(0);
         RefreshPatience(0);
@@ -165,16 +175,14 @@ public class DialogueUI : MonoBehaviour
         enabledMask = mask;
         choicesEnabled = true;
 
-        if (speakerText != null)
-            speakerText.text = speakerName;
-        if (lineText != null)
-            lineText.text = guardLine;
+        currentSpeakerKey = speakerName ?? string.Empty;
+        currentLineKey = guardLine ?? string.Empty;
+        currentOptionKeys[0] = labels != null && labels.Length > 0 ? labels[0] : "...";
+        currentOptionKeys[1] = labels != null && labels.Length > 1 ? labels[1] : "...";
+        currentOptionKeys[2] = labels != null && labels.Length > 2 ? labels[2] : "...";
+        currentOptionKeys[3] = labels != null && labels.Length > 3 ? labels[3] : "...";
 
-        string l0 = labels != null && labels.Length > 0 ? labels[0] : "...";
-        string l1 = labels != null && labels.Length > 1 ? labels[1] : "...";
-        string l2 = labels != null && labels.Length > 2 ? labels[2] : "...";
-        string l3 = labels != null && labels.Length > 3 ? labels[3] : "...";
-        SetOptionLabels(l0, l1, l2, l3);
+        RefreshLocalizedTexts();
         SetChoicesVisible(true);
         ApplyEnabledMask(mask);
         RefreshPatience(patienceValue);
@@ -186,8 +194,9 @@ public class DialogueUI : MonoBehaviour
         if (!isOpen)
             return;
 
+        currentLineKey = guardLine ?? string.Empty;
         if (lineText != null)
-            lineText.text = guardLine;
+            lineText.text = LocalizationHelper.GetDialogue(currentLineKey);
 
         choicesEnabled = false;
         HideChoices();
@@ -341,6 +350,28 @@ public class DialogueUI : MonoBehaviour
             return;
 
         activeSpeaker.OnLocalChoseOption(index);
+    }
+
+    private void OnSelectedLocaleChanged(Locale _)
+    {
+        RefreshLocalizedTexts();
+    }
+
+    private void RefreshLocalizedTexts()
+    {
+        if (!isOpen)
+            return;
+
+        if (speakerText != null)
+            speakerText.text = LocalizationHelper.GetDialogue(currentSpeakerKey);
+        if (lineText != null)
+            lineText.text = LocalizationHelper.GetDialogue(currentLineKey);
+
+        SetOptionLabels(
+            LocalizationHelper.GetDialogue(currentOptionKeys[0]),
+            LocalizationHelper.GetDialogue(currentOptionKeys[1]),
+            LocalizationHelper.GetDialogue(currentOptionKeys[2]),
+            LocalizationHelper.GetDialogue(currentOptionKeys[3]));
     }
 
     private void SetOptionLabels(string one, string two, string three, string four)

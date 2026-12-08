@@ -14,7 +14,231 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Dialogues
   m_TableCollectionNameGuidString: a52b6bdcf858fb54f9941640ad260bb0
-  m_Entries: []
+  m_Entries:
+  - m_Id: 56341094227968
+    m_Key: DLG_NPC_GUARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588096
+    m_Key: DLG_LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588097
+    m_Key: DLG_SILENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588098
+    m_Key: DLG_BREAK_COMING_WITH_ME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588099
+    m_Key: DLG_SILENCE_DONE_TALKING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588100
+    m_Key: DLG_SILENCE_SUIT_YOURSELF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588101
+    m_Key: DLG_SILENCE_DONT_BOTHER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588102
+    m_Key: DLG_BREAK_CALLING_SOMEONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588103
+    m_Key: DLG_GREET_HELLO_MAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588104
+    m_Key: DLG_GREET_ENJOYING_BREAK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588105
+    m_Key: DLG_GREET_LOVELY_MUSEUM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588106
+    m_Key: DLG_GREET_YOU_LOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588107
+    m_Key: DLG_GREET_CAN_I_HELP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588108
+    m_Key: DLG_STALL_P_JUST_A_MOMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588109
+    m_Key: DLG_STALL_P_WASHROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588110
+    m_Key: DLG_STALL_P_ONE_MORE_Q
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588111
+    m_Key: DLG_STALL_P_WAIT_HERE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588112
+    m_Key: DLG_STALL_P_HOLD_ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588113
+    m_Key: DLG_STALL_P_CHECKING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588114
+    m_Key: DLG_STALL_P_HEY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588115
+    m_Key: DLG_STALL_P_DO_YOU_MIND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588116
+    m_Key: DLG_STALL_P_WHAT_DOING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588117
+    m_Key: DLG_STALL_P_LIKE_EXHIBIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588118
+    m_Key: DLG_STALL_G_MAKE_IT_QUICK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588119
+    m_Key: DLG_STALL_G_DOWN_HALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588120
+    m_Key: DLG_STALL_G_PUSHING_IT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588121
+    m_Key: DLG_STALL_G_LAST_THING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588122
+    m_Key: DLG_STALL_G_WASTE_TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588123
+    m_Key: DLG_STALL_G_DRAG_YOU_IN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588124
+    m_Key: DLG_STALL_G_LEFT_SCIENCE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588125
+    m_Key: DLG_STALL_G_WORK_TO_DO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588126
+    m_Key: DLG_STALL_G_WATCHING_EXHIBIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588127
+    m_Key: DLG_STALL_G_FAVORITE_ONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588128
+    m_Key: DLG_STALL_G_NEXT_ROOM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588129
+    m_Key: DLG_STALL_G_HELLO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588130
+    m_Key: DLG_SPEC_GARAGE_PW_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588131
+    m_Key: DLG_SPEC_GARAGE_PW_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588132
+    m_Key: DLG_SPEC_OSTRO_LOC_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588133
+    m_Key: DLG_SPEC_OSTRO_LOC_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588134
+    m_Key: DLG_SPEC_TODAY_PW_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588135
+    m_Key: DLG_SPEC_TODAY_PW_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588136
+    m_Key: DLG_SPEC_ENJOYING_BREAK_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588137
+    m_Key: DLG_SPEC_SEEN_OSTRO_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588138
+    m_Key: DLG_SPEC_SEEN_OSTRO_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588139
+    m_Key: DLG_SPEC_SEEN_CROWN_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588140
+    m_Key: DLG_SPEC_SEEN_CROWN_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588141
+    m_Key: DLG_SPEC_SEC_CHIEF_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588142
+    m_Key: DLG_SPEC_SEC_CHIEF_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588143
+    m_Key: DLG_SPEC_WORD_POST_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588144
+    m_Key: DLG_TREE_SEC_ENTRY_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588145
+    m_Key: DLG_TREE_SEC_CLEAR_WING_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588146
+    m_Key: DLG_TREE_SEC_TAKE_BREAK_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588147
+    m_Key: DLG_TREE_SEC_REPORT_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588148
+    m_Key: DLG_TREE_SEC_NEVER_MIND_P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588149
+    m_Key: DLG_TREE_SEC_UNDERSTOOD_G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56341123588150
+    m_Key: DLG_TREE_SEC_YES_SIR_G
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

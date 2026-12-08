@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(Enemy))]
 public class EnemyPickpocketTarget : NetworkBehaviour, IHoldInteractable
@@ -85,7 +86,7 @@ public class EnemyPickpocketTarget : NetworkBehaviour, IHoldInteractable
         if (!HasStealableItem)
             return string.Empty;
 
-        return string.Format(promptFormat, stealableItem.ItemName);
+        return LocalizationHelper.FormatUI("INTERACT_PICKPOCKET_FORMAT", promptFormat, stealableItem.GetLocalizedName());
     }
 
     public bool CanInteract(GameObject interactor)

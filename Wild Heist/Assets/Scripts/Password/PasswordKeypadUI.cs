@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class PasswordKeypadUI : MonoBehaviour
 {
@@ -231,7 +232,7 @@ public class PasswordKeypadUI : MonoBehaviour
         }
 
         input.Clear();
-        SetFeedback(wrongPasswordMessage);
+        SetFeedback(LocalizationHelper.GetUI("KEYPAD_WRONG_PASSWORD", wrongPasswordMessage));
         RefreshDisplay();
     }
 

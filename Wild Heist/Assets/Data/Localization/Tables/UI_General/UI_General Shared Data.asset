@@ -471,6 +471,126 @@ MonoBehaviour:
     m_Key: HUD_ALARM_THREAT_COUNTDOWN
     m_Metadata:
       m_Items: []
+  - m_Id: 56344328036352
+    m_Key: INTERACT_PICKUP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202176
+    m_Key: INTERACT_ACTIVATE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202177
+    m_Key: INTERACT_TALK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202178
+    m_Key: INTERACT_HACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202179
+    m_Key: INTERACT_FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202180
+    m_Key: INTERACT_PULL_ALARM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202181
+    m_Key: INTERACT_ENTER_PASSWORD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202182
+    m_Key: INTERACT_HIDE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202183
+    m_Key: INTERACT_SHINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202184
+    m_Key: INTERACT_RELEASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202185
+    m_Key: INTERACT_TOO_HEAVY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202186
+    m_Key: INTERACT_DRAG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202187
+    m_Key: INTERACT_CANCEL_CARRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202188
+    m_Key: INTERACT_JOIN_CARRY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202189
+    m_Key: INTERACT_CARRY_TOGETHER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202190
+    m_Key: INTERACT_HOLD_TO_ESCAPE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202191
+    m_Key: INTERACT_DISABLE_SOUNDBOX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202192
+    m_Key: INTERACT_REMOVE_DISGUISE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202193
+    m_Key: INTERACT_NPC_PISSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202194
+    m_Key: INTERACT_DRINK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202195
+    m_Key: INTERACT_STEAL_DISGUISE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202196
+    m_Key: INTERACT_EQUIP_DISGUISE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202197
+    m_Key: INTERACT_STORE_OR_DROP_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202198
+    m_Key: INTERACT_DROP_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202199
+    m_Key: INTERACT_HOLD_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202200
+    m_Key: INTERACT_ARMED_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202201
+    m_Key: INTERACT_PICKPOCKET_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202202
+    m_Key: INTERACT_EQUIP_DISGUISE_FORMAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202203
+    m_Key: INTERACT_DISGUISE_GENERIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56344353202204
+    m_Key: KEYPAD_WRONG_PASSWORD
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

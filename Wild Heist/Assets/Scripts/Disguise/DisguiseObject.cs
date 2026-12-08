@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using WildHeist.Localization;
 
 [RequireComponent(typeof(Collider))]
 public class DisguiseObject : NetworkBehaviour, IInteractable
@@ -10,11 +11,12 @@ public class DisguiseObject : NetworkBehaviour, IInteractable
     [SerializeField] private string promptAction = "";
 
     public int EffectiveDisguiseId => disguiseDefinition != null ? disguiseDefinition.DisguiseId : disguiseIdOverride;
-    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.DisguiseName : $"Disguise {EffectiveDisguiseId}";
+    public string DisguiseName => disguiseDefinition != null ? disguiseDefinition.GetLocalizedDisguiseName() : LocalizationHelper.Format("Items", "DISGUISE_GENERIC", "Disguise {0}", EffectiveDisguiseId);
 
     public string GetInteractionPrompt()
     {
-        return $"{promptAction} ({DisguiseName})";
+        string action = string.IsNullOrEmpty(promptAction) ? LocalizationHelper.GetUI("INTERACT_EQUIP_DISGUISE", "Equip Disguise") : LocalizationHelper.LocalizeInteractionPrompt(promptAction);
+        return $"{action} ({DisguiseName})";
     }
 
     public bool CanInteract(GameObject interactor)

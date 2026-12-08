@@ -1,7 +1,10 @@
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
+using WildHeist.Localization;
 
 public class InteractionUI : MonoBehaviour
 {
@@ -73,6 +76,22 @@ public class InteractionUI : MonoBehaviour
 
         if (cursorContainer != null)
             LeanTween.cancel(cursorContainer.gameObject);
+    }
+
+    private void OnEnable()
+    {
+        LocalizationSettings.SelectedLocaleChanged += HandleLocaleChanged;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= HandleLocaleChanged;
+    }
+
+    private void HandleLocaleChanged(Locale _)
+    {
+        keyLabelsVersion = -1;
+        RefreshKeyLabels();
     }
 
     private void Start()
@@ -323,8 +342,8 @@ public class InteractionUI : MonoBehaviour
             PlayerInputBindings.GetDisplayString(actions.InventorySlot3, PlayerInputBindings.KeyboardGroup));
 
         interactKeys = $"{PlayerInputBindings.GetDisplayString(actions.Interact, PlayerInputBindings.KeyboardGroup)} / {PlayerInputBindings.GetDisplayString(actions.Interact, PlayerInputBindings.GamepadGroup)}";
-        storeOrDropPrompt = $"<color=#FFFF00>[{dropKey}]</color> Drop  |  <color=#FFFF00>[{slotKeys}]</color> Store in Slot";
-        dropPrompt = $"<color=#FFFF00>[{dropKey} / {dropButton}]</color> Drop";
+        storeOrDropPrompt = LocalizationHelper.FormatUI("INTERACT_STORE_OR_DROP_FORMAT", "<color=#FFFF00>[{0}]</color> Drop  |  <color=#FFFF00>[{1}]</color> Store in Slot", dropKey, slotKeys);
+        dropPrompt = LocalizationHelper.FormatUI("INTERACT_DROP_FORMAT", "<color=#FFFF00>[{0} / {1}]</color> Drop", dropKey, dropButton);
     }
 
     private void UpdateVisualState(IInteractable interactable, bool isCarrying, bool isHolding, float holdProgress)
@@ -435,11 +454,11 @@ public class InteractionUI : MonoBehaviour
 
             if (carriedHold != null)
             {
-                string holdPrompt = carriedHold.GetInteractionPrompt();
-                promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {holdPrompt}  |  {dropPrompt}";
+                string holdPrompt = LocalizationHelper.LocalizeInteractionPrompt(carriedHold.GetInteractionPrompt());
+                promptText.text = $"{LocalizationHelper.FormatUI("INTERACT_HOLD_FORMAT", "<color=#FFFF00>[Hold {0}]</color> {1}", interactKeys, holdPrompt)}  |  {dropPrompt}";
             }
             else if (carried != null && carried.TryGetComponent<Explosive>(out var carriedExplosive) && carriedExplosive.IsArmed)
-                promptText.text = $"<color=#FF4444>ARMED!</color>  |  {dropPrompt}";
+                promptText.text = LocalizationHelper.FormatUI("INTERACT_ARMED_FORMAT", "<color=#FF4444>ARMED!</color>  |  {0}", dropPrompt);
             else if (carried != null && carried.TryGetComponent<StorableItem>(out var storable) && storable.CanStoreInInventory && storable.HasValidDefinition())
                 promptText.text = storeOrDropPrompt;
             else
@@ -449,11 +468,11 @@ public class InteractionUI : MonoBehaviour
         }
         else if (interactable != null)
         {
-            string prompt = interactable.GetInteractionPrompt();
+            string prompt = LocalizationHelper.LocalizeInteractionPrompt(interactable.GetInteractionPrompt());
             if (!string.IsNullOrEmpty(prompt))
             {
                 if (interactable is IHoldInteractable)
-                    promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {prompt}";
+                    promptText.text = LocalizationHelper.FormatUI("INTERACT_HOLD_FORMAT", "<color=#FFFF00>[Hold {0}]</color> {1}", interactKeys, prompt);
                 else
                     promptText.text = $"<color=#FFFF00>[{interactKeys}]</color> {prompt}";
 
@@ -467,7 +486,7 @@ public class InteractionUI : MonoBehaviour
             string disguisePrompt = localPlayerDisguise != null ? localPlayerDisguise.GetHoldPrompt() : string.Empty;
             if (!string.IsNullOrEmpty(disguisePrompt))
             {
-                promptText.text = $"<color=#FFFF00>[Hold {interactKeys}]</color> {disguisePrompt}";
+                promptText.text = LocalizationHelper.FormatUI("INTERACT_HOLD_FORMAT", "<color=#FFFF00>[Hold {0}]</color> {1}", interactKeys, disguisePrompt);
                 promptText.gameObject.SetActive(true);
             }
             else

@@ -1,6 +1,7 @@
 using System;
 using Unity.Netcode;
 using UnityEngine;
+using WildHeist.Localization;
 
 /// <summary>Server: equips/unequips infiltrator disguises via hold Interact. Worn disguise does not occupy an inventory slot.</summary>
 [RequireComponent(typeof(PlayerInventory))]
@@ -101,12 +102,12 @@ public class PlayerDisguise : NetworkBehaviour
         if (action == HoldAction.Equip)
         {
             DisguiseData def = GetDisguiseDefinition(inventory.GetEquippedItemId());
-            string name = def != null ? def.ItemName : "disguise";
-            return $"Equip {name}";
+            string name = def != null ? def.GetLocalizedDisguiseName() : LocalizationHelper.GetUI("INTERACT_DISGUISE_GENERIC", "disguise");
+            return LocalizationHelper.FormatUI("INTERACT_EQUIP_DISGUISE_FORMAT", "Equip {0}", name);
         }
 
         if (action == HoldAction.Unequip)
-            return "Remove disguise";
+            return LocalizationHelper.GetUI("INTERACT_REMOVE_DISGUISE", "Remove disguise");
 
         return string.Empty;
     }
